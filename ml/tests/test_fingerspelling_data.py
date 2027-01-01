@@ -230,6 +230,19 @@ def test_failed_assembly_keeps_the_previous_dataset(small_dataset):
     assert ((data / "processed/train/clips.json").read_bytes(), (data / "summary.json").read_bytes()) == before
 
 
+def test_failed_report_keeps_the_previous_dataset(small_dataset):
+    data, _ = small_dataset
+    fs.assemble(data, data / "summary.json")
+    clips = data / "processed/train/clips.json"
+    clips.write_text("previous")
+    (data / "folder").mkdir()
+    with pytest.raises(OSError):
+        fs.assemble(data, data / "folder")
+    assert clips.read_text() == "previous"
+    fs.assemble(data, data / "summary.json")
+    assert clips.read_text() != "previous" and not (data / "processed.old").exists()
+
+
 def test_part_with_an_old_label_is_refused(small_dataset):
     data, parts = small_dataset
     assert all(fs.part_is_current(data, jobs) for jobs in parts)

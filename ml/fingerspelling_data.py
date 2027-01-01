@@ -537,15 +537,22 @@ def assemble(data: Path, report_path: Path) -> None:
         for array, values in target["arrays"].items():
             np.save(partial / name / f"{array}.npy", np.concatenate(values))
         (partial / name / "clips.json").write_text(json.dumps(target["rows"], indent=1) + "\n")
-    summary = summarize(partial)
+    staged_report = report_path.with_name(report_path.name + ".tmp")
+    asl.write_json(staged_report, summarize(partial))
     if folder.exists():
         if not (folder / OWNED).is_file():
             raise SystemExit(f"{folder} was not made by this script. Move it away first.")
         remove_owned(previous)
         folder.replace(previous)
     partial.replace(folder)
+    try:
+        staged_report.replace(report_path)
+    except OSError:  # Keep the dataset and its report in step.
+        folder.replace(partial)
+        if previous.exists():
+            previous.replace(folder)
+        raise
     remove_owned(previous)
-    asl.write_json(report_path, summary)
     print(f"Saved {folder} and {report_path}")
 
 
