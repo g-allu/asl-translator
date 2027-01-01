@@ -14,13 +14,30 @@
     return value - floor === 0.5 ? floor + (floor % 2) : Math.round(value);
   }
 
+  // Replace the colors in RGBA pixels with skin tones of the same brightness.
+  // The palm detector misses many hands whose color is unusual for skin, for
+  // example next to a strongly colored background. Matches tint_like_skin in
+  // ml/asl_model.py, including Pillow's integer luma.
+  function tintLikeSkin(pixels, [dark, light]) {
+    for (let at = 0; at < pixels.length; at += 4) {
+      const gray = (
+        pixels[at] * 19595 + pixels[at + 1] * 38470 + pixels[at + 2] * 7471 + 32768
+      ) >> 16;
+
+      for (let channel = 0; channel < 3; channel++) {
+        pixels[at + channel] =
+          dark[channel] + Math.floor((light[channel] - dark[channel]) * gray / 255);
+      }
+    }
+  }
+
   function createRecognizer({ landmarker, classifier, createCanvas }) {
     const padded = createCanvas();
     const paddedContext = padded.getContext("2d");
 
     // The palm detector often misses hands that fill the frame. A black border
     // makes the hand smaller relative to the image and recovers many of them.
-    function detectPadded(frame) {
+    function detectPadded(frame, tinted) {
       const border = Math.max(
         1,
         roundHalfEven(Math.max(frame.width, frame.height) * classifier.retryPadding)
@@ -31,6 +48,12 @@
       paddedContext.fillStyle = "#000";
       paddedContext.fillRect(0, 0, padded.width, padded.height);
       paddedContext.drawImage(frame, border, border);
+
+      if (tinted) {
+        const image = paddedContext.getImageData(border, border, frame.width, frame.height);
+        tintLikeSkin(image.data, classifier.retryTint);
+        paddedContext.putImageData(image, border, border);
+      }
 
       const result = landmarker.detect(padded);
 
@@ -43,13 +66,32 @@
       };
     }
 
-    // frame is a canvas. hands holds image positions from 0 to 1 for drawing.
-    function recognize(frame) {
+    // Live video allows one retry per frame, so a missed hand costs the same as
+    // before the tinted retry existed. Keep the retry that works and switch to
+    // the other one when it finds nothing.
+    let liveRetryTinted = false;
+
+    function detectWithRetries(frame, live) {
       let detection = landmarker.detect(frame);
 
-      if (detection.worldLandmarks.length === 0) {
-        detection = detectPadded(frame);
+      for (const tinted of live ? [liveRetryTinted] : [false, true]) {
+        if (detection.worldLandmarks.length > 0) {
+          return detection;
+        }
+        detection = detectPadded(frame, tinted);
       }
+
+      if (live && detection.worldLandmarks.length === 0) {
+        liveRetryTinted = !liveRetryTinted;
+      }
+
+      return detection;
+    }
+
+    // frame is a canvas. hands holds image positions from 0 to 1 for drawing.
+    // Without live, every retry runs and the result depends only on the frame.
+    function recognize(frame, { live = false } = {}) {
+      const detection = detectWithRetries(frame, live);
 
       const hands = detection.landmarks.map(
         points => points.map(({ x, y }) => ({ x, y }))
@@ -145,7 +187,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { createRecognizer };
+    module.exports = { createRecognizer, tintLikeSkin };
   } else {
     const base = document.currentScript.src;
     root.loadHandRecognizer = signal => loadHandRecognizer(base, signal);

@@ -409,7 +409,7 @@ async function recognizeFrame(session) {
     ) {
       captureFrame();
 
-      const result = await recognizer.recognize(canvas);
+      const result = await recognizer.recognize(canvas, { live: true });
 
       // The camera may have stopped or restarted while this frame was processed.
       if (!isCurrent()) {

@@ -1,4 +1,4 @@
-"""Run the held-out test images through the browser recognizer and compare it with Python."""
+"""Run one split's images through the browser recognizer and compare it with Python."""
 
 from __future__ import annotations
 
@@ -20,11 +20,13 @@ from PIL import Image, ImageOps
 
 if __package__:
     from . import asl_model as asl
+    from .study_detection import is_drawing
 else:
     import asl_model as asl
+    from study_detection import is_drawing
 
 FRONTEND = asl.ROOT.parent / "frontend"
-REPORT = asl.REPORTS / "browser_test_metrics.json"
+REPORT = asl.REPORTS / "browser_metrics.json"
 CHROME_LOCATIONS = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "google-chrome", "chromium", "chrome",
@@ -41,14 +43,18 @@ try {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   const results = [];
-  for (const row of await (await fetch("/rows")).json()) {
+  const { rows, liveFrames } = await (await fetch("/rows")).json();
+  for (const row of rows) {
     const image = await createImageBitmap(await (await fetch(`/images/${row}`)).blob());
     canvas.width = image.width;
     canvas.height = image.height;
     context.drawImage(image, 0, 0);
-    const started = performance.now();
-    const { status, letter, confidence } = recognizer.recognize(canvas);
-    results.push({ row, status, letter, confidence, milliseconds: performance.now() - started });
+    // A live run shows each image for several frames, as a steady hand would be.
+    for (let frame = 0; frame < (liveFrames || 1); frame++) {
+      const started = performance.now();
+      const { status, letter, confidence } = recognizer.recognize(canvas, { live: liveFrames > 0 });
+      results.push({ row, status, letter, confidence, milliseconds: performance.now() - started });
+    }
   }
   await send({ results, userAgent: navigator.userAgent });
 } catch (error) {
@@ -68,8 +74,8 @@ def find_chrome() -> str:
 class Handler(SimpleHTTPRequestHandler):
     """Serve the frontend, the test images, and one place to post results. Local only."""
 
-    def __init__(self, *args, images, received, finished, **kwargs):
-        self.images, self.received, self.finished = images, received, finished
+    def __init__(self, *args, images, live_frames, received, finished, **kwargs):
+        self.images, self.live_frames, self.received, self.finished = images, live_frames, received, finished
         super().__init__(*args, directory=str(FRONTEND), **kwargs)
 
     def reply(self, content: bytes, kind: str) -> None:
@@ -83,7 +89,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/evaluate":
             self.reply(PAGE.encode(), "text/html")
         elif self.path == "/rows":
-            self.reply(json.dumps(list(self.images)).encode(), "application/json")
+            self.reply(json.dumps({"rows": list(self.images), "liveFrames": self.live_frames}).encode(), "application/json")
         elif self.path.startswith("/images/"):
             self.reply(self.images[int(self.path.rsplit("/", 1)[1])], "image/jpeg")
         else:
@@ -98,9 +104,9 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
-def run_browser(images: dict[int, bytes], timeout: float) -> dict:
+def run_browser(images: dict[int, bytes], timeout: float, live_frames: int = 0) -> dict:
     received, finished = {}, Event()
-    handler = partial(Handler, images=images, received=received, finished=finished)
+    handler = partial(Handler, images=images, live_frames=live_frames, received=received, finished=finished)
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = subprocess.Popen(
@@ -127,34 +133,49 @@ def summary(truth: np.ndarray, predicted: np.ndarray, statuses: np.ndarray) -> d
         "accepted_predictions": metrics["accepted_predictions"],
         "accepted_letter_precision": metrics["accepted_letter_precision"],
         "recall_all_images": metrics["supported_recall"],
-        "recall_when_hand_detected": float((predicted == truth)[detected].mean()),
+        "recall_when_hand_detected": float((predicted == truth)[detected].mean()) if detected.any() else None,
         "hands_detected": int(detected.sum()),
         "statuses": dict(Counter(statuses.tolist())),
         "recall_by_letter": {letter: values["recall"] for letter, values in metrics["per_letter"].items()},
     }
 
 
-def evaluate(timeout: float, report_path: Path) -> None:
-    data, bundle = asl.load_features(), asl.load_model()
-    test_rows = json.loads(asl.SPLITS.read_text())["splits"]["test"]
-    chosen = np.isin(data["rows"], test_rows)
-    rows, truth = data["rows"][chosen], data["labels"][chosen]
-    python_letters, python_scores = asl.model_predictions(bundle["model"], data["features"][chosen], bundle["metadata"]["threshold"])
-    wanted = set(rows.tolist())
+def split_data(split: str) -> tuple[dict, np.ndarray, dict[int, bytes]]:
+    """Return the cached features, a mask for the split, and the split's images."""
+    data = asl.load_features()
+    chosen = np.isin(data["rows"], json.loads(asl.SPLITS.read_text())["splits"][split])
+    wanted = set(data["rows"][chosen].tolist())
     images = {row: content for row, _, content in asl.source_rows() if row in wanted}
+    return data, chosen, images
+
+
+def evaluate(split: str, timeout: float, report_path: Path) -> None:
+    bundle = asl.load_model()
+    data, chosen, images = split_data(split)
+    rows, truth, python_statuses = data["rows"][chosen], data["labels"][chosen], data["statuses"][chosen]
+    python_letters, python_scores = asl.model_predictions(bundle["model"], data["features"][chosen], bundle["metadata"]["threshold"])
     received = run_browser({int(row): images[row] for row in rows}, timeout)
     results = received["results"]
     if [result["row"] for result in results] != rows.tolist():
-        raise RuntimeError("The browser did not return one result per test image")
+        raise RuntimeError("The browser did not return one result per image")
     browser_letters = np.asarray([result["letter"] or "REJECT" for result in results])
     browser_statuses = np.asarray([result["status"] for result in results])
     times = np.asarray([result["milliseconds"] for result in results])
-    both = (data["statuses"][chosen] == "ok") & np.asarray([result["confidence"] is not None for result in results])
+    both = (python_statuses == "ok") & np.asarray([result["confidence"] is not None for result in results])
     score_changes = np.abs(np.asarray([result["confidence"] or 0 for result in results]) - python_scores)[both]
-    python = summary(truth, python_letters, data["statuses"][chosen])
+    python = summary(truth, python_letters, python_statuses)
     browser = summary(truth, browser_letters, browser_statuses)
+    drawing = np.asarray([is_drawing(Image.open(io.BytesIO(images[row]))) for row in rows])
     report = {
-        "samples": len(rows), "python": python, "browser": browser,
+        "split": split, "samples": len(rows), "python": python, "browser": browser,
+        "browser_by_image_kind": {
+            kind: {
+                name: value
+                for name, value in summary(truth[group], browser_letters[group], browser_statuses[group]).items()
+                if name != "recall_by_letter"
+            } | {"samples": int(group.sum())}
+            for kind, group in (("photos", ~drawing), ("drawings", drawing))
+        },
         "difference_in_points": {
             name: round(100 * (browser[name] - python[name]), 3)
             for name in ("accepted_letter_precision", "recall_all_images", "recall_when_hand_detected")
@@ -164,11 +185,45 @@ def evaluate(timeout: float, report_path: Path) -> None:
         "confidence_difference": {"median": float(np.median(score_changes)), "max": float(score_changes.max())},
         "milliseconds_per_image": {"median": float(np.median(times)), "p95": float(np.percentile(times, 95))},
         "user_agent": received["userAgent"], "model_sha256": asl.sha256(asl.MODEL),
-        "note": "Held-out dataset images, not live webcam results.",
+        "note": "Dataset images, not live webcam results.",
     }
     asl.write_json(report_path, report)
     print(json.dumps(report, indent=2))
     print(f"Saved {report_path}")
+
+
+def evaluate_live(split: str, frames: int, timeout: float, report_path: Path) -> None:
+    """Show each photo for several frames with the page's one-retry-per-frame rule."""
+    data, chosen, images = split_data(split)
+    labels = dict(zip(data["rows"][chosen].tolist(), data["labels"][chosen].tolist()))
+    images = {row: content for row, content in images.items() if not is_drawing(Image.open(io.BytesIO(content)))}
+    received = run_browser(images, timeout, live_frames=frames)
+    results = received["results"]
+    truth = np.asarray([labels[result["row"]] for result in results])
+    letters = np.asarray([result["letter"] or "REJECT" for result in results])
+    statuses = np.asarray([result["status"] for result in results])
+    times = np.asarray([result["milliseconds"] for result in results])
+    position = np.arange(len(results)) % frames
+    report = {
+        "split": split, "photos": len(images), "frames_per_photo": frames,
+        "by_frame": [
+            {
+                "frame": frame + 1,
+                "right_letters": int((letters == truth)[position == frame].sum()),
+                "wrong_letters": int(((letters != truth) & (letters != "REJECT"))[position == frame].sum()),
+                "no_hand": int((statuses == "no_hand")[position == frame].sum()),
+            }
+            for frame in range(frames)
+        ],
+        "milliseconds_per_frame": {
+            name: {"frames": int(group.sum()), "median": float(np.median(times[group])), "p95": float(np.percentile(times[group], 95))}
+            for name, group in (("all", statuses != ""), ("no_hand", statuses == "no_hand")) if group.any()
+        },
+        "user_agent": received["userAgent"], "model_sha256": asl.sha256(asl.MODEL),
+        "note": "Still dataset photos shown as video, not live webcam results.",
+    }
+    asl.write_json(report_path, report)
+    print(json.dumps(report, indent=2))
 
 
 def write_camera_clip(letter: str, path: Path) -> None:
@@ -176,7 +231,7 @@ def write_camera_clip(letter: str, path: Path) -> None:
     data, bundle = asl.load_features(), asl.load_model()
     chosen = np.isin(data["rows"], json.loads(asl.SPLITS.read_text())["splits"]["test"]) & (data["labels"] == letter)
     letters, scores = asl.model_predictions(bundle["model"], data["features"][chosen], bundle["metadata"]["threshold"])
-    correct = np.flatnonzero((letters == letter) & ~data["padded"][chosen])
+    correct = np.flatnonzero((letters == letter) & (data["passes"][chosen] == "plain"))
     if not len(correct):
         raise ValueError(f"No recognized test image for {letter}")
     row = int(data["rows"][chosen][correct[scores[correct].argmax()]])
@@ -195,13 +250,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout", type=float, default=600, help="seconds to wait for the browser")
     parser.add_argument("--report", type=Path, default=REPORT)
+    parser.add_argument("--split", choices=("validation", "test"), default="validation", help="use test only for final results")
+    parser.add_argument("--live", type=int, default=0, metavar="FRAMES", help="show each photo for FRAMES frames, retrying once per frame as the page does")
     parser.add_argument("--camera-clip", nargs=2, metavar=("LETTER", "PATH"), help="only write a fake camera clip for scripts/browser_check.mjs")
     arguments = parser.parse_args()
     if arguments.camera_clip:
         letter, path = arguments.camera_clip
         write_camera_clip(letter.upper(), Path(path))
+    elif arguments.live > 0:
+        evaluate_live(arguments.split, arguments.live, arguments.timeout, arguments.report)
     else:
-        evaluate(arguments.timeout, arguments.report)
+        evaluate(arguments.split, arguments.timeout, arguments.report)
 
 
 if __name__ == "__main__":

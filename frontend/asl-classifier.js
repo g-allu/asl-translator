@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
 
-  const FEATURE_VERSION = "world-wrist-relative-middle-mcp-scale-padded-retry-v2";
+  const FEATURE_VERSION = "world-wrist-relative-middle-mcp-scale-padded-tinted-retry-v3";
   const MODEL_FEATURE_VERSION = "landmarks-plus-tip-distances-joint-angles-orientation-v2";
   const FORMAT_VERSION = 1;
 
@@ -301,7 +301,13 @@
       };
     }
 
-    return { letters, threshold, retryPadding: header.retryPadding, classify };
+    return {
+      letters,
+      threshold,
+      retryPadding: header.retryPadding,
+      retryTint: header.retryTint,
+      classify
+    };
   }
 
   const api = { normalizeLandmarks, modelFeatures, createClassifier };

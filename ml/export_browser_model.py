@@ -46,6 +46,7 @@ def browser_model_bytes(bundle: dict) -> bytes:
         "featureVersion": metadata["feature_version"],
         "modelFeatureVersion": metadata["model_feature_version"],
         "retryPadding": asl.RETRY_PADDING,
+        "retryTint": [asl.TINT_DARK, asl.TINT_LIGHT],
         "gamma": float(svm._gamma),
         "supportCounts": svm.n_support_.tolist(),
         "mean": scaler.mean_.tolist(),
