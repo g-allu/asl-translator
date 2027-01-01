@@ -1,14 +1,11 @@
 name: Extract Fingerspelling Landmarks
 
 # Reads the public FSboard and SigNN videos and keeps hand coordinates only.
+# Start it by hand only: it downloads about 380 GB and uses 15 machines.
 # No video or image is uploaded. See reports/fingerspelling-data/README.md.
 
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/fingerspelling-data]
-    paths:
-      - ".github/workflows/fingerspelling-data.yml"
 
 permissions:
   contents: read
