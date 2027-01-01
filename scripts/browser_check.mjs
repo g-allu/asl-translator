@@ -35,6 +35,7 @@ const { values: options } = parseArgs({
     url: { type: "string" },
     video: { type: "string" },
     expect: { type: "string" },
+    "chrome-flag": { type: "string", multiple: true, default: [] },
     mbps: { type: "string" },
     seconds: { type: "string", default: "5" },
     report: { type: "string" },
@@ -75,6 +76,7 @@ async function openPage(profile) {
     ...(options.video ? [`--use-file-for-fake-video-capture=${path.resolve(options.video)}`] : []),
     // Containers and CI runners often cannot use Chrome's own sandbox.
     ...(process.env.CI ? ["--no-sandbox"] : []),
+    ...options["chrome-flag"],
     "about:blank"
   ], { stdio: "ignore" });
 
@@ -130,6 +132,11 @@ async function openPage(profile) {
         return value;
       }
       await wait(50);
+    }
+    for (const { method, params } of events) {
+      if (method === "Runtime.consoleAPICalled" && params.type === "error") {
+        console.error("Page error:", params.args.map(({ description, value }) => description ?? value).join(" ").slice(0, 600));
+      }
     }
     throw new Error(`#${id} did not match ${pattern} in ${seconds} s. Last value: "${value}"`);
   }
