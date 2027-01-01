@@ -18,13 +18,15 @@ const deleteLastButton = document.getElementById("deleteLast");
 const clearTextButton = document.getElementById("clearText");
 const resetSessionButton = document.getElementById("resetSession");
 
+const handOverlay = document.getElementById("handOverlay");
+
 const canvas = document.createElement("canvas");
 const context = canvas.getContext("2d");
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 // J and Z are signed with motion, so the single-frame model leaves them out.
-// /api/health can replace this list when the model supports more letters.
+// The loaded model replaces this list when it supports more letters.
 const DEFAULT_LETTERS = ALPHABET.filter(
   letter => letter !== "J" && letter !== "Z"
 );
@@ -35,6 +37,18 @@ const VOTE_WINDOW_MS = 800;
 const HOLD_MS = 600;
 const MIN_SHARE = 0.6;
 const MIN_FRAMES = 3;
+
+// Recognition runs on the main thread, so leave time between frames for the page.
+const FRAME_INTERVAL_MS = 66;
+const MIN_PAUSE_MS = 15;
+const RETRY_DELAY_MS = 2000;
+
+// The first visit downloads about 21 MB, so allow for slow connections.
+const LOAD_TIMEOUT_MS = 180000;
+
+const UNSUPPORTED_MESSAGE =
+  "This browser cannot run recognition because WebGL is off. " +
+  "Turn on graphics acceleration or use another browser.";
 
 let recentVotes = [];
 let lastSeenAt = 0;
@@ -58,13 +72,13 @@ function modelReadyText() {
   return `Model ready: ${lettersSummary(supportedLetters)}`;
 }
 
-function lettersFromHealth(result) {
-  if (!Array.isArray(result?.letters)) {
+function validLetters(list) {
+  if (!Array.isArray(list)) {
     return null;
   }
 
   const letters = new Set(
-    result.letters.filter(
+    list.filter(
       letter => typeof letter === "string" && /^[A-Z]$/.test(letter)
     )
   );
@@ -78,8 +92,9 @@ let transcript = "";
 let currentLetter = "";
 let generation = 0;
 let recognitionTimer = null;
-let activeRequest = null;
-let modelCheckId = 0;
+let recognizer = null;
+let modelLoading = null;
+let browserUnsupported = false;
 
 // Update visible text only when its value changes.
 function setText(element, value) {
@@ -135,10 +150,11 @@ function resetRecognition(message = "Waiting for camera") {
   updateTranscript();
 }
 
-// Pick the letter to show from the last VOTE_WINDOW_MS of responses instead
+// Pick the letter to show from the last VOTE_WINDOW_MS of results instead
 // of reacting to every frame. One blurry or uncertain frame no longer blanks or
-// flips the letter. Tuned for the five requests per second sent below; the
-// standalone webcam uses the same rule (StablePrediction in ml/asl_model.py).
+// flips the letter. The window is measured in time, so it works at any frame
+// rate; the standalone webcam uses the same rule (StablePrediction in
+// ml/asl_model.py).
 function updateVotes(letter, confidence, now) {
   recentVotes.push({ time: now, letter, confidence });
 
@@ -249,184 +265,206 @@ function displayRecognitionResult(result, now = performance.now()) {
   updateTranscript();
 }
 
-async function checkModel() {
-  const checkId = ++modelCheckId;
+async function loadWithTimeout() {
   const controller = new AbortController();
+  const loading = loadHandRecognizer(controller.signal);
+  let timeout = null;
 
-  const timeout = setTimeout(
-    () => controller.abort(),
-    5000
+  // A recognizer that arrives after the timeout is not used, so release it.
+  loading.then(
+    loaded => {
+      if (controller.signal.aborted) {
+        loaded.close();
+      }
+    },
+    () => {}
   );
 
-  setText(modelStatus, "Checking recognition model…");
-
   try {
-    const response = await fetch("/api/health", {
-      signal: controller.signal,
-      cache: "no-store"
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result?.ready) {
-      throw new Error(
-        result?.error || "Recognition model unavailable."
-      );
-    }
-
-    if (checkId === modelCheckId) {
-      supportedLetters = lettersFromHealth(result) || supportedLetters;
-
-      setText(modelStatus, modelReadyText());
-    }
-  } catch (error) {
-    if (checkId === modelCheckId) {
-      setText(
-        modelStatus,
-        error.name === "AbortError"
-          ? "Model check timed out. Start the camera to retry."
-          : "Model unavailable. Check the recognition server."
-      );
-    }
+    return await Promise.race([
+      loading,
+      new Promise((resolve, reject) => {
+        timeout = setTimeout(() => {
+          controller.abort();
+          reject(new Error("Loading the recognition model timed out."));
+        }, LOAD_TIMEOUT_MS);
+      })
+    ]);
   } finally {
     clearTimeout(timeout);
   }
 }
 
+// Load the model once and share it. A failed load can be tried again.
+// Resolves to true when the recognizer is ready.
+function loadModel() {
+  if (!modelLoading) {
+    setText(modelStatus, "Loading recognition model…");
+
+    modelLoading = loadWithTimeout().then(
+      loaded => {
+        recognizer = loaded;
+        browserUnsupported = false;
+        supportedLetters = validLetters(loaded.letters) || supportedLetters;
+        setText(modelStatus, modelReadyText());
+        return true;
+      },
+      error => {
+        console.error(error);
+        modelLoading = null;
+        browserUnsupported = error?.name === "NotSupportedError";
+        setText(
+          modelStatus,
+          browserUnsupported
+            ? UNSUPPORTED_MESSAGE
+            : "Model could not be loaded. Start the camera to retry."
+        );
+        return false;
+      }
+    );
+  }
+
+  return modelLoading;
+}
+
+// Drop a recognizer that failed so the next frame loads a fresh one.
+function discardModel() {
+  try {
+    recognizer?.close();
+  } catch (error) {
+    console.error(error);
+  }
+
+  recognizer = null;
+  modelLoading = null;
+}
+
+function showHands(hands) {
+  // The skeleton is optional, so a drawing problem must not stop recognition.
+  try {
+    drawHands(handOverlay, hands, canvas.width, canvas.height);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function captureFrame() {
+  const scale = Math.min(
+    1,
+    640 / Math.max(camera.videoWidth, camera.videoHeight)
+  );
+
+  canvas.width = Math.max(
+    1,
+    Math.round(camera.videoWidth * scale)
+  );
+
+  canvas.height = Math.max(
+    1,
+    Math.round(camera.videoHeight * scale)
+  );
+
+  context.drawImage(
+    camera,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+}
+
 async function recognizeFrame(session) {
-  if (session !== generation || !cameraStream) {
+  const isCurrent = () => session === generation && cameraStream;
+
+  if (!isCurrent()) {
     return;
   }
 
   const started = performance.now();
 
-  let retryDelay = 0;
-  let timeout = null;
-  let controller = null;
+  let delay = 0;
 
   try {
+    if (!recognizer) {
+      setText(recognitionStatus, "Loading recognition model…");
+
+      const ready = await loadModel();
+
+      if (!isCurrent()) {
+        return;
+      }
+
+      if (!ready) {
+        throw new Error("The recognition model is not loaded.");
+      }
+
+      setText(errorMessage, "");
+      resetRecognition("Looking for a sign…");
+    }
+
     if (
-      !camera.videoWidth ||
-      !camera.videoHeight ||
-      camera.readyState < 2
+      camera.videoWidth &&
+      camera.videoHeight &&
+      camera.readyState >= 2
     ) {
-      recognitionTimer = setTimeout(
-        () => recognizeFrame(session),
-        200
-      );
+      captureFrame();
 
-      return;
+      const result = await recognizer.recognize(canvas);
+
+      // The camera may have stopped or restarted while this frame was processed.
+      if (!isCurrent()) {
+        return;
+      }
+
+      setText(errorMessage, "");
+      showHands(result.hands);
+      displayRecognitionResult(result);
     }
-
-    const scale = Math.min(
-      1,
-      640 / Math.max(camera.videoWidth, camera.videoHeight)
-    );
-
-    canvas.width = Math.max(
-      1,
-      Math.round(camera.videoWidth * scale)
-    );
-
-    canvas.height = Math.max(
-      1,
-      Math.round(camera.videoHeight * scale)
-    );
-
-    context.drawImage(
-      camera,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
-
-    const blob = await new Promise(resolve =>
-      canvas.toBlob(resolve, "image/jpeg", 0.85)
-    );
-
-    if (session !== generation || !cameraStream) {
-      return;
-    }
-
-    if (!blob) {
-      throw new Error("Unable to capture camera frame.");
-    }
-
-    const form = new FormData();
-    form.append("file", blob, "frame.jpg");
-
-    controller = new AbortController();
-    activeRequest = controller;
-
-    timeout = setTimeout(
-      () => controller.abort(),
-      5000
-    );
-
-    const response = await fetch("/api/predict", {
-      method: "POST",
-      body: form,
-      signal: controller.signal
-    });
-
-    const result = await response.json();
-
-    if (session !== generation || !cameraStream) {
-      return;
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        result?.error || "Recognition service unavailable."
-      );
-    }
-
-    modelCheckId++;
-
-    setText(errorMessage, "");
-    setText(modelStatus, modelReadyText());
-
-    displayRecognitionResult(result);
   } catch (error) {
-    if (session !== generation || !cameraStream) {
+    if (!isCurrent()) {
       return;
     }
 
-    modelCheckId++;
+    console.error(error);
 
+    if (browserUnsupported) {
+      // Trying again cannot help, so release the camera.
+      stopCamera();
+      setText(modelStatus, UNSUPPORTED_MESSAGE);
+      setText(errorMessage, UNSUPPORTED_MESSAGE);
+      return;
+    }
+
+    const wasReady = recognizer !== null;
+
+    discardModel();
+    showHands([]);
     resetRecognition("Recognition unavailable. Retrying…");
 
     setText(
       modelStatus,
-      "Recognition service unavailable"
+      wasReady
+        ? "Recognition stopped working. Reloading the model…"
+        : "Model could not be loaded. Retrying…"
     );
 
     setText(
       errorMessage,
-      error.name === "AbortError"
-        ? "Recognition timed out. Retrying…"
-        : error instanceof TypeError
-          ? "Cannot reach the recognition server. Retrying…"
-          : "Recognition failed. Retrying…"
+      wasReady
+        ? "Recognition failed. Retrying…"
+        : "Cannot load the recognition model. Check your connection. Retrying…"
     );
 
-    retryDelay = 2000;
-  } finally {
-    clearTimeout(timeout);
-
-    if (activeRequest === controller) {
-      activeRequest = null;
-    }
+    delay = RETRY_DELAY_MS;
   }
 
-  if (session === generation && cameraStream) {
-    recognitionTimer = setTimeout(
-      () => recognizeFrame(session),
-      retryDelay ||
-        Math.max(0, 200 - (performance.now() - started))
-    );
-  }
+  recognitionTimer = setTimeout(
+    () => recognizeFrame(session),
+    delay || Math.max(
+      MIN_PAUSE_MS,
+      FRAME_INTERVAL_MS - (performance.now() - started)
+    )
+  );
 }
 
 function stopCamera() {
@@ -434,9 +472,6 @@ function stopCamera() {
 
   clearTimeout(recognitionTimer);
   recognitionTimer = null;
-
-  activeRequest?.abort();
-  activeRequest = null;
 
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => {
@@ -448,9 +483,15 @@ function stopCamera() {
   }
 
   camera.srcObject = null;
+  showHands([]);
   cameraPlaceholder.style.display = "block";
 
   setText(cameraStatus, "Camera Off");
+
+  // Stopping also cancels any scheduled retry.
+  if (!recognizer && !modelLoading && !browserUnsupported) {
+    setText(modelStatus, "Model not loaded. Start the camera to retry.");
+  }
 
   resetRecognition();
 
@@ -473,8 +514,6 @@ startButton.addEventListener("click", async () => {
   setText(cameraStatus, "Starting Camera…");
 
   resetRecognition("Waiting for camera access");
-
-  checkModel();
 
   try {
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -650,4 +689,4 @@ resetRecognition();
 setText(cameraStatus, "Camera Off");
 
 updateCameraButtons();
-checkModel();
+loadModel();

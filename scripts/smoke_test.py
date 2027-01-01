@@ -84,7 +84,10 @@ def check_frontend_assets(base_url):
     assets = {
         "/script.js": "displayRecognitionResult",
         "/style.css": ".transcript-controls",
-        "/transcript-export.js": "initializeExport"
+        "/transcript-export.js": "initializeExport",
+        "/asl-classifier.js": "createClassifier",
+        "/hand-recognizer.js": "loadHandRecognizer",
+        "/hand-overlay.js": "drawHands"
     }
 
     for asset, expected_text in assets.items():
@@ -98,6 +101,31 @@ def check_frontend_assets(base_url):
         require(
             expected_text in body.decode("utf-8"),
             f"{asset} does not contain expected code"
+        )
+
+
+def check_browser_model_files(base_url):
+    # Browsers refuse the module and compile WebAssembly slowly
+    # when these files have the wrong content type.
+    assets = {
+        "/vendor/mediapipe/vision_bundle.mjs": "javascript",
+        "/vendor/mediapipe/vision_wasm_internal.js": "javascript",
+        "/vendor/mediapipe/vision_wasm_internal.wasm": "application/wasm",
+        "/vendor/mediapipe/hand_landmarker.task": "",
+        "/models/asl-alphabet.bin": ""
+    }
+
+    for asset, expected_type in assets.items():
+        status, body, headers = request(base_url, asset)
+
+        require(
+            status == 200 and body,
+            f"{asset} returned HTTP {status}"
+        )
+
+        require(
+            expected_type in headers.get("Content-Type", ""),
+            f"{asset} has content type {headers.get('Content-Type')}"
         )
 
 
@@ -210,6 +238,7 @@ def main():
     checks = [
         ("Homepage and controls", check_homepage),
         ("Frontend JavaScript and CSS", check_frontend_assets),
+        ("Browser recognition files", check_browser_model_files),
         ("Recognition model health", check_model_health),
         ("Missing image validation", check_missing_image),
         ("Invalid image validation", check_invalid_image)

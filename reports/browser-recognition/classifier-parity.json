@@ -1,0 +1,7 @@
+{
+  "samples": 824,
+  "testSplitDetectedHands": 824,
+  "sameLetterAndDecision": 824,
+  "largestProbabilityDifference": 0.00000432241470785244,
+  "allowedProbabilityDifference": 0.001
+}

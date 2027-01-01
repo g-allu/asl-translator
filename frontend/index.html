@@ -14,6 +14,12 @@
     content="An American Sign Language translator developed by Group 08, The Thinkers, for CSCE 3444."
   >
 
+  <!-- Only this site's own files may load, so camera video cannot be sent elsewhere. -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+  >
+
   <title>ASL Translator | The Thinkers</title>
 
   <link rel="stylesheet" href="style.css">
@@ -74,6 +80,8 @@
           aria-describedby="cameraInstructions"
         ></video>
 
+        <canvas id="handOverlay" aria-hidden="true"></canvas>
+
         <p id="cameraPlaceholder">
           Click Start Camera to begin
         </p>
@@ -115,9 +123,9 @@
       </div>
 
       <p class="privacy-note">
-        Camera frames are sent to the recognition server
-        while the camera is active. Stop Camera ends
-        camera capture.
+        Recognition runs in your browser. Camera video
+        never leaves your device and is not saved.
+        Stop Camera ends camera capture.
       </p>
 
     </section>
@@ -143,7 +151,7 @@
         class="note"
         role="status"
       >
-        Checking model…
+        Loading recognition model…
       </p>
 
       <!-- Recognition Results -->
@@ -316,6 +324,9 @@
     </p>
   </footer>
 
+  <script src="asl-classifier.js"></script>
+  <script src="hand-recognizer.js"></script>
+  <script src="hand-overlay.js"></script>
   <script src="script.js"></script>
   <script src="transcript-export.js"></script>
 
