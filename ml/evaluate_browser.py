@@ -52,7 +52,7 @@ try {
     // A live run shows each image for several frames, as a steady hand would be.
     for (let frame = 0; frame < (liveFrames || 1); frame++) {
       const started = performance.now();
-      const { status, letter, confidence } = recognizer.recognize(canvas, { live: liveFrames > 0 });
+      const { status, letter, confidence } = recognizer.recognize(canvas, { videoSession: liveFrames ? row : null });
       results.push({ row, status, letter, confidence, milliseconds: performance.now() - started });
     }
   }

@@ -176,10 +176,10 @@ def duplicate_groups(hashes: list[int], digests: list[str], radius: int = NEAR_D
 
 
 def tint_like_skin(image: Image.Image) -> Image.Image:
-    """Replace the colors with skin tones of the same brightness.
+    """Turn the image gray, then map dark to light onto a range of skin tones.
 
     The palm detector misses many hands whose color is unusual for skin, for
-    example next to a strongly colored background. Brightness keeps the shape.
+    example next to a strongly colored background. Lighter areas stay lighter, which keeps the shape.
     """
     gray = image.convert("L")
     return Image.merge("RGB", [

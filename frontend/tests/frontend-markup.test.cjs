@@ -194,7 +194,7 @@ test("The skeleton overlay is hidden from assistive technology", () => {
 test("Recognition scripts load before the script that uses them", () => {
   const scripts = Array.from(
     html.matchAll(/<script\b[^>]*src=["']([^"']+)["']/gi),
-    match => match[1]
+    match => match[1].split("?")[0]
   );
 
   assert.deepEqual(scripts, [
@@ -204,6 +204,15 @@ test("Recognition scripts load before the script that uses them", () => {
     "script.js",
     "transcript-export.js"
   ]);
+});
+
+test("Scripts that must match share one version number", () => {
+  const versions = ["asl-classifier", "hand-recognizer", "script"].map(
+    name => html.match(new RegExp(`src="${name}\\.js\\?v=(\\d+)"`))?.[1]
+  );
+
+  assert.ok(versions[0]);
+  assert.equal(new Set(versions).size, 1);
 });
 
 // TEST 6: Keyboard navigation and frontend assets.
@@ -237,7 +246,7 @@ test("Keyboard navigation and frontend assets are present", () => {
 
   assert.match(
     html,
-    /<script\b[^>]*src=["']script\.js["'][^>]*>/i
+    /<script\b[^>]*src=["']script\.js(?:\?v=\d+)?["'][^>]*>/i
   );
 
   assert.match(

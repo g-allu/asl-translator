@@ -22,7 +22,7 @@ The page loads every file from its own site. A content security policy blocks co
 ## How It Works
 
 1. The page reads up to 15 webcam frames per second.
-2. MediaPipe Hand Landmarker, compiled to WebAssembly, finds the hand and its 21 landmarks. If no hand is found, it tries again with a black border around the frame, or with the border and the colors replaced by skin tones of the same brightness.
+2. MediaPipe Hand Landmarker, compiled to WebAssembly, finds the hand and its 21 landmarks. If no hand is found, it tries again with a black border around the frame, or with the border and the colors replaced by a dark-to-light range of skin tones.
 3. A JavaScript port of the trained scikit-learn SVM classifies the handshape, and low-confidence results are reported as uncertain.
 4. The page combines recent results, then shows the letter for the user to add to the transcript.
 
@@ -89,7 +89,7 @@ node --test frontend/tests/*.test.cjs
 node scripts/browser_check.mjs    # Opens the page in headless Chrome with a fake camera
 ```
 
-There are 62 Python tests and 88 frontend tests. Some model tests are skipped when the training dataset is not present. GitHub Actions runs the main [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
+There are 62 Python tests and 91 frontend tests. Some model tests are skipped when the training dataset is not present. GitHub Actions runs the main [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
 
 ### Updating the browser model
 
@@ -99,6 +99,8 @@ After retraining, export the model again. This needs the training dataset cache,
 .venv/bin/python -m ml.export_browser_model --fixture
 .venv/bin/python -m ml.evaluate_browser    # Runs the validation images through headless Chrome
 ```
+
+Then raise the `v` number on the three script tags at the end of `frontend/index.html`, so browsers do not mix the new model with cached files.
 
 ## Project Structure
 

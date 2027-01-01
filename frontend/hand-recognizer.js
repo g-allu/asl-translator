@@ -14,7 +14,7 @@
     return value - floor === 0.5 ? floor + (floor % 2) : Math.round(value);
   }
 
-  // Replace the colors in RGBA pixels with skin tones of the same brightness.
+  // Turn RGBA pixels gray, then map dark to light onto a range of skin tones.
   // The palm detector misses many hands whose color is unusual for skin, for
   // example next to a strongly colored background. Matches tint_like_skin in
   // ml/asl_model.py, including Pillow's integer luma.
@@ -32,6 +32,10 @@
   }
 
   function createRecognizer({ landmarker, classifier, createCanvas }) {
+    if (!classifier.retryTint) {
+      throw new Error("The classifier and hand recognizer are different versions.");
+    }
+
     const padded = createCanvas();
     const paddedContext = padded.getContext("2d");
 
@@ -68,10 +72,19 @@
 
     // Live video allows one retry per frame, so a missed hand costs the same as
     // before the tinted retry existed. Keep the retry that works and switch to
-    // the other one when it finds nothing.
+    // the other one when it finds nothing. Every camera session starts again
+    // with the padded retry.
+    let currentSession = null;
     let liveRetryTinted = false;
 
-    function detectWithRetries(frame, live) {
+    function detectWithRetries(frame, videoSession) {
+      const live = videoSession !== null;
+
+      if (live && videoSession !== currentSession) {
+        currentSession = videoSession;
+        liveRetryTinted = false;
+      }
+
       let detection = landmarker.detect(frame);
 
       for (const tinted of live ? [liveRetryTinted] : [false, true]) {
@@ -89,9 +102,9 @@
     }
 
     // frame is a canvas. hands holds image positions from 0 to 1 for drawing.
-    // Without live, every retry runs and the result depends only on the frame.
-    function recognize(frame, { live = false } = {}) {
-      const detection = detectWithRetries(frame, live);
+    // Without videoSession, every retry runs and the result depends only on the frame.
+    function recognize(frame, { videoSession = null } = {}) {
+      const detection = detectWithRetries(frame, videoSession);
 
       const hands = detection.landmarks.map(
         points => points.map(({ x, y }) => ({ x, y }))
@@ -153,10 +166,13 @@
       throw error;
     }
 
+    // The page's version number also keeps the letter model in step with this script.
+    const version = new URL(base).search;
+
     const [vision, handModel, letterModel] = await Promise.all([
       import(asset("vendor/mediapipe/vision_bundle.mjs")),
       download(asset("vendor/mediapipe/hand_landmarker.task"), signal),
-      download(asset("models/asl-alphabet.bin"), signal)
+      download(asset(`models/asl-alphabet.bin${version}`), signal)
     ]);
 
     const classifier = createClassifier(letterModel);

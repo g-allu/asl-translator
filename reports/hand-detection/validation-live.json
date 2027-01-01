@@ -5,9 +5,9 @@
   "by_frame": [
     {
       "frame": 1,
-      "right_letters": 809,
+      "right_letters": 807,
       "wrong_letters": 15,
-      "no_hand": 22
+      "no_hand": 24
     },
     {
       "frame": 2,
@@ -31,13 +31,13 @@
   "milliseconds_per_frame": {
     "all": {
       "frames": 3456,
-      "median": 29.099999994039536,
-      "p95": 47.42500000447035
+      "median": 29.0,
+      "p95": 47.0
     },
     "no_hand": {
-      "frames": 40,
-      "median": 38.0,
-      "p95": 52.52000000029802
+      "frames": 42,
+      "median": 36.649999998509884,
+      "p95": 49.39500000551343
     }
   },
   "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",

@@ -324,10 +324,12 @@
     </p>
   </footer>
 
-  <script src="asl-classifier.js"></script>
-  <script src="hand-recognizer.js"></script>
+  <!-- These scripts and the letter model must match. Raise v in all three when any of them
+       or the model changes, so a browser never mixes cached versions. -->
+  <script src="asl-classifier.js?v=3"></script>
+  <script src="hand-recognizer.js?v=3"></script>
   <script src="hand-overlay.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
   <script src="transcript-export.js"></script>
 
 </body>

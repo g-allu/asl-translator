@@ -113,7 +113,7 @@ test("Live video tries one retry per frame and keeps the one that works", () => 
   ]);
   const tints = () => drawn.filter(([name]) => name === "tinted").length;
   const steps = Array.from({ length: 6 }, () => {
-    const { status } = recognizer.recognize(frame, { live: true });
+    const { status } = recognizer.recognize(frame, { videoSession: 1 });
     return [status, detected.length, tints()];
   });
 
@@ -125,6 +125,25 @@ test("Live video tries one retry per frame and keeps the one that works", () => 
     ["no_hand", 9, 3],
     ["recognized", 11, 3]
   ]);
+});
+
+test("A new camera session starts with the padded retry", () => {
+  const { recognizer, drawn } = setup([
+    nothing, nothing, nothing, found(hand), nothing, found(hand)
+  ]);
+  const tints = [1, 1, 2].map(videoSession => {
+    recognizer.recognize(frame, { videoSession });
+    return drawn.filter(([name]) => name === "tinted").length;
+  });
+
+  assert.deepEqual(tints, [0, 1, 1]);
+});
+
+test("A classifier from another version is refused at load time", () => {
+  assert.throws(
+    () => createRecognizer({ classifier: { retryPadding: 0.5 } }),
+    /different versions/
+  );
 });
 
 test("Landmarks from the padded copy are mapped back to the original frame", () => {
