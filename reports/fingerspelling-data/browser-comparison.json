@@ -1,0 +1,53 @@
+{
+  "clips": [
+    "001e_949_20220918_082528_379089_386156.mp4",
+    "1c15_702_20220915_104234_387233_391400.mp4",
+    "28d4_851_20220809_213842_23233_30056.mp4",
+    "2b19_410_20220923_130405_107456_117311.mp4",
+    "4e6b_682_20220804_193334_736578_740922.mp4",
+    "5ce0_0_20220801_151146_656556_660500.mp4",
+    "661f_124_20220813_094309_385211_389667.mp4",
+    "a459_169_20220725_144513_830611_834883.mp4",
+    "a459_0_20220725_110614_340267_352122.mp4",
+    "a459_0_20220725_110614_230778_239600.mp4",
+    "a459_0_20220725_110614_267567_276089.mp4",
+    "a459_0_20220725_110614_882244_890483.mp4"
+  ],
+  "signers": 8,
+  "frames": 1436,
+  "hands_found": {
+    "python 0 hands, browser 0 hands": 202,
+    "python 1 hands, browser 1 hands": 752,
+    "python 2 hands, browser 2 hands": 482
+  },
+  "image_error_in_palm_lengths": {
+    "median": 1.7e-05,
+    "p90": 7.3e-05,
+    "p99": 0.000384,
+    "points": 15792
+  },
+  "world_error_in_palm_lengths": {
+    "median": 2.6e-05,
+    "p90": 0.000101,
+    "p99": 0.000368,
+    "points": 15792
+  },
+  "same_side": 752,
+  "different_side": 0,
+  "same_letter_decision": 1435,
+  "different_letter_decision": 1,
+  "letters_accepted_in_browser": 461,
+  "dataset_against_browser": {
+    "same_number_of_hands": 1436,
+    "single_hand_in_both": 752,
+    "same_letter_decision": 1436,
+    "world_error_in_palm_lengths": {
+      "median": 2.6e-05,
+      "p90": 0.000105,
+      "p99": 0.000466,
+      "points": 15792
+    }
+  },
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "note": "Dataset video frames, not live webcam results."
+}
