@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
-const { createRecognizer } = require("../hand-recognizer.js");
+const { createRecognizer, tintLikeSkin } = require("../hand-recognizer.js");
 const { drawHands } = require("../hand-overlay.js");
 
 // A usable hand: 21 distinct points, already scaled like image coordinates.
@@ -29,6 +29,7 @@ function setup(results, { letter = "A", confidence = 0.9 } = {}) {
     classifier: {
       letters: ["A", "B"],
       retryPadding: 0.5,
+      retryTint: [[60, 30, 20], [255, 225, 205]],
       classify(landmarks) {
         classified.push(landmarks);
         return { letter, confidence };
@@ -41,7 +42,9 @@ function setup(results, { letter = "A", confidence = 0.9 } = {}) {
         return {
           set fillStyle(color) { drawn.push(["color", color]); },
           fillRect: (...area) => drawn.push(["fill", ...area]),
-          drawImage: (source, ...position) => drawn.push(["image", ...position])
+          drawImage: (source, ...position) => drawn.push(["image", ...position]),
+          getImageData: () => ({ data: new Uint8ClampedArray([255, 255, 255, 255]) }),
+          putImageData: ({ data }, ...position) => drawn.push(["tinted", [...data], ...position])
         };
       }
     })
@@ -64,7 +67,7 @@ test("One hand is classified without a retry", () => {
   assert.equal(classified[0].length, 63);
 });
 
-test("A missed hand is retried once on a copy with a black border", () => {
+test("A missed hand is retried on a copy with a black border", () => {
   const { recognizer, detected, drawn } = setup([nothing, found(hand)]);
   const result = recognizer.recognize(frame);
 
@@ -76,6 +79,79 @@ test("A missed hand is retried once on a copy with a black border", () => {
   assert.equal(result.status, "recognized");
 });
 
+test("The last retry replaces the colors inside the border", () => {
+  const { recognizer, detected, drawn } = setup([nothing, nothing, found(hand)]);
+
+  assert.equal(recognizer.recognize(frame).status, "recognized");
+  assert.deepEqual(detected, [[640, 480], [1280, 1120], [1280, 1120]]);
+  assert.deepEqual(
+    drawn.filter(([name]) => name === "tinted"),
+    [["tinted", [255, 225, 205, 255], 320, 320]]
+  );
+});
+
+test("Tinting matches Python", () => {
+  // The same values as test_tint_keeps_brightness_order in ml/tests/test_asl_model.py.
+  const pixels = Uint8ClampedArray.from([
+    0, 0, 0, 255, 255, 0, 0, 255, 0, 255, 0, 255, 255, 255, 255, 255
+  ]);
+
+  tintLikeSkin(pixels, [[60, 30, 20], [255, 225, 205]]);
+  assert.deepEqual([...pixels], [
+    60, 30, 20, 255, 118, 88, 75, 255, 174, 144, 128, 255, 255, 225, 205, 255
+  ]);
+});
+
+test("Live video tries one retry per frame and keeps the one that works", () => {
+  const { recognizer, detected, drawn } = setup([
+    nothing, nothing,       // plain, padded: switch to tinted
+    nothing, found(hand),   // plain, tinted: keep tinted
+    found(hand),            // plain finds the hand
+    nothing, found(hand),   // tinted again
+    nothing, nothing,       // tinted fails: switch back
+    nothing, found(hand)    // padded
+  ]);
+  const tints = () => drawn.filter(([name]) => name === "tinted").length;
+  const steps = Array.from({ length: 6 }, () => {
+    const { status } = recognizer.recognize(frame, { videoSession: 1 });
+    return [status, detected.length, tints()];
+  });
+
+  assert.deepEqual(steps, [
+    ["no_hand", 2, 0],
+    ["recognized", 4, 1],
+    ["recognized", 5, 1],
+    ["recognized", 7, 2],
+    ["no_hand", 9, 3],
+    ["recognized", 11, 3]
+  ]);
+});
+
+test("A new camera session starts with the padded retry", () => {
+  const { recognizer, drawn } = setup([
+    nothing, nothing, nothing, found(hand), nothing, found(hand)
+  ]);
+  const tints = [1, 1, 2].map(videoSession => {
+    recognizer.recognize(frame, { videoSession });
+    return drawn.filter(([name]) => name === "tinted").length;
+  });
+
+  assert.deepEqual(tints, [0, 1, 1]);
+});
+
+test("A classifier from another version is refused at load time", () => {
+  let closed = 0;
+
+  assert.throws(
+    () => createRecognizer({
+      landmarker: { close() { closed++; } },
+      classifier: { retryPadding: 0.5 }
+    }),
+    /different versions/
+  );
+  assert.equal(closed, 1);
+});
+
 test("Landmarks from the padded copy are mapped back to the original frame", () => {
   const { recognizer } = setup([nothing, found(hand)]);
   const [point] = recognizer.recognize(frame).hands[0];
@@ -85,14 +161,14 @@ test("Landmarks from the padded copy are mapped back to the original frame", () 
 });
 
 test("The border is rounded like Python for odd sizes", () => {
-  const { recognizer, detected } = setup([nothing, nothing, nothing, nothing]);
+  const { recognizer, detected } = setup(Array(6).fill(nothing));
 
   // round(2.5) is 2 and round(3.5) is 4 in Python.
   recognizer.recognize({ width: 5, height: 1 });
   recognizer.recognize({ width: 7, height: 1 });
 
   assert.deepEqual(detected[1], [9, 5]);
-  assert.deepEqual(detected[3], [15, 9]);
+  assert.deepEqual(detected[4], [15, 9]);
 });
 
 test("No hand, several hands, and broken landmarks are reported", () => {
@@ -100,7 +176,7 @@ test("No hand, several hands, and broken landmarks are reported", () => {
   const same = Array(21).fill({ x: 0.5, y: 0.5, z: 0 });
 
   assert.deepEqual(
-    setup([nothing, nothing]).recognizer.recognize(frame),
+    setup([nothing, nothing, nothing]).recognizer.recognize(frame),
     { status: "no_hand", ...empty, hands: [] }
   );
 

@@ -39,8 +39,8 @@ else:
 MOTION_LETTERS = ("J", "Z")
 LETTERS = tuple(chr(code) for code in range(ord("A"), ord("Z") + 1) if chr(code) not in MOTION_LETTERS)
 CLASSES = LETTERS
-# v2 retries hand detection on a padded copy when the first pass finds no hand.
-FEATURE_VERSION = "world-wrist-relative-middle-mcp-scale-padded-retry-v2"
+# v3 retries a missed hand on a padded copy, then on a skin-tinted grayscale padded copy.
+FEATURE_VERSION = "world-wrist-relative-middle-mcp-scale-padded-tinted-retry-v3"
 MODEL_FEATURE_VERSION = "landmarks-plus-tip-distances-joint-angles-orientation-v2"
 MIN_THRESHOLD = 0.5
 TARGET_PRECISION = 0.98
@@ -51,6 +51,9 @@ REPORTS = ROOT / "reports"
 SEED = 42
 NEAR_DUPLICATE_DISTANCE = 4
 RETRY_PADDING = 0.5
+# Black and white in the tinted retry become these colors, and grays fall in between.
+TINT_DARK = (60, 30, 20)
+TINT_LIGHT = (255, 225, 205)
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -172,8 +175,21 @@ def duplicate_groups(hashes: list[int], digests: list[str], radius: int = NEAR_D
     return np.asarray([find(index) for index in range(len(parent))])
 
 
+def tint_like_skin(image: Image.Image) -> Image.Image:
+    """Turn the image gray, then map dark to light onto a range of skin tones.
+
+    The palm detector misses many hands whose color is unusual for skin, for
+    example next to a strongly colored background. Lighter areas stay lighter, which keeps the shape.
+    """
+    gray = image.convert("L")
+    return Image.merge("RGB", [
+        gray.point([dark + (light - dark) * level // 255 for level in range(256)])
+        for dark, light in zip(TINT_DARK, TINT_LIGHT)
+    ])
+
+
 class HandExtractor(AbstractContextManager):
-    def __init__(self):
+    def __init__(self, detection_confidence: float = 0.5):
         if not LANDMARKER.exists():
             raise FileNotFoundError("Run download_data.py first")
         import mediapipe as mp
@@ -184,7 +200,7 @@ class HandExtractor(AbstractContextManager):
             base_options=mp.tasks.BaseOptions(model_asset_path=str(LANDMARKER)),
             running_mode=vision.RunningMode.IMAGE,
             num_hands=2,
-            min_hand_detection_confidence=0.5,
+            min_hand_detection_confidence=detection_confidence,
             min_hand_presence_confidence=0.5,
         )
         self.detector = vision.HandLandmarker.create_from_options(options)
@@ -193,19 +209,24 @@ class HandExtractor(AbstractContextManager):
         feature, status, _ = self.extract_detailed(image)
         return feature, status
 
-    def extract_detailed(self, image: Image.Image) -> tuple[np.ndarray | None, str, bool]:
-        """Detect one hand; retry with a black border when a close-up hand is missed.
+    def extract_detailed(self, image: Image.Image) -> tuple[np.ndarray | None, str, str]:
+        """Detect one hand, and name the pass that found it: "plain", "padded", or "tinted".
 
         The palm detector often misses hands that fill the frame. Padding shrinks
-        the hand relative to the image and recovers many of those cases.
+        the hand relative to the image and recovers many of those cases. The last
+        pass also replaces the colors, for hands that padding alone does not recover.
         """
         image = image.convert("RGB")
         feature, status = self._detect(image)
         if status != "no_hand":
-            return feature, status, False
+            return feature, status, "plain"
         border = max(1, round(max(image.size) * RETRY_PADDING))
-        feature, status = self._detect(ImageOps.expand(image, border=border, fill=(0, 0, 0)))
-        return feature, status, status == "ok"
+        for name in ("padded", "tinted"):
+            retry = tint_like_skin(image) if name == "tinted" else image
+            feature, status = self._detect(ImageOps.expand(retry, border=border, fill=(0, 0, 0)))
+            if status != "no_hand":
+                return feature, status, name
+        return None, "no_hand", ""
 
     def _detect(self, image: Image.Image) -> tuple[np.ndarray | None, str]:
         pixels = np.ascontiguousarray(image, dtype=np.uint8)
@@ -237,16 +258,16 @@ def source_rows():
 
 
 def extract_features() -> None:
-    rows, features, labels, statuses, digests, hashes, padded = [], [], [], [], [], [], []
+    rows, features, labels, statuses, digests, hashes, passes = [], [], [], [], [], [], []
     start = time.perf_counter()
     with HandExtractor() as extractor:
         for index, letter, content in source_rows():
             with Image.open(io.BytesIO(content)) as image:
                 image = image.convert("RGB")
                 phash = perceptual_hash(image)
-                feature, status, used_padding = extractor.extract_detailed(image)
+                feature, status, used_pass = extractor.extract_detailed(image)
             rows.append(index)
-            padded.append(used_padding)
+            passes.append(used_pass)
             labels.append(letter)
             hashes.append(phash)
             digests.append(hashlib.sha256(content).hexdigest())
@@ -259,7 +280,7 @@ def extract_features() -> None:
     FEATURES.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         FEATURES, features=np.asarray(features), rows=np.asarray(rows), labels=np.asarray(labels),
-        statuses=np.asarray(statuses), padded=np.asarray(padded), groups=groups, digests=np.asarray(digests),
+        statuses=np.asarray(statuses), passes=np.asarray(passes), groups=groups, digests=np.asarray(digests),
         phashes=np.asarray(hashes, dtype=np.uint64), feature_version=FEATURE_VERSION,
         source_sha256=sha256(PARQUET), landmarker_sha256=sha256(LANDMARKER),
     )
@@ -269,7 +290,7 @@ def extract_features() -> None:
     }
     summary = {
         "images": len(rows), "statuses": dict(Counter(statuses)), "by_source_letter": counts,
-        "recovered_with_padding": int(sum(padded)),
+        "hands_found_by_pass": dict(Counter(name for name, status in zip(passes, statuses) if status == "ok")),
         "duplicate_groups": len(set(groups.tolist())), "phash_max_distance": NEAR_DUPLICATE_DISTANCE,
         "extraction_seconds": round(time.perf_counter() - start, 2),
         "feature_version": FEATURE_VERSION,

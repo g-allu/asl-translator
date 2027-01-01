@@ -1,0 +1,216 @@
+{
+  "note": "Training and validation images only. Retries run on photos that the previous detector missed.",
+  "missed_by_previous_detector": {
+    "train": {
+      "drawings": {
+        "images": 1223,
+        "missed": 1220
+      },
+      "photos": {
+        "images": 6802,
+        "missed": 177
+      }
+    },
+    "validation": {
+      "drawings": {
+        "images": 140,
+        "missed": 140
+      },
+      "photos": {
+        "images": 864,
+        "missed": 24
+      }
+    }
+  },
+  "missed_photos_by_letter": {
+    "B": 3,
+    "C": 9,
+    "D": 17,
+    "E": 11,
+    "F": 2,
+    "G": 17,
+    "H": 6,
+    "I": 12,
+    "K": 7,
+    "L": 1,
+    "M": 9,
+    "O": 19,
+    "P": 14,
+    "Q": 9,
+    "R": 15,
+    "S": 3,
+    "T": 3,
+    "U": 13,
+    "V": 17,
+    "W": 5,
+    "X": 9
+  },
+  "missed_photos": 201,
+  "retries": [
+    {
+      "color": "skin tint",
+      "border": 0.25,
+      "detection_confidence": 0.5,
+      "hands_found": 130,
+      "right_letters": 109,
+      "wrong_letters": 11,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 7
+    },
+    {
+      "color": "skin tint",
+      "border": 0.5,
+      "detection_confidence": 0.5,
+      "hands_found": 129,
+      "right_letters": 103,
+      "wrong_letters": 8,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 7
+    },
+    {
+      "color": "skin tint",
+      "border": 0,
+      "detection_confidence": 0.5,
+      "hands_found": 106,
+      "right_letters": 78,
+      "wrong_letters": 13,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 6
+    },
+    {
+      "color": "unchanged",
+      "border": 1,
+      "detection_confidence": 0.5,
+      "hands_found": 97,
+      "right_letters": 74,
+      "wrong_letters": 10,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 9
+    },
+    {
+      "color": "skin tint",
+      "border": 1,
+      "detection_confidence": 0.5,
+      "hands_found": 96,
+      "right_letters": 67,
+      "wrong_letters": 12,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 6
+    },
+    {
+      "color": "blurred",
+      "border": 0.5,
+      "detection_confidence": 0.5,
+      "hands_found": 65,
+      "right_letters": 51,
+      "wrong_letters": 6,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 8
+    },
+    {
+      "color": "unchanged",
+      "border": 0.5,
+      "detection_confidence": 0.2,
+      "hands_found": 59,
+      "right_letters": 48,
+      "wrong_letters": 4,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 8
+    },
+    {
+      "color": "brighter",
+      "border": 0.5,
+      "detection_confidence": 0.5,
+      "hands_found": 46,
+      "right_letters": 38,
+      "wrong_letters": 3,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 8
+    },
+    {
+      "color": "unchanged",
+      "border": 0.25,
+      "detection_confidence": 0.5,
+      "hands_found": 43,
+      "right_letters": 37,
+      "wrong_letters": 3,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 10
+    },
+    {
+      "color": "gray",
+      "border": 0.5,
+      "detection_confidence": 0.5,
+      "hands_found": 47,
+      "right_letters": 32,
+      "wrong_letters": 5,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 6
+    },
+    {
+      "color": "unchanged",
+      "border": 0.5,
+      "detection_confidence": 0.3,
+      "hands_found": 38,
+      "right_letters": 29,
+      "wrong_letters": 4,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 7
+    },
+    {
+      "color": "unchanged",
+      "border": 1.5,
+      "detection_confidence": 0.5,
+      "hands_found": 43,
+      "right_letters": 31,
+      "wrong_letters": 8,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 7
+    },
+    {
+      "color": "mirrored",
+      "border": 0.5,
+      "detection_confidence": 0.5,
+      "hands_found": 38,
+      "right_letters": 24,
+      "wrong_letters": 6,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 8
+    },
+    {
+      "color": "contrast",
+      "border": 0.5,
+      "detection_confidence": 0.5,
+      "hands_found": 14,
+      "right_letters": 11,
+      "wrong_letters": 1,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 6
+    },
+    {
+      "color": "equalized",
+      "border": 0.5,
+      "detection_confidence": 0.5,
+      "hands_found": 3,
+      "right_letters": 3,
+      "wrong_letters": 0,
+      "frames_without_a_hand": 197,
+      "false_hands_before": 6,
+      "false_hands_with_retry": 7
+    }
+  ]
+}

@@ -14,13 +14,35 @@
     return value - floor === 0.5 ? floor + (floor % 2) : Math.round(value);
   }
 
+  // Turn RGBA pixels gray, then map dark to light onto a range of skin tones.
+  // The palm detector misses many hands whose color is unusual for skin, for
+  // example next to a strongly colored background. Matches tint_like_skin in
+  // ml/asl_model.py, including Pillow's integer luma.
+  function tintLikeSkin(pixels, [dark, light]) {
+    for (let at = 0; at < pixels.length; at += 4) {
+      const gray = (
+        pixels[at] * 19595 + pixels[at + 1] * 38470 + pixels[at + 2] * 7471 + 32768
+      ) >> 16;
+
+      for (let channel = 0; channel < 3; channel++) {
+        pixels[at + channel] =
+          dark[channel] + Math.floor((light[channel] - dark[channel]) * gray / 255);
+      }
+    }
+  }
+
   function createRecognizer({ landmarker, classifier, createCanvas }) {
+    if (!classifier.retryTint) {
+      landmarker.close();
+      throw new Error("The classifier and hand recognizer are different versions.");
+    }
+
     const padded = createCanvas();
     const paddedContext = padded.getContext("2d");
 
     // The palm detector often misses hands that fill the frame. A black border
     // makes the hand smaller relative to the image and recovers many of them.
-    function detectPadded(frame) {
+    function detectPadded(frame, tinted) {
       const border = Math.max(
         1,
         roundHalfEven(Math.max(frame.width, frame.height) * classifier.retryPadding)
@@ -31,6 +53,12 @@
       paddedContext.fillStyle = "#000";
       paddedContext.fillRect(0, 0, padded.width, padded.height);
       paddedContext.drawImage(frame, border, border);
+
+      if (tinted) {
+        const image = paddedContext.getImageData(border, border, frame.width, frame.height);
+        tintLikeSkin(image.data, classifier.retryTint);
+        paddedContext.putImageData(image, border, border);
+      }
 
       const result = landmarker.detect(padded);
 
@@ -43,13 +71,41 @@
       };
     }
 
-    // frame is a canvas. hands holds image positions from 0 to 1 for drawing.
-    function recognize(frame) {
+    // Live video allows one retry per frame, so a missed hand costs the same as
+    // before the tinted retry existed. Keep the retry that works and switch to
+    // the other one when it finds nothing. Every camera session starts again
+    // with the padded retry.
+    let currentSession = null;
+    let liveRetryTinted = false;
+
+    function detectWithRetries(frame, videoSession) {
+      const live = videoSession !== null;
+
+      if (live && videoSession !== currentSession) {
+        currentSession = videoSession;
+        liveRetryTinted = false;
+      }
+
       let detection = landmarker.detect(frame);
 
-      if (detection.worldLandmarks.length === 0) {
-        detection = detectPadded(frame);
+      for (const tinted of live ? [liveRetryTinted] : [false, true]) {
+        if (detection.worldLandmarks.length > 0) {
+          return detection;
+        }
+        detection = detectPadded(frame, tinted);
       }
+
+      if (live && detection.worldLandmarks.length === 0) {
+        liveRetryTinted = !liveRetryTinted;
+      }
+
+      return detection;
+    }
+
+    // frame is a canvas. hands holds image positions from 0 to 1 for drawing.
+    // Without videoSession, every retry runs and the result depends only on the frame.
+    function recognize(frame, { videoSession = null } = {}) {
+      const detection = detectWithRetries(frame, videoSession);
 
       const hands = detection.landmarks.map(
         points => points.map(({ x, y }) => ({ x, y }))
@@ -111,10 +167,13 @@
       throw error;
     }
 
+    // The page's version number also keeps the letter model in step with this script.
+    const version = new URL(base).search;
+
     const [vision, handModel, letterModel] = await Promise.all([
       import(asset("vendor/mediapipe/vision_bundle.mjs")),
       download(asset("vendor/mediapipe/hand_landmarker.task"), signal),
-      download(asset("models/asl-alphabet.bin"), signal)
+      download(asset(`models/asl-alphabet.bin${version}`), signal)
     ]);
 
     const classifier = createClassifier(letterModel);
@@ -145,7 +204,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { createRecognizer };
+    module.exports = { createRecognizer, tintLikeSkin };
   } else {
     const base = document.currentScript.src;
     root.loadHandRecognizer = signal => loadHandRecognizer(base, signal);

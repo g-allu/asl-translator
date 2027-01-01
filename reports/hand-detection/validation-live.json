@@ -1,0 +1,46 @@
+{
+  "split": "validation",
+  "photos": 864,
+  "frames_per_photo": 4,
+  "by_frame": [
+    {
+      "frame": 1,
+      "right_letters": 807,
+      "wrong_letters": 15,
+      "no_hand": 24
+    },
+    {
+      "frame": 2,
+      "right_letters": 825,
+      "wrong_letters": 15,
+      "no_hand": 6
+    },
+    {
+      "frame": 3,
+      "right_letters": 825,
+      "wrong_letters": 15,
+      "no_hand": 6
+    },
+    {
+      "frame": 4,
+      "right_letters": 825,
+      "wrong_letters": 15,
+      "no_hand": 6
+    }
+  ],
+  "milliseconds_per_frame": {
+    "all": {
+      "frames": 3456,
+      "median": 29.0,
+      "p95": 47.0
+    },
+    "no_hand": {
+      "frames": 42,
+      "median": 36.649999998509884,
+      "p95": 49.39500000551343
+    }
+  },
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "model_sha256": "d951769ae5e4be187815dbdf70610b21b000a6929e1f134f07c7fad6c5690a1e",
+  "note": "Still dataset photos shown as video, not live webcam results."
+}

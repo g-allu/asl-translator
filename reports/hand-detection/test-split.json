@@ -1,0 +1,123 @@
+{
+  "split": "test",
+  "samples": 1004,
+  "python": {
+    "accepted_predictions": 819,
+    "accepted_letter_precision": 0.9804639804639804,
+    "recall_all_images": 0.799800796812749,
+    "recall_when_hand_detected": 0.9502958579881656,
+    "hands_detected": 845,
+    "statuses": {
+      "ok": 845,
+      "no_hand": 159
+    },
+    "recall_by_letter": {
+      "A": 0.9523809523809523,
+      "B": 0.8571428571428571,
+      "C": 0.7380952380952381,
+      "D": 0.7380952380952381,
+      "E": 0.8095238095238095,
+      "F": 0.8333333333333334,
+      "G": 0.8809523809523809,
+      "H": 0.8809523809523809,
+      "I": 0.8809523809523809,
+      "K": 0.8095238095238095,
+      "L": 0.8571428571428571,
+      "M": 0.8095238095238095,
+      "N": 0.8095238095238095,
+      "O": 0.7380952380952381,
+      "P": 0.7380952380952381,
+      "Q": 0.6578947368421053,
+      "R": 0.6904761904761905,
+      "S": 0.7857142857142857,
+      "T": 0.6904761904761905,
+      "U": 0.7857142857142857,
+      "V": 0.8809523809523809,
+      "W": 0.7142857142857143,
+      "X": 0.8571428571428571,
+      "Y": 0.7857142857142857
+    }
+  },
+  "browser": {
+    "accepted_predictions": 819,
+    "accepted_letter_precision": 0.9804639804639804,
+    "recall_all_images": 0.799800796812749,
+    "recall_when_hand_detected": 0.9502958579881656,
+    "hands_detected": 845,
+    "statuses": {
+      "recognized": 819,
+      "no_hand": 159,
+      "uncertain": 26
+    },
+    "recall_by_letter": {
+      "A": 0.9523809523809523,
+      "B": 0.8571428571428571,
+      "C": 0.7380952380952381,
+      "D": 0.7380952380952381,
+      "E": 0.8095238095238095,
+      "F": 0.8333333333333334,
+      "G": 0.8809523809523809,
+      "H": 0.8809523809523809,
+      "I": 0.8809523809523809,
+      "K": 0.8095238095238095,
+      "L": 0.8571428571428571,
+      "M": 0.8095238095238095,
+      "N": 0.8095238095238095,
+      "O": 0.7380952380952381,
+      "P": 0.7380952380952381,
+      "Q": 0.6578947368421053,
+      "R": 0.6904761904761905,
+      "S": 0.7857142857142857,
+      "T": 0.6904761904761905,
+      "U": 0.7857142857142857,
+      "V": 0.8809523809523809,
+      "W": 0.7142857142857143,
+      "X": 0.8571428571428571,
+      "Y": 0.7857142857142857
+    }
+  },
+  "browser_by_image_kind": {
+    "photos": {
+      "accepted_predictions": 819,
+      "accepted_letter_precision": 0.9804639804639804,
+      "recall_all_images": 0.9391812865497076,
+      "recall_when_hand_detected": 0.9502958579881656,
+      "hands_detected": 845,
+      "statuses": {
+        "recognized": 819,
+        "uncertain": 26,
+        "no_hand": 10
+      },
+      "samples": 855
+    },
+    "drawings": {
+      "accepted_predictions": 0,
+      "accepted_letter_precision": 0.0,
+      "recall_all_images": 0.0,
+      "recall_when_hand_detected": null,
+      "hands_detected": 0,
+      "statuses": {
+        "no_hand": 149
+      },
+      "samples": 149
+    }
+  },
+  "difference_in_points": {
+    "accepted_letter_precision": 0.0,
+    "recall_all_images": 0.0,
+    "recall_when_hand_detected": 0.0
+  },
+  "same_decision": 1004,
+  "different_accepted_letters": 0,
+  "confidence_difference": {
+    "median": 5.569966544993754e-06,
+    "max": 0.03607489344417114
+  },
+  "milliseconds_per_image": {
+    "median": 53.849999994039536,
+    "p95": 119.38500000461936
+  },
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "model_sha256": "d951769ae5e4be187815dbdf70610b21b000a6929e1f134f07c7fad6c5690a1e",
+  "note": "Dataset images, not live webcam results."
+}

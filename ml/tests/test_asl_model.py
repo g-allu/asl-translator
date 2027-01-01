@@ -45,22 +45,56 @@ def test_model_features_transform_predictably_under_mirroring():
     np.testing.assert_allclose(original[124:], mirrored[124:] * [1, -1, -1], rtol=1e-5, atol=1e-6)
 
 
+class ScriptedExtractor(asl.HandExtractor):
+    """Return the given statuses in order and remember the images that were tried."""
+
+    def __init__(self, *statuses):
+        self.statuses, self.images = list(statuses), []
+
+    def _detect(self, image):
+        self.images.append(image)
+        status = self.statuses[len(self.images) - 1]
+        return (hand() if status == "ok" else None), status
+
+
 def test_extractor_retries_close_up_hands_with_padding():
-    calls = []
-
-    class Fake(asl.HandExtractor):
-        def __init__(self):
-            pass
-
-        def _detect(self, image):
-            calls.append(image.size)
-            return (hand(), "ok") if len(calls) == 2 else (None, "no_hand")
-
     from PIL import Image
 
-    feature, status, padded = Fake().extract_detailed(Image.new("RGB", (100, 80)))
-    assert status == "ok" and padded and feature is not None
-    assert calls == [(100, 80), (200, 180)]
+    extractor = ScriptedExtractor("no_hand", "ok")
+    feature, status, used = extractor.extract_detailed(Image.new("RGB", (100, 80)))
+    assert (status, used) == ("ok", "padded") and feature is not None
+    assert [image.size for image in extractor.images] == [(100, 80), (200, 180)]
+
+
+def test_extractor_tries_skin_tones_last():
+    from PIL import Image
+
+    extractor = ScriptedExtractor("no_hand", "no_hand", "ok")
+    _, status, used = extractor.extract_detailed(Image.new("RGB", (100, 80), (255, 255, 255)))
+    assert (status, used) == ("ok", "tinted")
+    last = extractor.images[-1]
+    assert last.size == (200, 180)
+    assert last.getpixel((0, 0)) == (0, 0, 0)
+    assert last.getpixel((100, 90)) == asl.TINT_LIGHT
+
+
+def test_extractor_reports_no_hand_after_every_retry():
+    from PIL import Image
+
+    extractor = ScriptedExtractor("no_hand", "no_hand", "no_hand")
+    assert extractor.extract(Image.new("RGB", (64, 64))) == (None, "no_hand")
+    assert len(extractor.images) == 3
+
+
+def test_tint_keeps_brightness_order():
+    from PIL import Image
+
+    pixels = [(0, 0, 0), (255, 0, 0), (0, 255, 0), (255, 255, 255)]
+    image = Image.new("RGB", (4, 1))
+    image.putdata(pixels)
+    tinted = np.asarray(asl.tint_like_skin(image))[0].tolist()
+    # Red has luma 76 and green 150 of 255. The JavaScript test expects the same values.
+    assert tinted == [[60, 30, 20], [118, 88, 75], [174, 144, 128], [255, 225, 205]]
 
 
 def test_extractor_does_not_retry_multiple_hands():

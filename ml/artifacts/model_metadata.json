@@ -55,12 +55,12 @@
     "J",
     "Z"
   ],
-  "feature_version": "world-wrist-relative-middle-mcp-scale-padded-retry-v2",
+  "feature_version": "world-wrist-relative-middle-mcp-scale-padded-tinted-retry-v3",
   "model_feature_version": "landmarks-plus-tip-distances-joint-angles-orientation-v2",
   "training_augmentation": "horizontal mirror of training landmarks",
   "threshold": 0.55,
   "validation_threshold_qualified": true,
-  "created_at_utc": "2026-11-14T00:51:27.879462+00:00",
+  "created_at_utc": "2027-01-01T19:59:11.874048+00:00",
   "seed": 42,
   "source": {
     "dataset": "Marxulia/asl_sign_languages_alphabets_v03",
@@ -80,9 +80,9 @@
       }
     }
   },
-  "split_manifest_sha256": "1e5998dd7fc7d8527b439160f29b32438f715caa610d1693b084e084df711c79",
-  "feature_cache_sha256": "e75ef26aa3ffb64ab6f508af9c9a64bcfcc278c1cdd93e286434298d7bedca9f",
-  "python": "3.12.14",
+  "split_manifest_sha256": "7d3f3356bc2d69f52aacaacc8a7cb55b31d296a47449f18244db540810ff5a5d",
+  "feature_cache_sha256": "113d75df324b96ef97d00913c65c14e18924b784f17bd325b37737c93ce642b5",
+  "python": "3.12.16",
   "dependencies": {
     "mediapipe": "1.1.1",
     "scikit-learn": "1.9.1",
@@ -110,7 +110,7 @@
     "verbose": false,
     "random_state": 42
   },
-  "training_samples": 6622,
-  "training_rows_with_mirrors": 13244,
-  "training_seconds": 8.5
+  "training_samples": 6733,
+  "training_rows_with_mirrors": 13466,
+  "training_seconds": 9.19
 }

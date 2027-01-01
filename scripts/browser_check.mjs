@@ -187,9 +187,9 @@ try {
   await page.evaluate(`{
     const original = recognizer.recognize;
     window.frameTimes = [];
-    recognizer.recognize = frame => {
+    recognizer.recognize = (...input) => {
       const start = performance.now();
-      const result = original(frame);
+      const result = original(...input);
       frameTimes.push({ start, milliseconds: performance.now() - start, status: result.status });
       return result;
     };
