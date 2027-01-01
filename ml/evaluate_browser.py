@@ -226,14 +226,14 @@ def evaluate_live(split: str, frames: int, timeout: float, report_path: Path) ->
     print(json.dumps(report, indent=2))
 
 
-def write_camera_clip(letter: str, path: Path) -> None:
+def write_camera_clip(letter: str, path: Path, used_pass: str = "plain") -> None:
     """Make a still clip for Chrome's fake camera from a test image that Python recognizes."""
     data, bundle = asl.load_features(), asl.load_model()
     chosen = np.isin(data["rows"], json.loads(asl.SPLITS.read_text())["splits"]["test"]) & (data["labels"] == letter)
     letters, scores = asl.model_predictions(bundle["model"], data["features"][chosen], bundle["metadata"]["threshold"])
-    correct = np.flatnonzero((letters == letter) & (data["passes"][chosen] == "plain"))
+    correct = np.flatnonzero((letters == letter) & (data["passes"][chosen] == used_pass))
     if not len(correct):
-        raise ValueError(f"No recognized test image for {letter}")
+        raise ValueError(f"No recognized test image for {letter} with the {used_pass} pass")
     row = int(data["rows"][chosen][correct[scores[correct].argmax()]])
     content = next(content for index, _, content in asl.source_rows() if index == row)
     with Image.open(io.BytesIO(content)) as image:
@@ -249,6 +249,7 @@ def write_camera_clip(letter: str, path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout", type=float, default=600, help="seconds to wait for the browser")
+    parser.add_argument("--camera-pass", choices=("plain", "padded", "tinted"), default="plain", help="which detection pass must have found the clip's hand")
     parser.add_argument("--report", type=Path, default=REPORT)
     parser.add_argument("--split", choices=("validation", "test"), default="validation", help="use test only for final results")
     parser.add_argument("--live", type=int, default=0, metavar="FRAMES", help="show each photo for FRAMES frames, retrying once per frame as the page does")
@@ -256,7 +257,7 @@ def main() -> None:
     arguments = parser.parse_args()
     if arguments.camera_clip:
         letter, path = arguments.camera_clip
-        write_camera_clip(letter.upper(), Path(path))
+        write_camera_clip(letter.upper(), Path(path), arguments.camera_pass)
     elif arguments.live > 0:
         evaluate_live(arguments.split, arguments.live, arguments.timeout, arguments.report)
     else:

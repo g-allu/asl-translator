@@ -1,5 +1,7 @@
 # Browser recognition measurements
 
+These results describe the first browser version. Later changes to hand detection are in [`../hand-detection`](../hand-detection/README.md).
+
 Measured on 2027-01-01 with an Apple M4 (16 GB), macOS, and headless Chrome 159.
 These are dataset and fake-camera results. Nobody has measured live webcam accuracy yet.
 
@@ -19,7 +21,7 @@ Commands:
 python -m ml.export_browser_model --full-fixture full.json
 ASL_PARITY_FIXTURE=full.json ASL_PARITY_REPORT=reports/browser-recognition/classifier-parity.json \
   node --test frontend/tests/classifier-parity.test.cjs
-python -m ml.evaluate_browser --report reports/browser-recognition/test-split.json
+python -m ml.evaluate_browser --split test --report reports/browser-recognition/test-split.json
 python -m ml.evaluate_browser --camera-clip L L.y4m    # contains a dataset image; do not commit
 node scripts/browser_check.mjs --video L.y4m --expect L --report reports/browser-recognition/live-page.json
 node scripts/browser_check.mjs --mbps 20 --report reports/browser-recognition/live-page-20mbps.json

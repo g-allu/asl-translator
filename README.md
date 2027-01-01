@@ -22,7 +22,7 @@ The page loads every file from its own site. A content security policy blocks co
 ## How It Works
 
 1. The page reads up to 15 webcam frames per second.
-2. MediaPipe Hand Landmarker, compiled to WebAssembly, finds the hand and its 21 landmarks. If no hand is found, it tries once more with a black border around the frame.
+2. MediaPipe Hand Landmarker, compiled to WebAssembly, finds the hand and its 21 landmarks. If no hand is found, it tries again with a black border around the frame, or with the border and the colors replaced by skin tones of the same brightness.
 3. A JavaScript port of the trained scikit-learn SVM classifies the handshape, and low-confidence results are reported as uncertain.
 4. The page combines recent results, then shows the letter for the user to add to the transcript.
 
@@ -42,12 +42,14 @@ Measured on 1,004 held-out dataset images:
 | Metric | Result |
 | --- | --- |
 | Precision of accepted letters | 98.0% |
-| Recall when a hand is detected | 95.3% |
-| Recall over all images, including missed hands | 78.2% |
+| Recall when a hand is detected | 95.0% |
+| Recall over all images, including missed hands | 80.0% |
 
-The browser and Python versions made the same decision on all 1,004 images ([report](reports/browser-recognition/test-split.json)).
+The browser and Python versions made the same decision on all 1,004 images ([report](reports/hand-detection/test-split.json)).
 
-These are dataset results, not live webcam accuracy, which depends on lighting, camera, and hand position.
+Of the 159 images without a detected hand, 149 are line drawings rather than photos. On the 855 photos alone, recall is 93.9%. The [hand detection report](reports/hand-detection/README.md) explains why hands are missed, what was tried, and what it costs.
+
+These are dataset results, not live webcam accuracy, which depends on lighting, camera, and hand position. Some images are edited copies of the same photos and can be in both the training and test sets, so results on new people are likely lower.
 
 ## Run Locally
 
@@ -87,7 +89,7 @@ node --test frontend/tests/*.test.cjs
 node scripts/browser_check.mjs    # Opens the page in headless Chrome with a fake camera
 ```
 
-There are 59 Python tests and 85 frontend tests. Some model tests are skipped when the training dataset is not present. GitHub Actions runs the main [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
+There are 62 Python tests and 88 frontend tests. Some model tests are skipped when the training dataset is not present. GitHub Actions runs the main [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
 
 ### Updating the browser model
 
@@ -95,7 +97,7 @@ After retraining, export the model again. This needs the training dataset cache,
 
 ```bash
 .venv/bin/python -m ml.export_browser_model --fixture
-.venv/bin/python -m ml.evaluate_browser    # Runs the test images through headless Chrome
+.venv/bin/python -m ml.evaluate_browser    # Runs the validation images through headless Chrome
 ```
 
 ## Project Structure
