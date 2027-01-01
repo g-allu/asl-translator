@@ -140,10 +140,16 @@ test("A new camera session starts with the padded retry", () => {
 });
 
 test("A classifier from another version is refused at load time", () => {
+  let closed = 0;
+
   assert.throws(
-    () => createRecognizer({ classifier: { retryPadding: 0.5 } }),
+    () => createRecognizer({
+      landmarker: { close() { closed++; } },
+      classifier: { retryPadding: 0.5 }
+    }),
     /different versions/
   );
+  assert.equal(closed, 1);
 });
 
 test("Landmarks from the padded copy are mapped back to the original frame", () => {

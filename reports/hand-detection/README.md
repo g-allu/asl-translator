@@ -74,7 +74,7 @@ Still images run every attempt. Live video allows one retry per frame: it keeps 
 | Hand found at once, after (`live-page-hand.json`) | 31.3 ms | 15 |
 | Hand found only by the tinted retry (`live-page-tinted.json`) | 70.4 ms | 11.4 |
 
-The last row is the slowest of the clips tried. The previous version timed out on that clip without recognizing the letter, so it has no report file.
+The last row is the slowest of the clips tried. The previous version did not show the expected letter on that clip within 15 seconds, so it has no report file.
 
 ## Limitations
 

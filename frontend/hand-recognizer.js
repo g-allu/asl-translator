@@ -33,6 +33,7 @@
 
   function createRecognizer({ landmarker, classifier, createCanvas }) {
     if (!classifier.retryTint) {
+      landmarker.close();
       throw new Error("The classifier and hand recognizer are different versions.");
     }
 
