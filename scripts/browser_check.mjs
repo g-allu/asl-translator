@@ -122,7 +122,8 @@ async function openPage(profile) {
     return result.value;
   }
 
-  const text = id => evaluate(`document.getElementById("${id}").textContent.trim()`);
+  // Empty while the page is still being parsed.
+  const text = id => evaluate(`document.getElementById("${id}")?.textContent.trim() ?? ""`);
 
   async function waitFor(id, pattern, seconds) {
     const end = Date.now() + seconds * 1000;
@@ -175,7 +176,6 @@ try {
 
   // Loading, with an empty cache.
   await page.send("Page.navigate", { url });
-  await wait(100);
   await page.waitFor("modelStatus", /^Model ready/, 120);
   const readyAfter = await page.evaluate("performance.now()");
   const bytes = page.events
