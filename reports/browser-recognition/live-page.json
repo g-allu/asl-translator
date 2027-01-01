@@ -1,0 +1,23 @@
+{
+  "url": "http://127.0.0.1:59450/asl-translator/",
+  "video": "dataset still image",
+  "machine": "Apple M4, 16 GB, darwin 27.3.0",
+  "browser": "Chrome/159.0.8154.113",
+  "downloadLimitMbps": null,
+  "loadToModelReadyMs": 183,
+  "downloadedMB": 21.15,
+  "framesPerSecond": 15,
+  "frameMs": {
+    "median": 30.9,
+    "p95": 31.4
+  },
+  "statuses": [
+    "recognized"
+  ],
+  "requestsWhileLoading": 13,
+  "requestsWhileCameraOn": 0,
+  "requestsToOtherHosts": [],
+  "requestsWithABody": 0,
+  "socketsOpened": 0,
+  "pageErrors": []
+}
