@@ -2,15 +2,9 @@
 AGENTS.md
 agents.md
 .claude/
-# Local documentation, generated reports, and tests are not shipped.
+# Local documentation and generated reports are not shipped.
 /docs/
 /ml/reports/
-tests/
-test/
-test_*.py
-*_test.py
-*.test.*
-*.spec.*
 
 # Python environments and generated files
 /.venv/
