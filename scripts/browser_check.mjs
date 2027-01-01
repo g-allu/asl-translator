@@ -242,7 +242,7 @@ try {
     statuses: [...new Set(frames.map(({ status }) => status))],
     requestsWhileLoading: loadRequests,
     requestsWhileCameraOn: all.length - loadRequests,
-    requestsToOtherHosts: all.filter(request => !request.url.startsWith(origin) && !/^(data|blob):/.test(request.url)).map(request => request.url),
+    requestsToOtherHosts: all.filter(request => !/^(data|blob):/.test(request.url) && new URL(request.url).origin !== origin).map(request => request.url),
     requestsWithABody: all.filter(request => request.hasPostData || request.method !== "GET").length,
     socketsOpened: sockets().length,
     pageErrors: problems
@@ -268,5 +268,11 @@ try {
   }
   server?.close();
   server?.closeAllConnections();
-  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  // Chrome's helper processes can still be writing here for a moment. A leftover
+  // temporary folder must not hide the result of the check.
+  try {
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch (error) {
+    console.warn(`Could not remove ${profile}: ${error.message}`);
+  }
 }
