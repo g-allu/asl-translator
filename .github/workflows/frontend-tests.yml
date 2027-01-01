@@ -6,12 +6,14 @@ on:
     paths:
       - "frontend/**"
       - "scripts/smoke_test.py"
+      - "scripts/browser_check.mjs"
       - ".github/workflows/frontend-tests.yml"
 
   pull_request:
     paths:
       - "frontend/**"
       - "scripts/smoke_test.py"
+      - "scripts/browser_check.mjs"
       - ".github/workflows/frontend-tests.yml"
 
   workflow_dispatch:
@@ -26,7 +28,7 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
 
@@ -46,6 +48,12 @@ jobs:
       - name: Verify main application JavaScript
         run: node --check frontend/script.js
 
+      - name: Verify recognition JavaScript
+        run: |
+          node --check frontend/asl-classifier.js
+          node --check frontend/hand-recognizer.js
+          node --check frontend/hand-overlay.js
+
       - name: Verify transcript export JavaScript
         run: node --check frontend/transcript-export.js
 
@@ -54,6 +62,18 @@ jobs:
 
       - name: Run camera and recognition regression tests
         run: node --test frontend/tests/frontend-edge.test.cjs
+
+      - name: Run recognition session tests
+        run: node --test frontend/tests/recognition.test.cjs
+
+      - name: Compare the JavaScript classifier with Python results
+        run: node --test frontend/tests/classifier-parity.test.cjs
+
+      - name: Run hand recognizer tests
+        run: node --test frontend/tests/hand-recognizer.test.cjs
+
+      - name: Verify vendored files and network policy
+        run: node --test frontend/tests/vendor.test.cjs
 
       - name: Run markup and accessibility tests
         run: node --test frontend/tests/frontend-markup.test.cjs
@@ -64,6 +84,9 @@ jobs:
       - name: Run complete translation integration tests
         run: node --test frontend/tests/frontend-integration.test.cjs
 
+      - name: Load the model in headless Chrome with a fake camera
+        run: node scripts/browser_check.mjs
+
       - name: Verify Python smoke test syntax
         run: python -m py_compile scripts/smoke_test.py
 
@@ -73,13 +96,6 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "All configured automated frontend test suites passed." >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Test Suite | Test Cases |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|---|---:|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Camera and transcript | 15 |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Recognition edge cases | 10 |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Markup and accessibility | 6 |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Transcript export | 11 |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Frontend integration | 5 |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| **Total** | **47** |" >> "$GITHUB_STEP_SUMMARY"
+          echo "The model also loaded in headless Chrome, processed fake camera frames, and sent nothing over the network." >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "Live server smoke tests and webcam accuracy must be verified separately." >> "$GITHUB_STEP_SUMMARY"
