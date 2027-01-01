@@ -74,8 +74,9 @@ def find_chrome() -> str:
 class Handler(SimpleHTTPRequestHandler):
     """Serve the frontend, the test images, and one place to post results. Local only."""
 
-    def __init__(self, *args, images, live_frames, received, finished, **kwargs):
-        self.images, self.live_frames, self.received, self.finished = images, live_frames, received, finished
+    def __init__(self, *args, images, live_frames, page, received, finished, **kwargs):
+        self.images, self.live_frames, self.page = images, live_frames, page
+        self.received, self.finished = received, finished
         super().__init__(*args, directory=str(FRONTEND), **kwargs)
 
     def reply(self, content: bytes, kind: str) -> None:
@@ -87,7 +88,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/evaluate":
-            self.reply(PAGE.encode(), "text/html")
+            self.reply(self.page.encode(), "text/html")
         elif self.path == "/rows":
             self.reply(json.dumps({"rows": list(self.images), "liveFrames": self.live_frames}).encode(), "application/json")
         elif self.path.startswith("/images/"):
@@ -104,9 +105,9 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
-def run_browser(images: dict[int, bytes], timeout: float, live_frames: int = 0) -> dict:
+def run_browser(images: dict[int, bytes], timeout: float, live_frames: int = 0, page: str = PAGE) -> dict:
     received, finished = {}, Event()
-    handler = partial(Handler, images=images, live_frames=live_frames, received=received, finished=finished)
+    handler = partial(Handler, images=images, live_frames=live_frames, page=page, received=received, finished=finished)
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = subprocess.Popen(

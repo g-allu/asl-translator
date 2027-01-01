@@ -1,0 +1,3 @@
+# Extra package for ml/fingerspelling_data.py. The app does not need it.
+-r requirements.txt
+av==19.2.0
