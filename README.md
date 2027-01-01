@@ -87,7 +87,7 @@ node --test frontend/tests/*.test.cjs
 node scripts/browser_check.mjs    # Opens the page in headless Chrome with a fake camera
 ```
 
-There are 59 Python tests and 84 frontend tests. Some model tests are skipped when the training dataset is not present. GitHub Actions runs the main [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
+There are 59 Python tests and 85 frontend tests. Some model tests are skipped when the training dataset is not present. GitHub Actions runs the main [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
 
 ### Updating the browser model
 
@@ -121,6 +121,7 @@ The app also runs as a Docker web service on Render's free tier, configured by `
 - J and Z are not supported because they require motion, and the model reads one frame at a time.
 - It recognizes individual fingerspelled letters, not full ASL words or grammar.
 - Only one hand can be in view.
+- The browser needs WebGL 2 and WebAssembly SIMD, which current versions of Chrome, Edge, Firefox, and Safari support.
 
 ## Team
 

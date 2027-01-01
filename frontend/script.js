@@ -46,6 +46,10 @@ const RETRY_DELAY_MS = 2000;
 // The first visit downloads about 21 MB, so allow for slow connections.
 const LOAD_TIMEOUT_MS = 180000;
 
+const UNSUPPORTED_MESSAGE =
+  "This browser cannot run recognition because WebGL is off. " +
+  "Turn on graphics acceleration or use another browser.";
+
 let recentVotes = [];
 let lastSeenAt = 0;
 
@@ -90,6 +94,7 @@ let generation = 0;
 let recognitionTimer = null;
 let recognizer = null;
 let modelLoading = null;
+let browserUnsupported = false;
 
 // Update visible text only when its value changes.
 function setText(element, value) {
@@ -299,6 +304,7 @@ function loadModel() {
     modelLoading = loadWithTimeout().then(
       loaded => {
         recognizer = loaded;
+        browserUnsupported = false;
         supportedLetters = validLetters(loaded.letters) || supportedLetters;
         setText(modelStatus, modelReadyText());
         return true;
@@ -306,9 +312,12 @@ function loadModel() {
       error => {
         console.error(error);
         modelLoading = null;
+        browserUnsupported = error?.name === "NotSupportedError";
         setText(
           modelStatus,
-          "Model could not be loaded. Start the camera to retry."
+          browserUnsupported
+            ? UNSUPPORTED_MESSAGE
+            : "Model could not be loaded. Start the camera to retry."
         );
         return false;
       }
@@ -418,6 +427,14 @@ async function recognizeFrame(session) {
 
     console.error(error);
 
+    if (browserUnsupported) {
+      // Trying again cannot help, so release the camera.
+      stopCamera();
+      setText(modelStatus, UNSUPPORTED_MESSAGE);
+      setText(errorMessage, UNSUPPORTED_MESSAGE);
+      return;
+    }
+
     const wasReady = recognizer !== null;
 
     discardModel();
@@ -472,7 +489,7 @@ function stopCamera() {
   setText(cameraStatus, "Camera Off");
 
   // Stopping also cancels any scheduled retry.
-  if (!recognizer && !modelLoading) {
+  if (!recognizer && !modelLoading && !browserUnsupported) {
     setText(modelStatus, "Model not loaded. Start the camera to retry.");
   }
 

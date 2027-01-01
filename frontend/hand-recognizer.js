@@ -103,6 +103,14 @@
   async function loadHandRecognizer(base, signal) {
     const asset = name => new URL(name, base).href;
 
+    // MediaPipe reads frames through WebGL even when the model runs on the CPU.
+    // Check before downloading anything.
+    if (!document.createElement("canvas").getContext("webgl2")) {
+      const error = new Error("WebGL 2 is not available.");
+      error.name = "NotSupportedError";
+      throw error;
+    }
+
     const [vision, handModel, letterModel] = await Promise.all([
       import(asset("vendor/mediapipe/vision_bundle.mjs")),
       download(asset("vendor/mediapipe/hand_landmarker.task"), signal),

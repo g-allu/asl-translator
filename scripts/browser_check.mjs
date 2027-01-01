@@ -74,8 +74,9 @@ async function openPage(profile) {
     "--use-fake-ui-for-media-stream",
     "--use-fake-device-for-media-stream",
     ...(options.video ? [`--use-file-for-fake-video-capture=${path.resolve(options.video)}`] : []),
-    // Containers and CI runners often cannot use Chrome's own sandbox.
-    ...(process.env.CI ? ["--no-sandbox"] : []),
+    // CI runners have no GPU, so draw WebGL in software. They also often
+    // cannot use Chrome's own sandbox.
+    ...(process.env.CI ? ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : []),
     ...options["chrome-flag"],
     "about:blank"
   ], { stdio: "ignore" });

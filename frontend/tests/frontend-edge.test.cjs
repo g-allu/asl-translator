@@ -555,3 +555,28 @@ test("Stopping during a model retry does not claim that it is still retrying", a
   );
   assert.equal(timers.size, 0);
 });
+
+test("A browser without WebGL gets a clear message and no retry loop", async () => {
+  const { elements: e, stream, timers } = setup({
+    loadHandRecognizer: async () => {
+      const error = new Error("WebGL 2 is not available.");
+      error.name = "NotSupportedError";
+      throw error;
+    }
+  });
+
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+
+  await flush();
+  assert.match(e.modelStatus.textContent, /WebGL is off/);
+
+  await e.startCamera.click();
+  await flush();
+
+  assert.match(e.errorMessage.textContent, /Turn on graphics acceleration/);
+  assert.match(e.modelStatus.textContent, /WebGL is off/);
+  assert.equal(e.cameraStatus.textContent, "Camera Off");
+  assert.equal(stream.track.stopped, true);
+  assert.equal(e.startCamera.disabled, false);
+  assert.equal(timers.size, 0);
+});
