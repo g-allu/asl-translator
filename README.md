@@ -89,7 +89,7 @@ node --test frontend/tests/*.test.cjs
 node scripts/browser_check.mjs    # Opens the page in headless Chrome with a fake camera
 ```
 
-There are 78 Python tests and 91 frontend tests. Some model tests are skipped when the training dataset is not present. GitHub Actions runs the main [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
+There are 87 Python tests and 91 frontend tests. Some model tests are skipped when the training dataset is not present. GitHub Actions runs the main [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
 
 ### Updating the browser model
 

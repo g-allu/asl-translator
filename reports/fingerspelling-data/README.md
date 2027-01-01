@@ -38,7 +38,7 @@ These are medians. The stored landmarks begin at the start of the annotation, no
 MediaPipe Hand Landmarker, the model file the page uses, read a subset of the videos under the page's conditions: at most 640 pixels, 15 frames per second, and one retry per frame.
 
 - **Choice of clips.** At most 300 clips per signer from each split of the URLs, addresses, and names, and for training also 100 per signer from the everyday phrases, which have no validation or test part. Phrases without any letter (phone numbers) are left out.
-- **Rare letters.** In training, every other clip has a J, Q, X, or Z while the signer has such clips, so these letters are more common than in real text. Validation and test are plain random samples.
+- **Rare letters.** In training, every other clip has a J, Q, X, or Z while the signer has such clips, so these letters are over-represented. Validation and test are plain random samples.
 - **The signing hand** is the side seen in most frames. It matches the side in FSboard's files in 686 of 693 clips.
 
 ### How this differs from FSboard's MediaPipe Holistic landmarks
@@ -48,31 +48,32 @@ MediaPipe Hand Landmarker, the model file the page uses, read a subset of the vi
 | Hand points | 7 usable of 21 | 21 |
 | Image coordinates | yes | yes |
 | World coordinates | no | yes |
-| Left or right | from the body pose | from the hand itself; they agree on 98.7% of hands |
-| Frames per second | about 30 | at most 15 |
+| Left or right | from the body pose | from the hand itself; they agree on 98.7% of the 50,164 frames where each found exactly one hand |
+| Frames per second | about 30 | 15 on average; the page reads at most 15 |
 | Frames with a hand, same clips | 81.7% | 89.5% |
 | Face and body | yes | no |
 
 ### Does the browser produce the same input?
 
-The page's recognizer and Python read the same 817 frames from 8 validation signers (`browser-comparison.json`).
+The page's recognizer and Python read the same 1,436 frames: one clip from each of 8 validation signers, and the 4 validation clips with the most frames that show two hands or only the hand that is not signing (`browser-comparison.json`).
 
-- Both found the same number of hands in all frames and called every hand the same side.
-- World landmarks differ by 0.00002 palm lengths at the median and 0.0003 at the 99th percentile.
-- The current letter classifier made the same decision on 816 frames.
+- Both found the same number of hands in every frame (none in 202, one in 752, two in 482) and called every single hand the same side.
+- World landmarks differ by less than 0.0001 palm lengths at the median and 0.0004 at the 99th percentile.
+- The current letter classifier made the same decision on 1,435 frames.
+- The dataset was extracted on Linux machines. Scored on `page_world` from the dataset, the classifier made the same decision as the page on all 1,436 frames.
 
-The dataset was extracted on Linux machines. For those 817 frames, the dataset differs from the same code on a Mac by about as little as the browser does.
-
-The classifier can therefore be scored on this dataset, because every frame has the world landmarks it needs. Validation and test are the shared benchmark for both models; `clips.json` lists the clip ids. No model has been scored on the test set.
+The classifier can therefore be scored on this dataset. Validation and test are the shared benchmark for both models; `clips.json` lists the clip ids. No model has been scored on the test set.
 
 ## Gaps and limitations
 
-- **Missed hands are kept as gaps.** A frame without the signing hand is stored as NaN. The longest gap in a clip is typically one frame, but one clip in ten has a gap of about a third of a second or more.
-- 46 FSboard clips have no hand at all, and 139 have fewer frames with a hand than CTC needs for their text. They stay in the dataset and are counted in `summary.json`.
+- **Missed hands are kept as gaps.** A frame without the signing hand is stored as NaN. While the phrase is being signed, the longest run of missing frames in a clip has a median of 5 to 6 frames, which is about a third of a second. In one clip in ten it is at least 11 to 13 frames.
+- 46 FSboard clips have no hand at all. They stay in the dataset.
+- **Some clips are too short for their text.** CTC needs at least one frame per character, and one more between repeated characters. 139 FSboard clips have too few frames with a hand, 54 have too few frames inside the annotation, and 14 training clips have too few frames altogether. In 3 training clips the annotation contains no frame, so do not crop to it blindly. `summary.json` has these counts per set.
 - **Few left-handed test signers.** Only 5 test clips and 343 validation clips are signed with the left hand, against 6,074 in training.
 - Some signers have clips with each hand. Some of these may be detection errors.
 - 11 SigNN files have a damaged part. The readable frames were kept. In 181 of the 712 videos the kept frames are 50 or 100 ms apart instead of an even 67.
 - No validation or test phrase also appears in training.
+- Frames come from recorded video at regular times. The page takes a frame whenever it is ready, so live spacing is less even. This was not measured.
 - These are phone videos of people who were asked to spell. Results on them are not webcam results.
 
 ## Files
@@ -86,6 +87,9 @@ Each folder in `ml/data/fingerspelling/processed/` has `clips.json`, with one en
 | `time_ms.npy`, `frame.npy` | time and frame number in the video |
 | `hands.npy` | how many hands were found |
 | `pass.npy` | 0 none, 1 plain, 2 padded, 3 tinted |
+| `other_world.npy`, `other_frame.npy` | single hands that are not the signing hand, and the row of the frame they belong to |
+
+`world` has the signing hand, also when two hands are visible. The page's letter classifier instead reads any single hand and rejects two. Score it on `page_world(row, arrays)`, which returns exactly that.
 
 `signing_ms` in `clips.json` marks when the phrase was signed. The margins before and after it often have no hand.
 
@@ -102,7 +106,7 @@ ml/data/fingerspelling/venv/bin/python -m ml.fingerspelling_checks stored
 ml/data/fingerspelling/venv/bin/python -m ml.fingerspelling_checks browser
 ```
 
-`extract` saves every 25 clips and continues where it stopped. Each worker has about three videos on disk at a time and deletes them after reading. The full run downloads about 380 GB, so it ran as 15 GitHub Actions jobs of 69 to 120 minutes (`.github/workflows/fingerspelling-data.yml`, started by hand). To use that, unpack each job's artifact into `ml/data/fingerspelling/parts/` and run `assemble`.
+`extract` saves every 25 clips and continues where it stopped. Each worker has about three videos on disk at a time and deletes them after reading. The full run downloads about 380 GB, so it ran as 15 GitHub Actions jobs of 70 to 121 minutes (`extraction-run.json`). Start the workflow `.github/workflows/fingerspelling-data.yml` by hand. Then unpack each job's artifact into `ml/data/fingerspelling/parts/` and run `assemble`.
 
 ## Sources
 

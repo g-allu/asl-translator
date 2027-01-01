@@ -1,0 +1,25 @@
+{
+  "run": "https://github.com/g-allu/asl-translator/actions/runs/53198371998",
+  "machine": "ubuntu-latest, 4 workers each",
+  "jobs": 15,
+  "jobs_succeeded": 15,
+  "minutes_per_job": [
+    69.9,
+    80.6,
+    82.2,
+    82.3,
+    83.9,
+    92.4,
+    95.4,
+    95.9,
+    98.0,
+    115.0,
+    115.9,
+    116.2,
+    116.5,
+    120.8,
+    121.4
+  ],
+  "planned_clips": 43155,
+  "planned_video_bytes": 383201145978
+}

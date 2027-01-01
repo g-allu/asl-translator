@@ -22,15 +22,21 @@
         "padded": 453,
         "tinted": 142
       },
+      "frames_with_one_hand_that_is_not_the_signing_hand": 23,
       "frames_with_two_hands": 42,
       "clips_with_damaged_video": 11,
       "clips_without_any_hand": 0,
       "clips_with_hand_in_under_half_of_signing": 35,
-      "clips_too_short_for_ctc": 0,
-      "longest_gap_ms": {
-        "median": 66.7,
-        "p90": 329.96999999999923,
-        "max": 1900.0
+      "clips_too_short_for_ctc": {
+        "counting_frames_with_hand": 0,
+        "counting_annotated_frames": 0,
+        "counting_all_frames": 0
+      },
+      "clips_without_any_annotated_frame": 0,
+      "longest_missing_run_while_signing_in_frames": {
+        "median": 0.0,
+        "p90": 7.0,
+        "max": 42.0
       },
       "clips_by_signing_hand": {
         "right": 708,
@@ -62,7 +68,7 @@
       "characters": 82059,
       "letters_a_to_z": 63604,
       "hours": 9.19,
-      "megabytes": 259.2,
+      "megabytes": 259.4,
       "frames": 500634,
       "frames_with_signing_hand": 398809,
       "share_of_frames_with_signing_hand": 0.7966,
@@ -73,15 +79,21 @@
         "padded": 6843,
         "tinted": 457
       },
+      "frames_with_one_hand_that_is_not_the_signing_hand": 498,
       "frames_with_two_hands": 1330,
       "clips_with_damaged_video": 0,
       "clips_without_any_hand": 3,
       "clips_with_hand_in_under_half_of_signing": 27,
-      "clips_too_short_for_ctc": 3,
-      "longest_gap_ms": {
-        "median": 75.0,
-        "p90": 400.74000000000007,
-        "max": 3340.4
+      "clips_too_short_for_ctc": {
+        "counting_frames_with_hand": 3,
+        "counting_annotated_frames": 2,
+        "counting_all_frames": 0
+      },
+      "clips_without_any_annotated_frame": 0,
+      "longest_missing_run_while_signing_in_frames": {
+        "median": 6.0,
+        "p90": 12.0,
+        "max": 51.0
       },
       "clips_by_signing_hand": {
         "right": 4411,
@@ -277,7 +289,7 @@
       "characters": 709891,
       "letters_a_to_z": 564301,
       "hours": 71.1,
-      "megabytes": 2006.1,
+      "megabytes": 2007.4,
       "frames": 3874629,
       "frames_with_signing_hand": 3162409,
       "share_of_frames_with_signing_hand": 0.8162,
@@ -288,15 +300,21 @@
         "padded": 41257,
         "tinted": 3221
       },
+      "frames_with_one_hand_that_is_not_the_signing_hand": 4906,
       "frames_with_two_hands": 24079,
       "clips_with_damaged_video": 0,
       "clips_without_any_hand": 41,
       "clips_with_hand_in_under_half_of_signing": 273,
-      "clips_too_short_for_ctc": 134,
-      "longest_gap_ms": {
-        "median": 67.1,
-        "p90": 333.0,
-        "max": 7160.1
+      "clips_too_short_for_ctc": {
+        "counting_frames_with_hand": 134,
+        "counting_annotated_frames": 49,
+        "counting_all_frames": 14
+      },
+      "clips_without_any_annotated_frame": 3,
+      "longest_missing_run_while_signing_in_frames": {
+        "median": 5.0,
+        "p90": 11.0,
+        "max": 165.0
       },
       "clips_by_signing_hand": {
         "left": 6074,
@@ -1365,7 +1383,7 @@
       "characters": 83392,
       "letters_a_to_z": 64427,
       "hours": 8.61,
-      "megabytes": 243.2,
+      "megabytes": 243.3,
       "frames": 469426,
       "frames_with_signing_hand": 368657,
       "share_of_frames_with_signing_hand": 0.7853,
@@ -1376,15 +1394,21 @@
         "padded": 5978,
         "tinted": 463
       },
+      "frames_with_one_hand_that_is_not_the_signing_hand": 351,
       "frames_with_two_hands": 1476,
       "clips_with_damaged_video": 0,
       "clips_without_any_hand": 2,
       "clips_with_hand_in_under_half_of_signing": 26,
-      "clips_too_short_for_ctc": 2,
-      "longest_gap_ms": {
-        "median": 74.9,
-        "p90": 398.62,
-        "max": 4329.3
+      "clips_too_short_for_ctc": {
+        "counting_frames_with_hand": 2,
+        "counting_annotated_frames": 3,
+        "counting_all_frames": 0
+      },
+      "clips_without_any_annotated_frame": 0,
+      "longest_missing_run_while_signing_in_frames": {
+        "median": 6.0,
+        "p90": 13.0,
+        "max": 140.0
       },
       "clips_by_signing_hand": {
         "right": 4155,

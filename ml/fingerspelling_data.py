@@ -75,6 +75,24 @@ def download_file(dataset: str, name: str, path: Path) -> None:
     partial.replace(path)
 
 
+# Folders this script replaces or deletes carry this file, so that it never removes anything else.
+OWNED = ".made-by-fingerspelling-data"
+
+
+def make_owned(folder: Path) -> Path:
+    folder.mkdir(parents=True)
+    (folder / OWNED).touch()
+    return folder
+
+
+def remove_owned(folder: Path) -> None:
+    if not folder.exists():
+        return
+    if folder.is_symlink() or not (folder / OWNED).is_file():
+        raise SystemExit(f"{folder} was not made by this script. Move it away or choose another --data folder.")
+    shutil.rmtree(folder)
+
+
 # Choosing clips
 
 
@@ -333,12 +351,25 @@ def part_path(data: Path, jobs: list[dict]) -> Path:
     return data / "parts" / EXTRACTION_VERSION / f"{digest}.npz"
 
 
+def part_is_current(data: Path, jobs: list[dict]) -> bool:
+    """True if the part exists. A part whose clips or labels differ from the plan stops the run."""
+    path = part_path(data, jobs)
+    if not path.exists():
+        return False
+    with np.load(path, allow_pickle=False) as part:
+        rows = json.loads(str(part["clips"]))
+    names = ("clip", "source", "split", "signer", "phrase", "signing_ms")
+    if [[row[name] for name in names] for row in rows] != [[job[name] for name in names] for job in jobs]:
+        raise SystemExit(f"{path} does not match the clip list. Move it away and run extract again.")
+    return True
+
+
 def prepare_worker() -> None:
     """Leave the computer usable while the work runs."""
     os.nice(10)
 
 
-def build_part(data: Path, jobs: list[dict], keep_videos: bool = False) -> tuple[int, int]:
+def build_part(data: Path, jobs: list[dict]) -> tuple[int, int]:
     """Download, read, and delete one group of videos. Returns the clips and frames read."""
     path = part_path(data, jobs)
     folder = data / "videos" / path.stem
@@ -351,12 +382,10 @@ def build_part(data: Path, jobs: list[dict], keep_videos: bool = False) -> tuple
                     waiting.append(downloads.submit(download_video, jobs[position + len(waiting)], folder))
                 video = waiting.pop(0).result()
                 clips.append(extract_clip(video, extractor))
-                if not keep_videos:
-                    video.unlink()
+                video.unlink()
         save_part(path, jobs, clips)
     finally:
-        if not keep_videos:
-            shutil.rmtree(folder, ignore_errors=True)
+        shutil.rmtree(folder, ignore_errors=True)
     return len(clips), sum(len(clip["frame"]) for clip in clips)
 
 
@@ -380,13 +409,13 @@ def planned_parts(data: Path) -> list[list[dict]]:
 
 @contextmanager
 def only_one_run(data: Path):
-    """Refuse a second extraction in the same folder. It would delete the first one's videos."""
+    """Refuse a second run in the same folder. It would delete the first one's files."""
     data.mkdir(parents=True, exist_ok=True)
     with (data / "extract.lock").open("w") as handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
-            raise SystemExit("Another extraction is already running in this folder.")
+            raise SystemExit("Another run is already working in this folder.")
         yield
 
 
@@ -394,10 +423,13 @@ def extract(data: Path, workers: int, limit: int | None = None, share: tuple[int
     """Read every part that is not finished. share=(2, 15) takes the second of 15 equal shares."""
     number, shares = share
     parts = planned_parts(data)[number - 1::shares]
-    missing = [jobs for jobs in parts if not part_path(data, jobs).exists()]
+    missing = [jobs for jobs in parts if not part_is_current(data, jobs)]
     print(f"{len(parts) - len(missing)} of {len(parts)} parts are already done", flush=True)
     missing = missing[:limit]
-    shutil.rmtree(data / "videos", ignore_errors=True)  # Left over from an interrupted run.
+    if not missing:
+        return
+    remove_owned(data / "videos")  # Left over from an interrupted run.
+    make_owned(data / "videos")
     started, clips, failures = time.perf_counter(), 0, []
     with ProcessPoolExecutor(workers, initializer=prepare_worker) as pool:
         futures = {pool.submit(build_part, data, jobs): jobs for jobs in missing}
@@ -410,6 +442,7 @@ def extract(data: Path, workers: int, limit: int | None = None, share: tuple[int
             if done % 10 == 0 or done == len(missing):
                 seconds = time.perf_counter() - started
                 print(f"{done}/{len(missing)} parts, {clips:,} clips, {seconds / 60:.1f} min, {clips / seconds:.2f} clips/s", flush=True)
+    remove_owned(data / "videos")
     if failures:
         raise SystemExit(f"{len(failures)} parts failed. Run the command again to retry them.")
 
@@ -450,16 +483,19 @@ def signing_hand(row: dict, clip: dict) -> tuple[int | None, np.ndarray]:
     return side, chosen
 
 
-def longest_gap(time_ms: np.ndarray, found: np.ndarray) -> float:
-    """Longest time in milliseconds between two frames with a hand."""
-    times = time_ms[found]
-    return float(np.diff(times).max()) if len(times) > 1 else 0.0
+def longest_missing_run(found: np.ndarray) -> int:
+    """Most frames in a row without the signing hand, including the start and the end."""
+    longest = current = 0
+    for present in found:
+        current = 0 if present else current + 1
+        longest = max(longest, current)
+    return longest
 
 
 def assemble(data: Path, report_path: Path) -> None:
     """Join the finished parts into one folder per set and write the summary."""
     parts = planned_parts(data)
-    missing = sum(not part_path(data, jobs).exists() for jobs in parts)
+    missing = sum(not part_is_current(data, jobs) for jobs in parts)
     if missing:
         raise SystemExit(f"{missing} of {len(parts)} parts are missing. Run extract first.")
     sets = defaultdict(lambda: {"rows": [], "arrays": defaultdict(list), "frames": 0})
@@ -478,26 +514,37 @@ def assemble(data: Path, report_path: Path) -> None:
                 "signing_hand": None if side is None else SIDES[side].lower(),
                 "start": target["frames"], "frames": row["frames"], "frames_with_hand": int(found.sum()),
                 "signing_frames": int(inside.sum()), "signing_frames_with_hand": int((inside & found).sum()),
-                "longest_gap_ms": round(longest_gap(clip["time_ms"], found), 1),
+                "longest_missing_run": longest_missing_run(found[inside]),
             })
+            # The page reads any single hand, even one that is not the signing hand here.
+            hands = np.bincount(clip["hand_frame"], minlength=row["frames"])
+            other = np.flatnonzero((hands[clip["hand_frame"]] == 1) & ~found[clip["hand_frame"]])
+            target["arrays"]["other_frame"].append((target["frames"] + clip["hand_frame"][other]).astype(np.int64))
+            target["arrays"]["other_world"].append(clip["world"][other])
             target["frames"] += row["frames"]
             for name, values in (
                 ("time_ms", clip["time_ms"]), ("frame", clip["frame"]), ("pass", clip["pass"]),
-                ("hands", np.bincount(clip["hand_frame"], minlength=row["frames"]).astype(np.uint8)),
+                ("hands", hands.astype(np.uint8)),
                 ("image", image), ("world", world),
             ):
                 target["arrays"][name].append(values)
-    folder = data / "processed"
-    partial = data / "processed.tmp"
-    shutil.rmtree(partial, ignore_errors=True)
+    # Write and check everything next to the current dataset, and replace that only at the end.
+    folder, partial, previous = (data / name for name in ("processed", "processed.tmp", "processed.old"))
+    remove_owned(partial)
+    make_owned(partial)
     for name, target in sets.items():
-        (partial / name).mkdir(parents=True)
+        (partial / name).mkdir()
         for array, values in target["arrays"].items():
             np.save(partial / name / f"{array}.npy", np.concatenate(values))
         (partial / name / "clips.json").write_text(json.dumps(target["rows"], indent=1) + "\n")
-    shutil.rmtree(folder, ignore_errors=True)
+    summary = summarize(partial)
+    if folder.exists():
+        if not (folder / OWNED).is_file():
+            raise SystemExit(f"{folder} was not made by this script. Move it away first.")
+        remove_owned(previous)
+        folder.replace(previous)
     partial.replace(folder)
-    summary = summarize(folder)
+    remove_owned(previous)
     asl.write_json(report_path, summary)
     print(f"Saved {folder} and {report_path}")
 
@@ -508,6 +555,19 @@ def load_set(folder: Path) -> tuple[list[dict], dict[str, np.ndarray]]:
     return rows, {path.stem: np.load(path, mmap_mode="r") for path in sorted(folder.glob("*.npy"))}
 
 
+def page_world(row: dict, arrays: dict[str, np.ndarray]) -> np.ndarray:
+    """World landmarks of one clip as the page's letter classifier gets them: any single hand, and NaN otherwise.
+
+    Use this to score the letter classifier. The world array holds the signing hand instead.
+    """
+    start, stop = row["start"], row["start"] + row["frames"]
+    world = np.array(arrays["world"][start:stop])
+    world[arrays["hands"][start:stop] != 1] = np.nan
+    first, last = np.searchsorted(arrays["other_frame"], (start, stop))
+    world[arrays["other_frame"][first:last] - start] = arrays["other_world"][first:last]
+    return world
+
+
 def ctc_length(phrase: str) -> int:
     """Fewest frames CTC needs: one per character and a blank between repeated ones."""
     return len(phrase) + sum(first == second for first, second in zip(phrase, phrase[1:]))
@@ -516,13 +576,13 @@ def ctc_length(phrase: str) -> int:
 def summarize(folder: Path) -> dict:
     summary = {"extraction_version": EXTRACTION_VERSION, "sets": {}}
     signers = {}
-    for path in sorted(folder.iterdir()):
+    for path in sorted(entry for entry in folder.iterdir() if entry.is_dir()):
         rows, arrays = load_set(path)
         signers[path.name] = {row["signer"] for row in rows} - {None}
         frames, found = sum(row["frames"] for row in rows), sum(row["frames_with_hand"] for row in rows)
         inside, inside_found = (sum(row[name] for row in rows) for name in ("signing_frames", "signing_frames_with_hand"))
         characters = Counter("".join(row["phrase"] for row in rows))
-        gaps = np.asarray([row["longest_gap_ms"] for row in rows])
+        gaps = np.asarray([row["longest_missing_run"] for row in rows])
         coverage = np.asarray([row["signing_frames_with_hand"] / max(1, row["signing_frames"]) for row in rows])
         by_signer = defaultdict(list)
         for row in rows:
@@ -536,12 +596,18 @@ def summarize(folder: Path) -> dict:
             "frames": frames, "frames_with_signing_hand": found, "share_of_frames_with_signing_hand": round(found / frames, 4),
             "share_while_signing": round(inside_found / inside, 4),
             "frames_by_pass": {name: int((arrays["pass"] == number).sum()) for number, name in enumerate(PASSES)},
+            "frames_with_one_hand_that_is_not_the_signing_hand": len(arrays["other_frame"]),
             "frames_with_two_hands": int((arrays["hands"] > 1).sum()),
             "clips_with_damaged_video": sum(row["damaged_packets"] > 0 for row in rows),
             "clips_without_any_hand": sum(not row["frames_with_hand"] for row in rows),
             "clips_with_hand_in_under_half_of_signing": int((coverage < 0.5).sum()),
-            "clips_too_short_for_ctc": sum(row["frames_with_hand"] < ctc_length(row["phrase"]) for row in rows),
-            "longest_gap_ms": {"median": float(np.median(gaps)), "p90": float(np.percentile(gaps, 90)), "max": float(gaps.max())},
+            "clips_too_short_for_ctc": {
+                "counting_frames_with_hand": sum(row["frames_with_hand"] < ctc_length(row["phrase"]) for row in rows),
+                "counting_annotated_frames": sum(row["signing_frames"] < ctc_length(row["phrase"]) for row in rows),
+                "counting_all_frames": sum(row["frames"] < ctc_length(row["phrase"]) for row in rows),
+            },
+            "clips_without_any_annotated_frame": sum(not row["signing_frames"] for row in rows),
+            "longest_missing_run_while_signing_in_frames": {"median": float(np.median(gaps)), "p90": float(np.percentile(gaps, 90)), "max": float(gaps.max())},
             "clips_by_signing_hand": dict(Counter(str(row["signing_hand"]) for row in rows)),
             "characters_by_symbol": dict(sorted(characters.items())),
             "by_signer": {
@@ -582,7 +648,8 @@ def main() -> None:
         with only_one_run(arguments.data):
             extract(arguments.data, arguments.workers, arguments.limit, (int(number), int(total)))
     if arguments.command in ("assemble", "build"):
-        assemble(arguments.data, arguments.report)
+        with only_one_run(arguments.data):
+            assemble(arguments.data, arguments.report)
 
 
 if __name__ == "__main__":

@@ -60,7 +60,7 @@ def test_signers_in_two_splits_are_refused():
 
 
 @pytest.mark.parametrize("rate", [23.976, 29.97, 30, 60])
-def test_frames_are_kept_at_fifteen_per_second_despite_jitter(rate):
+def test_slots_hold_fifteen_frames_per_second_despite_jitter(rate):
     times = np.arange(int(rate * 10)) * 1000 / rate + np.random.default_rng(1).uniform(-1, 1, int(rate * 10))
     slots = [fs.time_slot(time) for time in times - times[0]]
     assert abs(len(set(slots)) - 150) <= 1
@@ -69,13 +69,34 @@ def test_frames_are_kept_at_fifteen_per_second_despite_jitter(rate):
         assert set(np.diff(kept)) == {2}
 
 
+@pytest.mark.parametrize("rate, kept", [(30, list(range(0, 30, 2))), (25, [number for number in range(25) if number % 5 in (0, 2, 3)])])
+def test_frame_choice_from_a_real_video_file(tmp_path, rate, kept):
+    av = pytest.importorskip("av")
+    path = tmp_path / "clip.avi"
+    with av.open(str(path), "w") as video:
+        stream = video.add_stream("mjpeg", rate=rate)
+        stream.codec_context.width, stream.codec_context.height, stream.codec_context.pix_fmt = 1280, 720, "yuvj420p"
+        for number in range(rate):
+            frame = av.VideoFrame.from_ndarray(np.full((720, 1280, 3), number * 8, np.uint8), format="rgb24")
+            for packet in stream.encode(frame):
+                video.mux(packet)
+        for packet in stream.encode():
+            video.mux(packet)
+    damaged = []
+    frames = list(fs.read_frames(path, damaged))
+    assert [index for index, _, _ in frames] == kept and not damaged
+    for index, time_ms, pixels in frames:
+        assert time_ms == pytest.approx(index * 1000 / rate, abs=1)
+        assert pixels.shape == (360, 640, 3) and abs(pixels.mean() - index * 8) < 4
+
+
 class FakePoint:
     def __init__(self, x, y, z):
         self.x, self.y, self.z = x, y, z
 
 
 class FakeDetector:
-    """Returns a hand in the middle of the image on the chosen calls."""
+    """Returns a hand at x 0.4, y 0.6 on the chosen calls."""
 
     def __init__(self, found_on):
         self.found_on, self.images = found_on, []
@@ -83,7 +104,7 @@ class FakeDetector:
     def detect(self, image):
         self.images.append(image)
         found = len(self.images) in self.found_on
-        points = [[FakePoint(0.5, 0.5, 0.1)] * 21] if found else []
+        points = [[FakePoint(0.4, 0.6, 0.1)] * 21] if found else []
         side = type("Side", (), {"category_name": "Right", "score": 0.9})()
 
         class Result:
@@ -111,7 +132,9 @@ def test_live_retry_rule_matches_the_page():
     assert [image.shape[:2] for image in detector.images[:4]] == [(40, 20), (40 + 2 * border, 20 + 2 * border)] * 2
     middle = [image[40, 30].tolist() for image in (detector.images[1], detector.images[3])]
     assert middle[0] == [200] * 3 and middle[1] != [200] * 3  # The second retry is tinted.
-    np.testing.assert_allclose(results[2][2][0][0], [0.5, 0.5, 0.1 * 60 / 20])
+    # The padded image is 60 wide and 80 high, with the 20 by 40 frame starting at 20, 20.
+    np.testing.assert_allclose(results[2][2][0][0], [(0.4 * 60 - 20) / 20, (0.6 * 80 - 20) / 40, 0.1 * 60 / 20])
+    np.testing.assert_allclose(results[4][2][0][0], [0.4, 0.6, 0.1])
 
 
 def test_parts_keep_every_clip_apart(tmp_path):
@@ -144,32 +167,103 @@ def test_ctc_length_counts_repeated_characters():
     assert [fs.ctc_length(phrase) for phrase in ("cat", "book", "aaa")] == [3, 5, 5]
 
 
-def test_assemble_records_gaps_and_keeps_splits(tmp_path, monkeypatch):
-    jobs, parts = [], []
-    for number, split in enumerate(("train", "test")):
-        row, clip = clip_of(5, [(0, 1, 0.3), (4, 1, 0.3)])
-        job = row | {"split": split, "signer": f"s{number}", "file": f"{split}.mp4"}
+def test_longest_missing_run_includes_the_ends():
+    for found, longest in (("0001101", 3), ("1101000", 3), ("1111", 0), ("000", 3), ("", 0)):
+        assert fs.longest_missing_run(np.asarray([mark == "1" for mark in found], bool)) == longest
+
+
+@pytest.fixture
+def small_dataset(tmp_path, monkeypatch):
+    """Two train clips and one test clip, all different, ready to assemble."""
+    contents = [
+        ("train", "s0", "ab", [(0, 1, 0.3), (4, 1, 0.32)]),
+        # The right hand signs. In frame 3 only the left hand is seen, and in frame 4 both are.
+        ("train", "s1", "cd", [(0, 1, 0.2), (1, 1, 0.2), (2, 1, 0.2), (3, 0, 0.9), (4, 1, 0.2), (4, 0, 0.9)]),
+        ("test", "s2", "jz", [(1, 0, 0.6)]),
+    ]
+    parts = []
+    for number, (split, signer, phrase, hands) in enumerate(contents):
+        row, clip = clip_of(5, hands)
+        job = row | {"clip": f"{number}.mp4", "file": f"{number}.mp4", "split": split, "signer": signer, "phrase": phrase}
         fs.save_part(fs.part_path(tmp_path, [job]), [job], [clip])
-        jobs.append(job)
         parts.append([job])
     monkeypatch.setattr(fs, "planned_parts", lambda data: parts)
-    fs.assemble(tmp_path, tmp_path / "summary.json")
-    rows, arrays = fs.load_set(tmp_path / "processed/train")
-    assert rows[0]["frames_with_hand"] == 2 and rows[0]["longest_gap_ms"] == pytest.approx(266.7, abs=0.1)
-    assert np.isnan(arrays["world"][1:4]).all() and np.isfinite(arrays["world"][[0, 4]]).all()
-    summary = json.loads((tmp_path / "summary.json").read_text())
+    return tmp_path, parts
+
+
+def test_assemble_keeps_each_clip_with_its_own_hands(small_dataset):
+    data, _ = small_dataset
+    fs.assemble(data, data / "summary.json")
+    rows, arrays = fs.load_set(data / "processed/train")
+    assert [(row["phrase"], row["start"], row["signing_hand"]) for row in rows] == [("ab", 0, "right"), ("cd", 5, "right")]
+    assert rows[0]["frames_with_hand"] == 2 and rows[0]["longest_missing_run"] == 3
+    gap = np.nan
+    for name in ("image", "world"):
+        np.testing.assert_allclose(arrays[name][:, 0, 0], [0.3, gap, gap, gap, 0.32, 0.2, 0.2, 0.2, gap, 0.2])
+    test_rows, test_arrays = fs.load_set(data / "processed/test")
+    assert test_rows[0]["phrase"] == "jz" and test_arrays["world"][1, 0, 0] == pytest.approx(0.6)
+    summary = json.loads((data / "summary.json").read_text())
     assert summary["signers_in_two_splits"] == []
-    assert summary["sets"]["test"]["characters_by_symbol"] == {"a": 1, "b": 1}
+    assert summary["sets"]["test"]["characters_by_symbol"] == {"j": 1, "z": 1}
+    assert summary["sets"]["train"]["frames_with_one_hand_that_is_not_the_signing_hand"] == 1
 
-    for job in jobs:  # The same signer in both splits must stop the build.
-        fs.save_part(fs.part_path(tmp_path, [job]), [job | {"signer": "s0"}], [clip])
+
+def test_page_world_has_any_single_hand_and_rejects_two(small_dataset):
+    data, _ = small_dataset
+    fs.assemble(data, data / "summary.json")
+    rows, arrays = fs.load_set(data / "processed/train")
+    first, second = (fs.page_world(row, arrays)[:, 0, 0] for row in rows)
+    np.testing.assert_allclose(first, [0.3, np.nan, np.nan, np.nan, 0.32])
+    np.testing.assert_allclose(second, [0.2, 0.2, 0.2, 0.9, np.nan])
+
+
+def test_failed_assembly_keeps_the_previous_dataset(small_dataset):
+    data, parts = small_dataset
+    fs.assemble(data, data / "summary.json")
+    before = (data / "processed/train/clips.json").read_bytes(), (data / "summary.json").read_bytes()
+    job = parts[2][0]
+    (_, clip), = fs.load_part(fs.part_path(data, [job]))
+    job["signer"] = "s0"  # Now one signer is in both splits.
+    fs.save_part(fs.part_path(data, [job]), [job], [clip | {"width": 360, "height": 640, "damaged_packets": 0}])
     with pytest.raises(ValueError, match="overlap"):
-        fs.assemble(tmp_path, tmp_path / "summary.json")
+        fs.assemble(data, data / "summary.json")
+    assert ((data / "processed/train/clips.json").read_bytes(), (data / "summary.json").read_bytes()) == before
 
 
-def test_only_one_extraction_per_folder(tmp_path):
+def test_part_with_an_old_label_is_refused(small_dataset):
+    data, parts = small_dataset
+    assert all(fs.part_is_current(data, jobs) for jobs in parts)
+    parts[0][0]["phrase"] = "corrected"
+    with pytest.raises(SystemExit, match="does not match"):
+        fs.assemble(data, data / "summary.json")
+    with pytest.raises(SystemExit, match="does not match"):
+        fs.extract(data, workers=1)
+
+
+@pytest.mark.parametrize("name", ["processed", "processed.tmp"])
+def test_folders_made_by_others_are_never_deleted(small_dataset, name):
+    data, _ = small_dataset
+    (data / name).mkdir()
+    (data / name / "notes.txt").write_text("keep")
+    with pytest.raises(SystemExit, match="not made by this script"):
+        fs.assemble(data, data / "summary.json")
+    assert (data / name / "notes.txt").read_text() == "keep"
+
+
+def test_extract_leaves_other_video_folders_alone(small_dataset):
+    data, parts = small_dataset
+    (data / "videos").mkdir()
+    (data / "videos/family.mp4").touch()
+    fs.extract(data, workers=1)  # Nothing is missing, so nothing is touched.
+    fs.part_path(data, parts[0]).unlink()
+    with pytest.raises(SystemExit, match="not made by this script"):
+        fs.extract(data, workers=1)
+    assert (data / "videos/family.mp4").exists()
+
+
+def test_only_one_run_per_folder(tmp_path):
     with fs.only_one_run(tmp_path):
-        with pytest.raises(SystemExit, match="already running"):
+        with pytest.raises(SystemExit, match="already working"):
             with fs.only_one_run(tmp_path):
                 pass
 
