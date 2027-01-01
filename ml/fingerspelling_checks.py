@@ -194,7 +194,8 @@ def compare_clip(row: dict, clip: dict, stored: dict, shift: int = 0) -> dict:
 
 def distribution(errors: list[np.ndarray]) -> dict:
     values = np.concatenate([np.ravel(error) for error in errors])
-    return {"median": round(float(np.median(values)), 6), "p90": round(float(np.percentile(values, 90)), 6), "points": len(values)}
+    return {"median": round(float(np.median(values)), 6), "p90": round(float(np.percentile(values, 90)), 6),
+            "p99": round(float(np.percentile(values, 99)), 6), "points": len(values)}
 
 
 def comparison_summary(pairs: list[tuple[dict, dict]]) -> dict:
@@ -215,12 +216,17 @@ def comparison_summary(pairs: list[tuple[dict, dict]]) -> dict:
     }
 
 
+def finished_clips(data: Path) -> dict[str, tuple[dict, dict]]:
+    """Every clip read so far, by name."""
+    parts = data / "parts" / fs.EXTRACTION_VERSION
+    return {row["clip"]: (row, clip) for path in sorted(parts.glob("*.npz")) for row, clip in fs.load_part(path)}
+
+
 def check_stored(data: Path, clips_per_split: int, report_path: Path) -> None:
     lists = fs.load_metadata(data)
     report = {"shards": {}}
     sample, processed, shifted_errors = [], [], defaultdict(list)
-    parts = data / "parts" / fs.EXTRACTION_VERSION
-    finished = {row["clip"]: (row, clip) for path in sorted(parts.glob("*.npz")) for row, clip in fs.load_part(path)}
+    finished = finished_clips(data)
     with asl.HandExtractor() as extractor, tempfile.TemporaryDirectory() as folder:
         for split, count in SHARDS.items():
             name = f"daun_v3-{split}.arrow-00000-of-{count:05d}"
@@ -309,12 +315,15 @@ try {
 
 
 def check_browser(data: Path, clip_count: int, report_path: Path) -> None:
-    """Run validation clips from different signers through the page's recognizer and through Python."""
+    """Run validation clips from different signers through the page's recognizer and through Python.
+
+    The same frames are also compared with the dataset, which another computer may have extracted.
+    """
     jobs = {}
     for job in fs.fsboard_jobs(fs.load_metadata(data))["daun_v3", "validation"]:
         jobs.setdefault(job["signer"], job)
     chosen = list(jobs.values())[:clip_count]
-    images, python, rows = {}, {}, []
+    images, python, rows, clip_keys = {}, {}, [], defaultdict(list)
     model = asl.load_model()
     with asl.HandExtractor() as extractor, tempfile.TemporaryDirectory() as folder:
         for number, job in enumerate(chosen):
@@ -326,6 +335,7 @@ def check_browser(data: Path, clip_count: int, report_path: Path) -> None:
                 Image.fromarray(pixels).save(content, "PNG")
                 images[key], python[key] = content.getvalue(), hands.read(pixels)
                 rows.append((key, pixels.shape[1], pixels.shape[0]))
+                clip_keys[job["clip"]].append(key)
             video.unlink()
     received = evaluate_browser.run_browser(images, 600, page=PAGE)
     results = {result["row"]: result for result in received["results"]}
@@ -344,12 +354,24 @@ def check_browser(data: Path, clip_count: int, report_path: Path) -> None:
             difference = np.linalg.norm(np.asarray(browser["world"][0]) - world[0], axis=1)
             world_errors.append(difference / np.linalg.norm(world[0][9] - world[0][0]))
             sides[fs.SIDES[python_sides[0][0]] == browser["sides"][0]] += 1
+    finished, dataset_errors, dataset_counts = finished_clips(data), [], Counter()
+    for name, keys in clip_keys.items():
+        if name not in finished:
+            continue
+        clip = finished[name][1]
+        for position, key in enumerate(keys):
+            world, saved = python[key][3], clip["world"][clip["hand_frame"] == position]
+            dataset_counts["same_number_of_hands" if len(world) == len(saved) else "different_number_of_hands"] += 1
+            if len(world) == len(saved) == 1:
+                dataset_errors.append(np.linalg.norm(saved[0] - world[0], axis=1) / np.linalg.norm(world[0][9] - world[0][0]))
     report = {
         "clips": [job["clip"] for job in chosen], "signers": len(chosen), "frames": len(rows),
         "hands_found": dict(counts),
         "image_error_in_palm_lengths": distribution(image_errors), "world_error_in_palm_lengths": distribution(world_errors),
         "same_side": sides[True], "different_side": sides[False],
         "same_letter_decision": letters[True], "different_letter_decision": letters[False],
+        "letters_accepted_in_browser": sum(result["letter"] is not None for result in results.values()),
+        "dataset": dict(dataset_counts) | {"world_error_in_palm_lengths": distribution(dataset_errors)} if dataset_errors else None,
         "user_agent": received["userAgent"],
         "note": "Dataset video frames, not live webcam results.",
     }

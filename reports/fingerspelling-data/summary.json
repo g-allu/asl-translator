@@ -1,0 +1,1577 @@
+{
+  "extraction_version": "hand-landmarker-640px-15fps-live-retry-v1",
+  "sets": {
+    "signn": {
+      "clips": 712,
+      "clips_by_source": {
+        "signn": 712
+      },
+      "signers": null,
+      "unique_phrases": 2,
+      "characters": 712,
+      "letters_a_to_z": 712,
+      "hours": 0.54,
+      "megabytes": 15.7,
+      "frames": 30006,
+      "frames_with_signing_hand": 27663,
+      "share_of_frames_with_signing_hand": 0.9219,
+      "share_while_signing": 0.9219,
+      "frames_by_pass": {
+        "none": 2320,
+        "plain": 27091,
+        "padded": 453,
+        "tinted": 142
+      },
+      "frames_with_two_hands": 42,
+      "clips_with_damaged_video": 11,
+      "clips_without_any_hand": 0,
+      "clips_with_hand_in_under_half_of_signing": 35,
+      "clips_too_short_for_ctc": 0,
+      "longest_gap_ms": {
+        "median": 66.7,
+        "p90": 329.96999999999923,
+        "max": 1900.0
+      },
+      "clips_by_signing_hand": {
+        "right": 708,
+        "left": 4
+      },
+      "characters_by_symbol": {
+        "j": 316,
+        "z": 396
+      },
+      "by_signer": {
+        "None": {
+          "clips": 712,
+          "characters": 712,
+          "hands": {
+            "right": 708,
+            "left": 4
+          },
+          "share_while_signing": 0.922
+        }
+      }
+    },
+    "test": {
+      "clips": 4419,
+      "clips_by_source": {
+        "daun_v3": 4419
+      },
+      "signers": 15,
+      "unique_phrases": 3807,
+      "characters": 82059,
+      "letters_a_to_z": 63604,
+      "hours": 9.19,
+      "megabytes": 259.2,
+      "frames": 500634,
+      "frames_with_signing_hand": 398809,
+      "share_of_frames_with_signing_hand": 0.7966,
+      "share_while_signing": 0.8963,
+      "frames_by_pass": {
+        "none": 101305,
+        "plain": 392029,
+        "padded": 6843,
+        "tinted": 457
+      },
+      "frames_with_two_hands": 1330,
+      "clips_with_damaged_video": 0,
+      "clips_without_any_hand": 3,
+      "clips_with_hand_in_under_half_of_signing": 27,
+      "clips_too_short_for_ctc": 3,
+      "longest_gap_ms": {
+        "median": 75.0,
+        "p90": 400.74000000000007,
+        "max": 3340.4
+      },
+      "clips_by_signing_hand": {
+        "right": 4411,
+        "left": 5,
+        "None": 3
+      },
+      "characters_by_symbol": {
+        " ": 5198,
+        "%": 10,
+        "+": 18,
+        ",": 2,
+        "-": 888,
+        ".": 1980,
+        "/": 1420,
+        "0": 712,
+        "1": 1070,
+        "2": 923,
+        "3": 871,
+        "4": 799,
+        "5": 915,
+        "6": 858,
+        "7": 855,
+        "8": 835,
+        "9": 815,
+        ":": 143,
+        "=": 19,
+        "?": 19,
+        "@": 3,
+        "_": 102,
+        "a": 6242,
+        "b": 1122,
+        "c": 2865,
+        "d": 2185,
+        "e": 6086,
+        "f": 810,
+        "g": 1306,
+        "h": 1949,
+        "i": 4079,
+        "j": 345,
+        "k": 1084,
+        "l": 3509,
+        "m": 2208,
+        "n": 4245,
+        "o": 4960,
+        "p": 1409,
+        "q": 85,
+        "r": 4726,
+        "s": 3713,
+        "t": 4090,
+        "u": 1788,
+        "v": 914,
+        "w": 2357,
+        "x": 249,
+        "y": 1001,
+        "z": 277
+      },
+      "by_signer": {
+        "08db": {
+          "clips": 300,
+          "characters": 5644,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.983
+        },
+        "26de": {
+          "clips": 300,
+          "characters": 5637,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.962
+        },
+        "3ca7": {
+          "clips": 300,
+          "characters": 5680,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.882
+        },
+        "3d3f": {
+          "clips": 300,
+          "characters": 5646,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.966
+        },
+        "515f": {
+          "clips": 300,
+          "characters": 5600,
+          "hands": {
+            "right": 298,
+            "left": 2
+          },
+          "share_while_signing": 0.837
+        },
+        "52ff": {
+          "clips": 300,
+          "characters": 5329,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.937
+        },
+        "616e": {
+          "clips": 300,
+          "characters": 5389,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.874
+        },
+        "66d7": {
+          "clips": 300,
+          "characters": 5467,
+          "hands": {
+            "right": 299,
+            "left": 1
+          },
+          "share_while_signing": 0.765
+        },
+        "67fc": {
+          "clips": 300,
+          "characters": 5470,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.826
+        },
+        "9fc2": {
+          "clips": 300,
+          "characters": 5778,
+          "hands": {
+            "right": 298,
+            "left": 2
+          },
+          "share_while_signing": 0.969
+        },
+        "a1ba": {
+          "clips": 300,
+          "characters": 5580,
+          "hands": {
+            "right": 298,
+            "None": 2
+          },
+          "share_while_signing": 0.871
+        },
+        "af6d": {
+          "clips": 300,
+          "characters": 5497,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.908
+        },
+        "b5c1": {
+          "clips": 300,
+          "characters": 5611,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.88
+        },
+        "df0c": {
+          "clips": 300,
+          "characters": 5597,
+          "hands": {
+            "right": 299,
+            "None": 1
+          },
+          "share_while_signing": 0.872
+        },
+        "f602": {
+          "clips": 219,
+          "characters": 4134,
+          "hands": {
+            "right": 219
+          },
+          "share_while_signing": 0.91
+        }
+      }
+    },
+    "train": {
+      "clips": 33524,
+      "clips_by_source": {
+        "daun_v3": 26556,
+        "dmk_v3": 6968
+      },
+      "signers": 117,
+      "unique_phrases": 20143,
+      "characters": 709891,
+      "letters_a_to_z": 564301,
+      "hours": 71.1,
+      "megabytes": 2006.1,
+      "frames": 3874629,
+      "frames_with_signing_hand": 3162409,
+      "share_of_frames_with_signing_hand": 0.8162,
+      "share_while_signing": 0.9167,
+      "frames_by_pass": {
+        "none": 707304,
+        "plain": 3122847,
+        "padded": 41257,
+        "tinted": 3221
+      },
+      "frames_with_two_hands": 24079,
+      "clips_with_damaged_video": 0,
+      "clips_without_any_hand": 41,
+      "clips_with_hand_in_under_half_of_signing": 273,
+      "clips_too_short_for_ctc": 134,
+      "longest_gap_ms": {
+        "median": 67.1,
+        "p90": 333.0,
+        "max": 7160.1
+      },
+      "clips_by_signing_hand": {
+        "left": 6074,
+        "right": 27409,
+        "None": 41
+      },
+      "characters_by_symbol": {
+        " ": 58072,
+        "!": 2,
+        "#": 2,
+        "$": 3,
+        "%": 80,
+        "&": 14,
+        "'": 3,
+        "(": 8,
+        ")": 8,
+        "*": 2,
+        "+": 217,
+        ",": 17,
+        "-": 6689,
+        ".": 14403,
+        "/": 11339,
+        "0": 4722,
+        "1": 6324,
+        "2": 6021,
+        "3": 5319,
+        "4": 5133,
+        "5": 5055,
+        "6": 5039,
+        "7": 4924,
+        "8": 4775,
+        "9": 4952,
+        ":": 1109,
+        ";": 1,
+        "=": 187,
+        "?": 179,
+        "@": 27,
+        "_": 948,
+        "a": 50450,
+        "b": 9471,
+        "c": 22301,
+        "d": 18783,
+        "e": 59893,
+        "f": 8052,
+        "g": 11590,
+        "h": 19669,
+        "i": 36120,
+        "j": 5722,
+        "k": 8747,
+        "l": 25887,
+        "m": 18554,
+        "n": 35005,
+        "o": 45194,
+        "p": 12727,
+        "q": 2053,
+        "r": 39381,
+        "s": 34132,
+        "t": 38844,
+        "u": 17626,
+        "v": 7405,
+        "w": 18663,
+        "x": 3582,
+        "y": 10131,
+        "z": 4319,
+        "~": 16
+      },
+      "by_signer": {
+        "03ad": {
+          "clips": 400,
+          "characters": 8491,
+          "hands": {
+            "left": 400
+          },
+          "share_while_signing": 0.956
+        },
+        "0a77": {
+          "clips": 100,
+          "characters": 3078,
+          "hands": {
+            "right": 100
+          },
+          "share_while_signing": 0.975
+        },
+        "0ba8": {
+          "clips": 244,
+          "characters": 5020,
+          "hands": {
+            "right": 244
+          },
+          "share_while_signing": 0.885
+        },
+        "0bea": {
+          "clips": 400,
+          "characters": 8596,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.986
+        },
+        "0d7b": {
+          "clips": 300,
+          "characters": 5774,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.923
+        },
+        "110f": {
+          "clips": 300,
+          "characters": 5851,
+          "hands": {
+            "right": 299,
+            "left": 1
+          },
+          "share_while_signing": 0.892
+        },
+        "13e3": {
+          "clips": 327,
+          "characters": 7081,
+          "hands": {
+            "left": 296,
+            "right": 31
+          },
+          "share_while_signing": 0.941
+        },
+        "163a": {
+          "clips": 380,
+          "characters": 8147,
+          "hands": {
+            "left": 380
+          },
+          "share_while_signing": 0.992
+        },
+        "196b": {
+          "clips": 300,
+          "characters": 5700,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.934
+        },
+        "19d3": {
+          "clips": 400,
+          "characters": 8691,
+          "hands": {
+            "right": 391,
+            "left": 9
+          },
+          "share_while_signing": 0.96
+        },
+        "1bd5": {
+          "clips": 400,
+          "characters": 8465,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.822
+        },
+        "1c64": {
+          "clips": 300,
+          "characters": 5824,
+          "hands": {
+            "right": 57,
+            "left": 243
+          },
+          "share_while_signing": 0.984
+        },
+        "1d72": {
+          "clips": 400,
+          "characters": 8644,
+          "hands": {
+            "left": 87,
+            "right": 313
+          },
+          "share_while_signing": 0.929
+        },
+        "1f86": {
+          "clips": 400,
+          "characters": 8698,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.943
+        },
+        "1f90": {
+          "clips": 300,
+          "characters": 5642,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.893
+        },
+        "1f91": {
+          "clips": 400,
+          "characters": 8516,
+          "hands": {
+            "right": 392,
+            "left": 8
+          },
+          "share_while_signing": 0.983
+        },
+        "259b": {
+          "clips": 300,
+          "characters": 6008,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.882
+        },
+        "2a7a": {
+          "clips": 300,
+          "characters": 5756,
+          "hands": {
+            "right": 294,
+            "left": 5,
+            "None": 1
+          },
+          "share_while_signing": 0.917
+        },
+        "2f35": {
+          "clips": 400,
+          "characters": 8711,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.947
+        },
+        "2ff7": {
+          "clips": 400,
+          "characters": 8785,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.915
+        },
+        "39a6": {
+          "clips": 101,
+          "characters": 2934,
+          "hands": {
+            "right": 101
+          },
+          "share_while_signing": 0.984
+        },
+        "39e5": {
+          "clips": 400,
+          "characters": 8612,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.89
+        },
+        "3a6e": {
+          "clips": 400,
+          "characters": 8697,
+          "hands": {
+            "left": 110,
+            "right": 290
+          },
+          "share_while_signing": 0.932
+        },
+        "3d12": {
+          "clips": 339,
+          "characters": 6885,
+          "hands": {
+            "left": 308,
+            "None": 30,
+            "right": 1
+          },
+          "share_while_signing": 0.752
+        },
+        "3f8b": {
+          "clips": 100,
+          "characters": 2992,
+          "hands": {
+            "left": 82,
+            "right": 18
+          },
+          "share_while_signing": 0.975
+        },
+        "46e0": {
+          "clips": 300,
+          "characters": 5771,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.947
+        },
+        "494d": {
+          "clips": 400,
+          "characters": 8355,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.908
+        },
+        "4c3d": {
+          "clips": 400,
+          "characters": 8549,
+          "hands": {
+            "left": 396,
+            "right": 4
+          },
+          "share_while_signing": 0.947
+        },
+        "4ddc": {
+          "clips": 100,
+          "characters": 2895,
+          "hands": {
+            "right": 98,
+            "left": 2
+          },
+          "share_while_signing": 0.919
+        },
+        "4f1e": {
+          "clips": 400,
+          "characters": 8936,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.947
+        },
+        "51ee": {
+          "clips": 300,
+          "characters": 5662,
+          "hands": {
+            "right": 267,
+            "left": 33
+          },
+          "share_while_signing": 0.915
+        },
+        "51f5": {
+          "clips": 400,
+          "characters": 8649,
+          "hands": {
+            "right": 376,
+            "left": 24
+          },
+          "share_while_signing": 0.936
+        },
+        "580e": {
+          "clips": 300,
+          "characters": 5715,
+          "hands": {
+            "right": 299,
+            "left": 1
+          },
+          "share_while_signing": 0.93
+        },
+        "5b63": {
+          "clips": 100,
+          "characters": 2897,
+          "hands": {
+            "right": 100
+          },
+          "share_while_signing": 0.874
+        },
+        "5d33": {
+          "clips": 100,
+          "characters": 2912,
+          "hands": {
+            "right": 82,
+            "left": 18
+          },
+          "share_while_signing": 0.943
+        },
+        "63a1": {
+          "clips": 400,
+          "characters": 8800,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.941
+        },
+        "675f": {
+          "clips": 400,
+          "characters": 8671,
+          "hands": {
+            "right": 370,
+            "left": 30
+          },
+          "share_while_signing": 0.892
+        },
+        "6b92": {
+          "clips": 100,
+          "characters": 2854,
+          "hands": {
+            "left": 100
+          },
+          "share_while_signing": 0.974
+        },
+        "6e0d": {
+          "clips": 300,
+          "characters": 5671,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.939
+        },
+        "6f68": {
+          "clips": 100,
+          "characters": 2918,
+          "hands": {
+            "left": 100
+          },
+          "share_while_signing": 0.921
+        },
+        "711d": {
+          "clips": 361,
+          "characters": 7284,
+          "hands": {
+            "right": 355,
+            "left": 5,
+            "None": 1
+          },
+          "share_while_signing": 0.918
+        },
+        "740f": {
+          "clips": 300,
+          "characters": 5641,
+          "hands": {
+            "left": 300
+          },
+          "share_while_signing": 0.895
+        },
+        "7abf": {
+          "clips": 300,
+          "characters": 5748,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.943
+        },
+        "7c12": {
+          "clips": 300,
+          "characters": 5611,
+          "hands": {
+            "left": 300
+          },
+          "share_while_signing": 0.977
+        },
+        "7f32": {
+          "clips": 400,
+          "characters": 8713,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.928
+        },
+        "80fe": {
+          "clips": 400,
+          "characters": 8600,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.933
+        },
+        "812c": {
+          "clips": 400,
+          "characters": 8936,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.993
+        },
+        "851d": {
+          "clips": 300,
+          "characters": 5363,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.917
+        },
+        "8c4d": {
+          "clips": 75,
+          "characters": 2426,
+          "hands": {
+            "right": 75
+          },
+          "share_while_signing": 0.904
+        },
+        "8e3b": {
+          "clips": 400,
+          "characters": 8507,
+          "hands": {
+            "left": 30,
+            "right": 370
+          },
+          "share_while_signing": 0.945
+        },
+        "8f6f": {
+          "clips": 300,
+          "characters": 5676,
+          "hands": {
+            "left": 300
+          },
+          "share_while_signing": 0.964
+        },
+        "917d": {
+          "clips": 400,
+          "characters": 8535,
+          "hands": {
+            "right": 397,
+            "left": 3
+          },
+          "share_while_signing": 0.967
+        },
+        "92b7": {
+          "clips": 300,
+          "characters": 5747,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.914
+        },
+        "92c6": {
+          "clips": 300,
+          "characters": 5572,
+          "hands": {
+            "left": 300
+          },
+          "share_while_signing": 0.987
+        },
+        "99cb": {
+          "clips": 100,
+          "characters": 2855,
+          "hands": {
+            "right": 100
+          },
+          "share_while_signing": 0.924
+        },
+        "9b23": {
+          "clips": 400,
+          "characters": 8593,
+          "hands": {
+            "right": 345,
+            "left": 55
+          },
+          "share_while_signing": 0.905
+        },
+        "9d2b": {
+          "clips": 117,
+          "characters": 3136,
+          "hands": {
+            "right": 117
+          },
+          "share_while_signing": 0.834
+        },
+        "9e67": {
+          "clips": 300,
+          "characters": 5643,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.84
+        },
+        "9ed9": {
+          "clips": 100,
+          "characters": 2940,
+          "hands": {
+            "left": 8,
+            "right": 92
+          },
+          "share_while_signing": 0.864
+        },
+        "9ff4": {
+          "clips": 85,
+          "characters": 2478,
+          "hands": {
+            "right": 85
+          },
+          "share_while_signing": 0.878
+        },
+        "a021": {
+          "clips": 100,
+          "characters": 2846,
+          "hands": {
+            "right": 90,
+            "left": 10
+          },
+          "share_while_signing": 0.96
+        },
+        "a362": {
+          "clips": 400,
+          "characters": 8630,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.947
+        },
+        "a3d4": {
+          "clips": 51,
+          "characters": 1408,
+          "hands": {
+            "right": 51
+          },
+          "share_while_signing": 0.985
+        },
+        "a3e7": {
+          "clips": 400,
+          "characters": 8831,
+          "hands": {
+            "right": 393,
+            "left": 7
+          },
+          "share_while_signing": 0.937
+        },
+        "a442": {
+          "clips": 400,
+          "characters": 8489,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.896
+        },
+        "a6ed": {
+          "clips": 400,
+          "characters": 8764,
+          "hands": {
+            "right": 396,
+            "left": 4
+          },
+          "share_while_signing": 0.845
+        },
+        "a72e": {
+          "clips": 300,
+          "characters": 5818,
+          "hands": {
+            "right": 299,
+            "None": 1
+          },
+          "share_while_signing": 0.905
+        },
+        "a95b": {
+          "clips": 100,
+          "characters": 2851,
+          "hands": {
+            "right": 95,
+            "left": 5
+          },
+          "share_while_signing": 0.916
+        },
+        "ab12": {
+          "clips": 400,
+          "characters": 8562,
+          "hands": {
+            "right": 385,
+            "left": 15
+          },
+          "share_while_signing": 0.896
+        },
+        "adfa": {
+          "clips": 300,
+          "characters": 5859,
+          "hands": {
+            "left": 254,
+            "right": 41,
+            "None": 5
+          },
+          "share_while_signing": 0.724
+        },
+        "b16e": {
+          "clips": 5,
+          "characters": 66,
+          "hands": {
+            "right": 5
+          },
+          "share_while_signing": 0.897
+        },
+        "b2d1": {
+          "clips": 100,
+          "characters": 2790,
+          "hands": {
+            "right": 100
+          },
+          "share_while_signing": 0.947
+        },
+        "b718": {
+          "clips": 400,
+          "characters": 8743,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.902
+        },
+        "b7fc": {
+          "clips": 300,
+          "characters": 5886,
+          "hands": {
+            "right": 298,
+            "left": 2
+          },
+          "share_while_signing": 0.854
+        },
+        "bb26": {
+          "clips": 300,
+          "characters": 5775,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.981
+        },
+        "bc24": {
+          "clips": 300,
+          "characters": 5809,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.99
+        },
+        "bd21": {
+          "clips": 400,
+          "characters": 8832,
+          "hands": {
+            "right": 376,
+            "left": 24
+          },
+          "share_while_signing": 0.895
+        },
+        "bf49": {
+          "clips": 300,
+          "characters": 5900,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.937
+        },
+        "bf98": {
+          "clips": 300,
+          "characters": 5752,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.934
+        },
+        "c0df": {
+          "clips": 400,
+          "characters": 8522,
+          "hands": {
+            "right": 399,
+            "left": 1
+          },
+          "share_while_signing": 0.954
+        },
+        "c2fc": {
+          "clips": 300,
+          "characters": 5537,
+          "hands": {
+            "left": 300
+          },
+          "share_while_signing": 0.886
+        },
+        "c371": {
+          "clips": 300,
+          "characters": 5767,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.988
+        },
+        "c7d4": {
+          "clips": 300,
+          "characters": 5896,
+          "hands": {
+            "left": 300
+          },
+          "share_while_signing": 0.878
+        },
+        "c82a": {
+          "clips": 400,
+          "characters": 8675,
+          "hands": {
+            "right": 399,
+            "left": 1
+          },
+          "share_while_signing": 0.974
+        },
+        "c9de": {
+          "clips": 300,
+          "characters": 5747,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.937
+        },
+        "ca00": {
+          "clips": 300,
+          "characters": 6138,
+          "hands": {
+            "right": 297,
+            "left": 1,
+            "None": 2
+          },
+          "share_while_signing": 0.911
+        },
+        "ca14": {
+          "clips": 300,
+          "characters": 5774,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.893
+        },
+        "cf84": {
+          "clips": 100,
+          "characters": 2815,
+          "hands": {
+            "right": 100
+          },
+          "share_while_signing": 0.884
+        },
+        "d05c": {
+          "clips": 100,
+          "characters": 2891,
+          "hands": {
+            "right": 100
+          },
+          "share_while_signing": 0.979
+        },
+        "d230": {
+          "clips": 300,
+          "characters": 5587,
+          "hands": {
+            "left": 300
+          },
+          "share_while_signing": 0.976
+        },
+        "d3ab": {
+          "clips": 400,
+          "characters": 8991,
+          "hands": {
+            "right": 282,
+            "left": 118
+          },
+          "share_while_signing": 0.995
+        },
+        "d478": {
+          "clips": 100,
+          "characters": 2842,
+          "hands": {
+            "right": 98,
+            "left": 2
+          },
+          "share_while_signing": 0.645
+        },
+        "d69c": {
+          "clips": 400,
+          "characters": 8490,
+          "hands": {
+            "right": 389,
+            "left": 11
+          },
+          "share_while_signing": 0.931
+        },
+        "d8ef": {
+          "clips": 300,
+          "characters": 5733,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.954
+        },
+        "dbf9": {
+          "clips": 100,
+          "characters": 2922,
+          "hands": {
+            "right": 100
+          },
+          "share_while_signing": 0.934
+        },
+        "e0f7": {
+          "clips": 100,
+          "characters": 2887,
+          "hands": {
+            "right": 100
+          },
+          "share_while_signing": 0.981
+        },
+        "e2ca": {
+          "clips": 300,
+          "characters": 5759,
+          "hands": {
+            "right": 299,
+            "left": 1
+          },
+          "share_while_signing": 0.71
+        },
+        "e3c0": {
+          "clips": 111,
+          "characters": 2978,
+          "hands": {
+            "right": 111
+          },
+          "share_while_signing": 0.928
+        },
+        "e4fa": {
+          "clips": 357,
+          "characters": 7681,
+          "hands": {
+            "left": 357
+          },
+          "share_while_signing": 0.967
+        },
+        "e96d": {
+          "clips": 300,
+          "characters": 5872,
+          "hands": {
+            "right": 299,
+            "left": 1
+          },
+          "share_while_signing": 0.821
+        },
+        "e98b": {
+          "clips": 300,
+          "characters": 5752,
+          "hands": {
+            "right": 285,
+            "left": 15
+          },
+          "share_while_signing": 0.985
+        },
+        "e9e5": {
+          "clips": 300,
+          "characters": 5948,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.879
+        },
+        "eac7": {
+          "clips": 300,
+          "characters": 5925,
+          "hands": {
+            "right": 299,
+            "None": 1
+          },
+          "share_while_signing": 0.686
+        },
+        "ed8e": {
+          "clips": 100,
+          "characters": 2840,
+          "hands": {
+            "right": 97,
+            "left": 3
+          },
+          "share_while_signing": 0.909
+        },
+        "ef07": {
+          "clips": 300,
+          "characters": 5730,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.917
+        },
+        "f066": {
+          "clips": 400,
+          "characters": 8596,
+          "hands": {
+            "right": 398,
+            "left": 2
+          },
+          "share_while_signing": 0.946
+        },
+        "f418": {
+          "clips": 400,
+          "characters": 8773,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.931
+        },
+        "f608": {
+          "clips": 300,
+          "characters": 5535,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.904
+        },
+        "f709": {
+          "clips": 300,
+          "characters": 5750,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.981
+        },
+        "f760": {
+          "clips": 400,
+          "characters": 8758,
+          "hands": {
+            "right": 391,
+            "left": 9
+          },
+          "share_while_signing": 0.938
+        },
+        "f9ea": {
+          "clips": 400,
+          "characters": 8800,
+          "hands": {
+            "right": 400
+          },
+          "share_while_signing": 0.929
+        },
+        "fa10": {
+          "clips": 100,
+          "characters": 2906,
+          "hands": {
+            "right": 100
+          },
+          "share_while_signing": 0.97
+        },
+        "fb10": {
+          "clips": 300,
+          "characters": 5756,
+          "hands": {
+            "left": 282,
+            "right": 18
+          },
+          "share_while_signing": 0.938
+        },
+        "fbb7": {
+          "clips": 400,
+          "characters": 8567,
+          "hands": {
+            "right": 395,
+            "left": 5
+          },
+          "share_while_signing": 0.988
+        },
+        "fc15": {
+          "clips": 300,
+          "characters": 5637,
+          "hands": {
+            "right": 272,
+            "left": 28
+          },
+          "share_while_signing": 0.943
+        },
+        "fe96": {
+          "clips": 171,
+          "characters": 3806,
+          "hands": {
+            "right": 171
+          },
+          "share_while_signing": 0.873
+        },
+        "fede": {
+          "clips": 100,
+          "characters": 2840,
+          "hands": {
+            "left": 82,
+            "right": 18
+          },
+          "share_while_signing": 0.916
+        }
+      }
+    },
+    "validation": {
+      "clips": 4500,
+      "clips_by_source": {
+        "daun_v3": 4500
+      },
+      "signers": 15,
+      "unique_phrases": 3966,
+      "characters": 83392,
+      "letters_a_to_z": 64427,
+      "hours": 8.61,
+      "megabytes": 243.2,
+      "frames": 469426,
+      "frames_with_signing_hand": 368657,
+      "share_of_frames_with_signing_hand": 0.7853,
+      "share_while_signing": 0.8859,
+      "frames_by_pass": {
+        "none": 100418,
+        "plain": 362567,
+        "padded": 5978,
+        "tinted": 463
+      },
+      "frames_with_two_hands": 1476,
+      "clips_with_damaged_video": 0,
+      "clips_without_any_hand": 2,
+      "clips_with_hand_in_under_half_of_signing": 26,
+      "clips_too_short_for_ctc": 2,
+      "longest_gap_ms": {
+        "median": 74.9,
+        "p90": 398.62,
+        "max": 4329.3
+      },
+      "clips_by_signing_hand": {
+        "right": 4155,
+        "left": 343,
+        "None": 2
+      },
+      "characters_by_symbol": {
+        " ": 5211,
+        "!": 1,
+        "#": 2,
+        "%": 16,
+        "&": 7,
+        "(": 3,
+        ")": 3,
+        "+": 21,
+        ",": 7,
+        "-": 897,
+        ".": 1969,
+        "/": 1472,
+        "0": 774,
+        "1": 1103,
+        "2": 1024,
+        "3": 945,
+        "4": 898,
+        "5": 912,
+        "6": 875,
+        "7": 818,
+        "8": 839,
+        "9": 812,
+        ":": 143,
+        "=": 37,
+        "?": 35,
+        "_": 140,
+        "a": 6440,
+        "b": 1166,
+        "c": 2928,
+        "d": 2128,
+        "e": 6229,
+        "f": 843,
+        "g": 1408,
+        "h": 1991,
+        "i": 4040,
+        "j": 350,
+        "k": 1067,
+        "l": 3669,
+        "m": 2292,
+        "n": 4184,
+        "o": 5006,
+        "p": 1525,
+        "q": 78,
+        "r": 4737,
+        "s": 3782,
+        "t": 4061,
+        "u": 1748,
+        "v": 912,
+        "w": 2299,
+        "x": 257,
+        "y": 991,
+        "z": 296,
+        "~": 1
+      },
+      "by_signer": {
+        "001e": {
+          "clips": 300,
+          "characters": 5310,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.893
+        },
+        "1c15": {
+          "clips": 300,
+          "characters": 5259,
+          "hands": {
+            "left": 300
+          },
+          "share_while_signing": 0.923
+        },
+        "28d4": {
+          "clips": 300,
+          "characters": 5819,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.904
+        },
+        "2b19": {
+          "clips": 300,
+          "characters": 5499,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.842
+        },
+        "4e6b": {
+          "clips": 300,
+          "characters": 5423,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.868
+        },
+        "5ce0": {
+          "clips": 300,
+          "characters": 5744,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.993
+        },
+        "661f": {
+          "clips": 300,
+          "characters": 5507,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.906
+        },
+        "a459": {
+          "clips": 300,
+          "characters": 5596,
+          "hands": {
+            "right": 295,
+            "left": 5
+          },
+          "share_while_signing": 0.934
+        },
+        "aeed": {
+          "clips": 300,
+          "characters": 5877,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.997
+        },
+        "c28d": {
+          "clips": 300,
+          "characters": 5328,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.808
+        },
+        "c6e5": {
+          "clips": 300,
+          "characters": 5731,
+          "hands": {
+            "right": 298,
+            "None": 2
+          },
+          "share_while_signing": 0.763
+        },
+        "d516": {
+          "clips": 300,
+          "characters": 5517,
+          "hands": {
+            "right": 262,
+            "left": 38
+          },
+          "share_while_signing": 0.834
+        },
+        "d5fd": {
+          "clips": 300,
+          "characters": 5661,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.991
+        },
+        "ebdb": {
+          "clips": 300,
+          "characters": 5707,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.867
+        },
+        "f896": {
+          "clips": 300,
+          "characters": 5414,
+          "hands": {
+            "right": 300
+          },
+          "share_while_signing": 0.95
+        }
+      }
+    }
+  },
+  "signers_in_two_splits": []
+}

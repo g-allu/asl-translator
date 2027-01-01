@@ -1,0 +1,46 @@
+{
+  "clips": [
+    "001e_949_20220918_082528_379089_386156.mp4",
+    "1c15_702_20220915_104234_387233_391400.mp4",
+    "28d4_851_20220809_213842_23233_30056.mp4",
+    "2b19_410_20220923_130405_107456_117311.mp4",
+    "4e6b_682_20220804_193334_736578_740922.mp4",
+    "5ce0_0_20220801_151146_656556_660500.mp4",
+    "661f_124_20220813_094309_385211_389667.mp4",
+    "a459_169_20220725_144513_830611_834883.mp4"
+  ],
+  "signers": 8,
+  "frames": 817,
+  "hands_found": {
+    "python 0 hands, browser 0 hands": 202,
+    "python 1 hands, browser 1 hands": 615
+  },
+  "image_error_in_palm_lengths": {
+    "median": 1.6e-05,
+    "p90": 5.5e-05,
+    "p99": 0.000311,
+    "points": 12915
+  },
+  "world_error_in_palm_lengths": {
+    "median": 2.4e-05,
+    "p90": 7.6e-05,
+    "p99": 0.000262,
+    "points": 12915
+  },
+  "same_side": 615,
+  "different_side": 0,
+  "same_letter_decision": 816,
+  "different_letter_decision": 1,
+  "letters_accepted_in_browser": 423,
+  "dataset": {
+    "same_number_of_hands": 817,
+    "world_error_in_palm_lengths": {
+      "median": 2.3e-05,
+      "p90": 7.5e-05,
+      "p99": 0.000274,
+      "points": 12915
+    }
+  },
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "note": "Dataset video frames, not live webcam results."
+}

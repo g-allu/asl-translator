@@ -1,0 +1,231 @@
+{
+  "shards": {
+    "daun_v3-train.arrow-00000-of-00100": {
+      "clips": 739,
+      "signers": 90,
+      "hand_frames": 121755,
+      "hand_frames_with_shifted_layout": 121755
+    },
+    "daun_v3-validation.arrow-00000-of-00020": {
+      "clips": 609,
+      "signers": 15,
+      "hand_frames": 89862,
+      "hand_frames_with_shifted_layout": 89862
+    },
+    "daun_v3-test.arrow-00000-of-00020": {
+      "clips": 614,
+      "signers": 15,
+      "hand_frames": 99568,
+      "hand_frames_with_shifted_layout": 99568
+    }
+  },
+  "values_stored_per_hand": 23,
+  "values_needed_per_hand": 63,
+  "sample": {
+    "clips": 15,
+    "signers": 15,
+    "hands_compared": 1343,
+    "error_points_0_to_6_after_reordering": {
+      "median": 0.05193,
+      "p90": 0.183037,
+      "p99": 0.724139,
+      "points": 9401
+    },
+    "error_points_0_to_6_one_second_apart": {
+      "median": 0.299592,
+      "p90": 0.86316,
+      "p99": 3.146502,
+      "points": 8001
+    },
+    "error_all_points_as_published": {
+      "median": 2.033471,
+      "p90": 4.911916,
+      "p99": 7.796719,
+      "points": 28203
+    },
+    "depth_correlation_points_1_to_6": 0.8144,
+    "sides_when_each_found_one_hand": {
+      "video left, stored left": 96,
+      "video right, stored right": 1165,
+      "video left, stored right": 4,
+      "video right, stored left": 5
+    },
+    "frames": 1533,
+    "share_with_hand_in_video": 0.9113,
+    "share_with_hand_stored": 0.8832,
+    "share_with_hand_in_both": 0.8754
+  },
+  "sample_median_error_by_frame_shift": {
+    "-30": 0.292814,
+    "-3": 0.095528,
+    "-2": 0.071406,
+    "-1": 0.049219,
+    "0": 0.05193,
+    "1": 0.068717,
+    "2": 0.090741,
+    "3": 0.113305,
+    "30": 0.28866
+  },
+  "sample_clips": [
+    {
+      "clip": "03ad_0_20220813_131811_650211_657211.mp4",
+      "split": "train",
+      "hands": 96,
+      "recovered": 0.026901,
+      "one_second_apart": 0.217016,
+      "as_published": 2.691602
+    },
+    {
+      "clip": "2f35_230_20220623_084546_756978_767233.mp4",
+      "split": "train",
+      "hands": 154,
+      "recovered": 0.039951,
+      "one_second_apart": 0.223576,
+      "as_published": 1.853442
+    },
+    {
+      "clip": "7abf_320_20220906_221806_39850_47267.mp4",
+      "split": "train",
+      "hands": 99,
+      "recovered": 0.040735,
+      "one_second_apart": 0.183301,
+      "as_published": 2.825476
+    },
+    {
+      "clip": "a72e_0_20220918_090228_474700_479083.mp4",
+      "split": "train",
+      "hands": 51,
+      "recovered": 0.061334,
+      "one_second_apart": 0.244963,
+      "as_published": 1.938326
+    },
+    {
+      "clip": "ca14_0_20221003_125229_494111_497967.mp4",
+      "split": "train",
+      "hands": 46,
+      "recovered": 0.072538,
+      "one_second_apart": 0.555614,
+      "as_published": 2.122725
+    },
+    {
+      "clip": "001e_21_20220915_141810_813467_824083.mp4",
+      "split": "validation",
+      "hands": 145,
+      "recovered": 0.048103,
+      "one_second_apart": 0.378094,
+      "as_published": 1.667646
+    },
+    {
+      "clip": "2b19_117_20220922_141459_138756_146344.mp4",
+      "split": "validation",
+      "hands": 88,
+      "recovered": 0.055503,
+      "one_second_apart": 0.278825,
+      "as_published": 1.7007
+    },
+    {
+      "clip": "661f_10_20220812_085605_120878_126689.mp4",
+      "split": "validation",
+      "hands": 51,
+      "recovered": 0.074576,
+      "one_second_apart": 0.444252,
+      "as_published": 2.347537
+    },
+    {
+      "clip": "c28d_463_20221018_184150_352900_362733.mp4",
+      "split": "validation",
+      "hands": 128,
+      "recovered": 0.058211,
+      "one_second_apart": 0.307357,
+      "as_published": 1.486321
+    },
+    {
+      "clip": "d5fd_150_20220726_170442_158878_162233.mp4",
+      "split": "validation",
+      "hands": 51,
+      "recovered": 0.065361,
+      "one_second_apart": 0.478926,
+      "as_published": 2.362228
+    },
+    {
+      "clip": "08db_193_20220922_170755_139033_144600.mp4",
+      "split": "test",
+      "hands": 83,
+      "recovered": 0.0689,
+      "one_second_apart": 0.535368,
+      "as_published": 2.038091
+    },
+    {
+      "clip": "3d3f_141_20220823_091633_346433_353633.mp4",
+      "split": "test",
+      "hands": 106,
+      "recovered": 0.065728,
+      "one_second_apart": 0.266198,
+      "as_published": 2.188521
+    },
+    {
+      "clip": "616e_0_20220824_210924_363811_369133.mp4",
+      "split": "test",
+      "hands": 53,
+      "recovered": 0.084839,
+      "one_second_apart": 0.322339,
+      "as_published": 1.602933
+    },
+    {
+      "clip": "9fc2_101_20220920_160722_369133_373411.mp4",
+      "split": "test",
+      "hands": 63,
+      "recovered": 0.050477,
+      "one_second_apart": 0.321563,
+      "as_published": 2.299453
+    },
+    {
+      "clip": "b5c1_0_20220921_154450_647583_657033.mp4",
+      "split": "test",
+      "hands": 129,
+      "recovered": 0.048902,
+      "one_second_apart": 0.275954,
+      "as_published": 2.062974
+    }
+  ],
+  "processed_clips_in_these_shards": {
+    "clips": 693,
+    "signers": 118,
+    "hands_compared": 53390,
+    "error_points_0_to_6_after_reordering": {
+      "median": 0.049239,
+      "p90": 0.195663,
+      "p99": 1.017936,
+      "points": 373730
+    },
+    "error_points_0_to_6_one_second_apart": {
+      "median": 0.293815,
+      "p90": 0.905686,
+      "p99": 2.648305,
+      "points": 311983
+    },
+    "error_all_points_as_published": {
+      "median": 2.060084,
+      "p90": 4.947771,
+      "p99": 8.135625,
+      "points": 1121190
+    },
+    "depth_correlation_points_1_to_6": 0.805,
+    "sides_when_each_found_one_hand": {
+      "video left, stored left": 4461,
+      "video left, stored right": 423,
+      "video right, stored right": 45054,
+      "video right, stored left": 226
+    },
+    "frames": 66017,
+    "share_with_hand_in_video": 0.895,
+    "share_with_hand_stored": 0.8166,
+    "share_with_hand_in_both": 0.8044,
+    "signing_hand": {
+      "video left, stored left": 58,
+      "video right, stored right": 628,
+      "video right, stored left": 4,
+      "video left, stored right": 3
+    }
+  }
+}
