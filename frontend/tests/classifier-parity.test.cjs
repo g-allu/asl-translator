@@ -1,6 +1,7 @@
 // The JavaScript classifier must agree with the Python model it was exported from.
 // ASL_PARITY_FIXTURE can point to a full fixture written by
-// "python -m ml.export_browser_model --full-fixture PATH".
+// "python -m ml.export_browser_model --full-fixture PATH". ASL_PARITY_REPORT
+// saves a summary of the comparison.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -77,6 +78,17 @@ test("Every sample gets the same letter, decision, and probabilities as Python",
   context.diagnostic(
     `${fixture.samples.length} samples, largest probability difference ${worst.toExponential(2)}`
   );
+
+  if (process.env.ASL_PARITY_REPORT) {
+    fs.writeFileSync(process.env.ASL_PARITY_REPORT, `${JSON.stringify({
+      samples: fixture.samples.length,
+      testSplitDetectedHands: fixture.testSplitDetectedHands,
+      sameLetterAndDecision: fixture.samples.length,
+      largestProbabilityDifference: worst,
+      allowedProbabilityDifference: MAX_PROBABILITY_ERROR
+    }, null, 2)}\n`);
+  }
+
   assert.ok(worst <= MAX_PROBABILITY_ERROR, `largest probability difference was ${worst}`);
 });
 

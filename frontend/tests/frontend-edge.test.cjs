@@ -461,3 +461,97 @@ test("Recognized camera frames lock in a letter and draw the hand", async () => 
   // Compared by length because the array comes from another VM context.
   assert.equal(drawnHands.at(-1).length, 0);
 });
+
+test("A broken skeleton overlay does not stop recognition or camera cleanup", async () => {
+  const { elements: e, sandbox, stream, timers } = setup({
+    drawHands() {
+      throw new ReferenceError("drawHands is not defined");
+    },
+    loadHandRecognizer: async () => createRecognizer({
+      recognize: () => ({
+        status: "recognized", letter: "D", confidence: 0.9, hands: []
+      })
+    })
+  });
+
+  Object.assign(e.camera, { videoWidth: 640, videoHeight: 480, readyState: 4 });
+
+  await e.startCamera.click();
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.equal(e.errorMessage.textContent, "");
+  assert.equal(e.confidenceText.textContent, "Recognition confidence: 90%");
+
+  e.stopCamera.click();
+
+  assert.equal(e.cameraStatus.textContent, "Camera Off");
+  assert.equal(e.startCamera.disabled, false);
+  assert.equal(stream.track.stopped, true);
+  assert.equal(timers.size, 0);
+});
+
+test("A stalled model download times out, retries, and ignores the late result", async () => {
+  const loads = [];
+  let lateCloses = 0;
+
+  const { elements: e, timers } = setup({
+    loadHandRecognizer: signal => new Promise(resolve => {
+      loads.push({ signal, resolve });
+    })
+  });
+
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  const fire = async () => {
+    const [id, timer] = [...timers.entries()].at(-1);
+    timers.delete(id);
+    timer.callback();
+    await flush();
+    return timer.delay;
+  };
+
+  await e.startCamera.click();
+  await flush();
+  assert.equal(loads.length, 1);
+
+  assert.equal(await fire(), 180000);
+  assert.equal(loads[0].signal.aborted, true);
+  assert.match(e.errorMessage.textContent, /Cannot load the recognition model/);
+
+  assert.equal(await fire(), 2000);
+  assert.equal(loads.length, 2);
+
+  loads[0].resolve(createRecognizer({ letters: ["A"], close() { lateCloses++; } }));
+  await flush();
+  assert.equal(lateCloses, 1);
+  assert.equal(e.modelStatus.textContent, "Loading recognition model…");
+
+  loads[1].resolve(createRecognizer());
+  await flush();
+  assert.equal(
+    e.modelStatus.textContent,
+    "Model ready: 24 letters (all except J and Z)"
+  );
+  assert.equal(e.errorMessage.textContent, "");
+
+  e.stopCamera.click();
+  assert.equal(timers.size, 0);
+});
+
+test("Stopping during a model retry does not claim that it is still retrying", async () => {
+  const { elements: e, timers } = setup({
+    loadHandRecognizer: async () => { throw new TypeError("Failed to fetch"); }
+  });
+
+  await new Promise(resolve => setImmediate(resolve));
+  await e.startCamera.click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(e.modelStatus.textContent, /Retrying/);
+
+  e.stopCamera.click();
+
+  assert.equal(
+    e.modelStatus.textContent,
+    "Model not loaded. Start the camera to retry."
+  );
+  assert.equal(timers.size, 0);
+});

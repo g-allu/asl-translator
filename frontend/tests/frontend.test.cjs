@@ -134,14 +134,15 @@ function setup(options = {}) {
     loadHandRecognizer: options.loadHandRecognizer ||
       (async () => createRecognizer()),
 
-    drawHands(canvas, hands) {
+    drawHands: options.drawHands || ((canvas, hands) => {
       drawnHands.push(hands);
-    },
+    }),
 
     fetch() {
       throw new Error("The page must not make network requests");
     },
 
+    AbortController,
     performance: createClock(),
     console: { ...console, error() {} },
 

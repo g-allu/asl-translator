@@ -44,7 +44,7 @@ function setup({ getUserMedia, predict } = {}) {
   vm.runInNewContext(source, {
     document, navigator: { mediaDevices: { getUserMedia: getUserMedia || (async () => stream) } },
     window: { addEventListener: (event, callback) => { events[event] = callback; } },
-    performance: { now: () => now }, console: { ...console, error() {} },
+    performance: { now: () => now }, AbortController, console: { ...console, error() {} },
     setTimeout(callback, delay) { const id = ++timerId; timers.set(id, { callback, due: now + delay }); return id; },
     clearTimeout: id => timers.delete(id),
     drawHands() {},

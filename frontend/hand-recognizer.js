@@ -89,8 +89,8 @@
     };
   }
 
-  async function download(url) {
-    const response = await fetch(url);
+  async function download(url, signal) {
+    const response = await fetch(url, { signal });
 
     if (!response.ok) {
       throw new Error(`Could not load ${url} (HTTP ${response.status})`);
@@ -100,13 +100,13 @@
   }
 
   // Every file is relative to this script, so the page works from any folder.
-  async function loadHandRecognizer(base) {
+  async function loadHandRecognizer(base, signal) {
     const asset = name => new URL(name, base).href;
 
     const [vision, handModel, letterModel] = await Promise.all([
       import(asset("vendor/mediapipe/vision_bundle.mjs")),
-      download(asset("vendor/mediapipe/hand_landmarker.task")),
-      download(asset("models/asl-alphabet.bin"))
+      download(asset("vendor/mediapipe/hand_landmarker.task"), signal),
+      download(asset("models/asl-alphabet.bin"), signal)
     ]);
 
     const classifier = createClassifier(letterModel);
@@ -140,6 +140,6 @@
     module.exports = { createRecognizer };
   } else {
     const base = document.currentScript.src;
-    root.loadHandRecognizer = () => loadHandRecognizer(base);
+    root.loadHandRecognizer = signal => loadHandRecognizer(base, signal);
   }
 })(globalThis);

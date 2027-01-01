@@ -43,6 +43,9 @@ const FRAME_INTERVAL_MS = 66;
 const MIN_PAUSE_MS = 15;
 const RETRY_DELAY_MS = 2000;
 
+// The first visit downloads about 21 MB, so allow for slow connections.
+const LOAD_TIMEOUT_MS = 180000;
+
 let recentVotes = [];
 let lastSeenAt = 0;
 
@@ -257,13 +260,43 @@ function displayRecognitionResult(result, now = performance.now()) {
   updateTranscript();
 }
 
+async function loadWithTimeout() {
+  const controller = new AbortController();
+  const loading = loadHandRecognizer(controller.signal);
+  let timeout = null;
+
+  // A recognizer that arrives after the timeout is not used, so release it.
+  loading.then(
+    loaded => {
+      if (controller.signal.aborted) {
+        loaded.close();
+      }
+    },
+    () => {}
+  );
+
+  try {
+    return await Promise.race([
+      loading,
+      new Promise((resolve, reject) => {
+        timeout = setTimeout(() => {
+          controller.abort();
+          reject(new Error("Loading the recognition model timed out."));
+        }, LOAD_TIMEOUT_MS);
+      })
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 // Load the model once and share it. A failed load can be tried again.
 // Resolves to true when the recognizer is ready.
 function loadModel() {
   if (!modelLoading) {
     setText(modelStatus, "Loading recognition model…");
 
-    modelLoading = loadHandRecognizer().then(
+    modelLoading = loadWithTimeout().then(
       loaded => {
         recognizer = loaded;
         supportedLetters = validLetters(loaded.letters) || supportedLetters;
@@ -298,7 +331,12 @@ function discardModel() {
 }
 
 function showHands(hands) {
-  drawHands(handOverlay, hands, canvas.width, canvas.height);
+  // The skeleton is optional, so a drawing problem must not stop recognition.
+  try {
+    drawHands(handOverlay, hands, canvas.width, canvas.height);
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 function captureFrame() {
@@ -432,6 +470,11 @@ function stopCamera() {
   cameraPlaceholder.style.display = "block";
 
   setText(cameraStatus, "Camera Off");
+
+  // Stopping also cancels any scheduled retry.
+  if (!recognizer && !modelLoading) {
+    setText(modelStatus, "Model not loaded. Start the camera to retry.");
+  }
 
   resetRecognition();
 
