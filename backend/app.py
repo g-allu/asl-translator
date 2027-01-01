@@ -1,10 +1,9 @@
-"""Local Flask frontend, ASL inference, and translation history API."""
+"""Local Flask frontend, ASL inference, and transcript API."""
 
 import argparse
 import io
 import os
 import signal
-from uuid import uuid4
 from pathlib import Path
 
 from flask import (
@@ -19,7 +18,6 @@ from PIL import Image, UnidentifiedImageError
 
 from .model_service import ModelService, ModelUnavailable
 from .translator import Translator
-from .history import TranslationHistory
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -59,20 +57,6 @@ def create_app(config=None, model_service=None):
         else ModelService()
     )
     app.extensions["model_service"] = service
-
-    # Translation history is stored separately for each session.
-    history = TranslationHistory()
-    app.extensions["translation_history"] = history
-
-    def current_session_id():
-        """Get or create an ID for this browser session."""
-        session_id = session.get("history_session_id")
-
-        if not isinstance(session_id, str) or not session_id:
-            session_id = str(uuid4())
-            session["history_session_id"] = session_id
-
-        return session_id
 
     def current_translator():
         """Restore this browser's current transcript."""
@@ -168,7 +152,7 @@ def create_app(config=None, model_service=None):
         ), 413
 
     # -------------------------------------------------
-    # Existing transcript features
+    # Transcript features
     # -------------------------------------------------
 
     @app.post("/api/add-letter")
@@ -221,72 +205,6 @@ def create_app(config=None, model_service=None):
         return jsonify(
             transcript=current_translator().get_transcript()
         )
-
-    # -------------------------------------------------
-    # NEW FEATURE: Translation History
-    # -------------------------------------------------
-
-    @app.post("/api/history")
-    def save_history():
-        """Save a translation to the current session's history."""
-        data = request.get_json(silent=True)
-
-        if data is None:
-            data = {}
-
-        if not isinstance(data, dict):
-            return jsonify(error="JSON object required"), 400
-
-        # Accept text from the frontend or use the backend transcript.
-        transcript = data.get("transcript")
-
-        if transcript is None:
-            transcript = current_translator().get_transcript()
-
-        if not isinstance(transcript, str):
-            return jsonify(error="Transcript must be text"), 400
-
-        if len(transcript) > MAX_TRANSCRIPT_LENGTH:
-            return jsonify(
-                error="Transcript length limit reached"
-            ), 413
-
-        try:
-            entry = history.save(
-                current_session_id(),
-                transcript,
-            )
-        except ValueError as error:
-            return jsonify(error=str(error)), 400
-
-        return jsonify(entry), 201
-
-    @app.get("/api/history")
-    def get_history():
-        """List translations saved in this browser session."""
-        entries = history.list_history(current_session_id())
-        return jsonify(history=entries)
-
-    @app.delete("/api/history/<entry_id>")
-    def delete_history_entry(entry_id):
-        """Delete one translation from history."""
-        deleted = history.delete(
-            current_session_id(),
-            entry_id,
-        )
-
-        if not deleted:
-            return jsonify(
-                error="History entry not found"
-            ), 404
-
-        return jsonify(message="Translation deleted")
-
-    @app.delete("/api/history")
-    def clear_history():
-        """Clear all translations in this session."""
-        history.clear(current_session_id())
-        return jsonify(message="Translation history cleared")
 
     # -------------------------------------------------
     # Frontend
