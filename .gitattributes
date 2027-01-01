@@ -1,2 +1,5 @@
 *.joblib binary
 *.task binary
+*.bin binary
+*.wasm binary
+frontend/vendor/** linguist-vendored -text
