@@ -1,82 +1,112 @@
+# ASL Translator
 
-# CSCE3444_Project
+A web app that turns American Sign Language fingerspelling into English text using a webcam. Hold up a letter, and the app recognizes the handshape in real time so you can build, edit, and export a transcript.
 
-Group 8
+**Live demo:** https://asl-translator-3ysg.onrender.com (the first visit may take about a minute while the free server wakes up)
 
-Project Idea: An app that translates ASL to English in real time to assist conversations
-Team role:
+Built by Group 8 for CSCE 3444 Software Engineering, Fall 2026.
 
-1. Team lead : Gnaneswar
-2. Frontend Developer : Tanya
-3. Backend Developer : Sajol Kumar
+## Features
 
-Project Board Link: https://github.com/users/g-allu/projects/2
+- **Live recognition** of 24 static ASL letters (A–Y except J) with a confidence score
+- **Steady results:** a letter must win a short vote across several frames, so one blurry frame does not change it
+- **Transcript editing:** add a letter or space, delete the last character, clear the text, or reset the session
+- **Export:** copy the transcript or download it as a TXT file, with character and word counts
+- **Responsive and accessible** layout with keyboard navigation, screen-reader status updates, and clear camera error messages
 
-Current Status: Current Status: Frontend, backend, and 24-letter ASL recognition model implemented. Final testing and demonstration preparation in progress.
+Camera frames are processed in memory and are not saved.
 
-Recognition status: 24 static letters, A–Y. J and Z are signed with motion and are not supported yet.
-Model accuracy on held-out dataset images where a hand is detected: 98.0% precision, 95.3% recall. Live webcam accuracy still needs more testing.
+## How It Works
 
-Current Development Update: Frontend, backend, and machine learning model integration completed. Additional frontend features and testing have been implemented for the final demonstration.
+1. The browser captures webcam frames and sends about five per second to the Flask API.
+2. MediaPipe finds the hand and extracts its landmarks.
+3. A scikit-learn SVM classifies the handshape, and low-confidence results are reported as uncertain.
+4. The browser combines recent results, then shows the letter for the user to add to the transcript.
 
-**Implemented Features:**
+| Part | Technology |
+| --- | --- |
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, Flask |
+| Recognition | MediaPipe, scikit-learn, OpenCV |
+| Deployment | Docker, Gunicorn, Render |
+| Testing | pytest, Node.js test runner, GitHub Actions |
 
-1. Live camera preview with Start Camera and Stop Camera controls.
-2. Real-time recognition of supported ASL letters with confidence display.
-3. Add Letter, Add Space, Delete Last, and Clear Transcript functionality.
-4. Reset Session functionality to stop the camera and clear the transcript.
-5. Copy Transcript and Download TXT functionality.
-6. Character and word count for the translation transcript.
-7. Responsive layout for desktop and mobile browsers.
-8. Improved accessibility, keyboard navigation, and camera error handling.
+## Model Accuracy
 
-**Testing:**
+Measured on 1,004 held-out dataset images:
 
-1. Added 54 automated frontend test cases for camera controls, recognition, transcript editing, accessibility, and transcript export.
-2. Added GitHub Actions to run automated frontend tests.
-3. Added smoke tests to check application availability, model health, and invalid image handling.
-4. Final webcam testing is required to verify recognition accuracy.
+| Metric | Result |
+| --- | --- |
+| Precision of accepted letters | 98.0% |
+| Recall when a hand is detected | 95.3% |
+| Recall over all images, including missed hands | 78.2% |
 
-GitHub Actions Link: https://github.com/g-allu/Group08_CSCE3444-FA26/actions
+These are dataset results, not live webcam accuracy, which depends on lighting, camera, and hand position.
 
-# Setup Instructions:
+## Run Locally
 
-**NEED PYTHON 3.12 or Greater**
-
-1. Clone the repository
-   `git clone https://github.com/g-allu/Group08_CSCE3444-FA26.git`
-
-2. Enter the folder and create a **virtual environment named `.venv`** using Python 3.12 or newer.
-
-3. Run the following commands from the project folder. They use `.venv` directly, so activation is not required:
-
-### macOS / Linux
+You need Python 3.12 or newer and a webcam. The trained model is included in the repository.
 
 ```bash
+git clone https://github.com/g-allu/asl-translator.git
+cd asl-translator
+```
+
+**macOS / Linux**
+
+```bash
+python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python run.py --port 5001
 ```
 
-### Windows (PowerShell or Command Prompt)
+**Windows**
 
 ```powershell
+py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe run.py --port 5001
 ```
 
-4. Open the **http://localhost:5001**, click start camera and allow camera access. Show one hand and hold supported letter infront of the camera. Click add letter to add to transcript. You can stop the camera wherenever you want.
+Open http://localhost:5001, click **Start Camera**, and allow camera access. Hold one hand steady in view, then click **Add Letter** when the letter appears. Press **Ctrl+C** in the terminal to stop the app.
 
-5. To stop the app go to the terminal and press **Ctrl+C**
+## Tests
 
-# Deployment (Render, free tier)
+```bash
+.venv/bin/python -m pip install pytest
+.venv/bin/python -m pytest backend/tests backend_tests ml/tests -q
+node --test frontend/tests/*.test.cjs
+```
 
-The app is deployed as a Docker web service on Render's free tier using `Dockerfile` and `render.yaml`.
+There are 55 Python tests and 59 frontend tests. Some model tests are skipped when the training dataset is not present. GitHub Actions runs the main [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
 
-Live demo: _add the `onrender.com` URL here after the first deploy_
+## Project Structure
 
-1. Sign in at https://render.com with GitHub.
-2. Click **New → Blueprint**, pick this repository, and click **Apply**.
-3. Wait for the deploy log to show the service is live, then open the URL Render gives you.
+```text
+frontend/       Web interface and its tests
+backend/        Flask API and model service
+backend_tests/  Transcript session tests
+ml/             Model training, evaluation, and saved model
+scripts/        Smoke test for a running app
+run.py          Starts the app
+```
 
-Every push to `main` redeploys automatically. The free service sleeps after 15 idle minutes, so the first visit after that takes about a minute to load. Open the link once before a demo.
+## Deployment
 
+The app runs as a Docker web service on Render's free tier, configured by `Dockerfile` and `render.yaml`. Pushes to `main` redeploy it automatically. To deploy your own copy, choose **New → Blueprint** in Render, select the repository, and click **Apply**.
+
+## Limitations
+
+- J and Z are not supported because they require motion, and the model reads one frame at a time.
+- It recognizes individual fingerspelled letters, not full ASL words or grammar.
+- Only one hand can be in view.
+
+## Team
+
+| Member | Role |
+| --- | --- |
+| Gnaneswar | Team lead |
+| Tanya | Frontend developer |
+| Sajol Kumar | Backend developer |
+
+[Project board](https://github.com/users/g-allu/projects/2)
