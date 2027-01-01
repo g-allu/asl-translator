@@ -1,0 +1,145 @@
+// Find one hand with MediaPipe and name its letter, all inside the browser.
+// Follows HandExtractor and predict_image in ml/asl_model.py.
+(function (root) {
+  "use strict";
+
+  const { normalizeLandmarks, createClassifier } =
+    typeof module !== "undefined" && module.exports
+      ? require("./asl-classifier.js")
+      : root.AslClassifier;
+
+  // Python rounds halves to the nearest even number.
+  function roundHalfEven(value) {
+    const floor = Math.floor(value);
+    return value - floor === 0.5 ? floor + (floor % 2) : Math.round(value);
+  }
+
+  function createRecognizer({ landmarker, classifier, createCanvas }) {
+    const padded = createCanvas();
+    const paddedContext = padded.getContext("2d");
+
+    // The palm detector often misses hands that fill the frame. A black border
+    // makes the hand smaller relative to the image and recovers many of them.
+    function detectPadded(frame) {
+      const border = Math.max(
+        1,
+        roundHalfEven(Math.max(frame.width, frame.height) * classifier.retryPadding)
+      );
+
+      padded.width = frame.width + 2 * border;
+      padded.height = frame.height + 2 * border;
+      paddedContext.fillStyle = "#000";
+      paddedContext.fillRect(0, 0, padded.width, padded.height);
+      paddedContext.drawImage(frame, border, border);
+
+      const result = landmarker.detect(padded);
+
+      return {
+        worldLandmarks: result.worldLandmarks,
+        landmarks: result.landmarks.map(points => points.map(({ x, y }) => ({
+          x: (x * padded.width - border) / frame.width,
+          y: (y * padded.height - border) / frame.height
+        })))
+      };
+    }
+
+    // frame is a canvas. hands holds image positions from 0 to 1 for drawing.
+    function recognize(frame) {
+      let detection = landmarker.detect(frame);
+
+      if (detection.worldLandmarks.length === 0) {
+        detection = detectPadded(frame);
+      }
+
+      const hands = detection.landmarks.map(
+        points => points.map(({ x, y }) => ({ x, y }))
+      );
+      const withoutLetter = status => ({
+        status, letter: null, confidence: null, hands
+      });
+
+      if (detection.worldLandmarks.length === 0) {
+        return withoutLetter("no_hand");
+      }
+
+      if (detection.worldLandmarks.length > 1) {
+        return withoutLetter("multiple_hands");
+      }
+
+      const landmarks = normalizeLandmarks(detection.worldLandmarks[0]);
+
+      if (!landmarks) {
+        return withoutLetter("invalid_landmarks");
+      }
+
+      const { letter, confidence } = classifier.classify(landmarks);
+
+      return {
+        status: letter ? "recognized" : "uncertain",
+        letter,
+        confidence,
+        hands
+      };
+    }
+
+    return {
+      letters: classifier.letters,
+      recognize,
+      close: () => landmarker.close()
+    };
+  }
+
+  async function download(url) {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`Could not load ${url} (HTTP ${response.status})`);
+    }
+
+    return response.arrayBuffer();
+  }
+
+  // Every file is relative to this script, so the page works from any folder.
+  async function loadHandRecognizer(base) {
+    const asset = name => new URL(name, base).href;
+
+    const [vision, handModel, letterModel] = await Promise.all([
+      import(asset("vendor/mediapipe/vision_bundle.mjs")),
+      download(asset("vendor/mediapipe/hand_landmarker.task")),
+      download(asset("models/asl-alphabet.bin"))
+    ]);
+
+    const classifier = createClassifier(letterModel);
+
+    // The CPU delegate and these options match the Python pipeline.
+    const landmarker = await vision.HandLandmarker.createFromOptions(
+      {
+        wasmLoaderPath: asset("vendor/mediapipe/vision_wasm_internal.js"),
+        wasmBinaryPath: asset("vendor/mediapipe/vision_wasm_internal.wasm")
+      },
+      {
+        baseOptions: {
+          modelAssetBuffer: new Uint8Array(handModel),
+          delegate: "CPU"
+        },
+        runningMode: "IMAGE",
+        numHands: 2,
+        minHandDetectionConfidence: 0.5,
+        minHandPresenceConfidence: 0.5
+      }
+    );
+
+    return createRecognizer({
+      landmarker,
+      classifier,
+      createCanvas: () => document.createElement("canvas")
+    });
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { createRecognizer };
+  } else {
+    const base = document.currentScript.src;
+    root.loadHandRecognizer = () => loadHandRecognizer(base);
+  }
+})(globalThis);

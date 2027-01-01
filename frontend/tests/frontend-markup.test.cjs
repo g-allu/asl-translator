@@ -184,6 +184,28 @@ test("Recognition and transcript updates have accessible status markup", () => {
   );
 });
 
+test("The skeleton overlay is hidden from assistive technology", () => {
+  const overlay = findElement("handOverlay");
+
+  assert.match(overlay, /^<canvas\b/i);
+  assert.match(overlay, /\baria-hidden=["']true["']/);
+});
+
+test("Recognition scripts load before the script that uses them", () => {
+  const scripts = Array.from(
+    html.matchAll(/<script\b[^>]*src=["']([^"']+)["']/gi),
+    match => match[1]
+  );
+
+  assert.deepEqual(scripts, [
+    "asl-classifier.js",
+    "hand-recognizer.js",
+    "hand-overlay.js",
+    "script.js",
+    "transcript-export.js"
+  ]);
+});
+
 // TEST 6: Keyboard navigation and frontend assets.
 
 test("Keyboard navigation and frontend assets are present", () => {

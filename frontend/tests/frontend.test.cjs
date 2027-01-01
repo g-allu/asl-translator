@@ -72,7 +72,7 @@ function createCameraStream() {
 
 function setup(options = {}) {
   const ids = [
-    "camera", "startCamera", "stopCamera",
+    "camera", "handOverlay", "startCamera", "stopCamera",
     "cameraStatus", "cameraPlaceholder",
     "errorMessage", "modelStatus",
     "detectedLetter", "recognitionStatus",
@@ -91,6 +91,7 @@ function setup(options = {}) {
   const stream = createCameraStream();
   const timers = new Map();
   const windowEvents = new Map();
+  const drawnHands = [];
 
   let timerId = 0;
 
@@ -101,7 +102,7 @@ function setup(options = {}) {
       },
 
       createElement() {
-        // Minimal canvas so recognizeFrame can capture a JPEG frame.
+        // Minimal canvas so recognizeFrame can capture a frame.
         return {
           width: 0,
           height: 0,
@@ -110,10 +111,6 @@ function setup(options = {}) {
             return {
               drawImage() {}
             };
-          },
-
-          toBlob(callback, type) {
-            callback(new Blob(["frame"], { type }));
           }
         };
       }
@@ -133,17 +130,20 @@ function setup(options = {}) {
       }
     },
 
-    fetch: options.fetch || (async () => ({
-      ok: true,
-      async json() {
-        return { ready: true };
-      }
-    })),
+    // Stands in for hand-recognizer.js, which needs a real browser.
+    loadHandRecognizer: options.loadHandRecognizer ||
+      (async () => createRecognizer()),
 
-    AbortController,
-    FormData,
+    drawHands(canvas, hands) {
+      drawnHands.push(hands);
+    },
+
+    fetch() {
+      throw new Error("The page must not make network requests");
+    },
+
     performance: createClock(),
-    console,
+    console: { ...console, error() {} },
 
     setTimeout(callback, delay) {
       const id = ++timerId;
@@ -164,7 +164,21 @@ function setup(options = {}) {
     stream,
     sandbox,
     timers,
-    windowEvents
+    windowEvents,
+    drawnHands
+  };
+}
+
+const NO_HAND = {
+  status: "no_hand", letter: null, confidence: null, hands: []
+};
+
+function createRecognizer(overrides = {}) {
+  return {
+    letters: [..."ABCDEFGHIKLMNOPQRSTUVWXY"],
+    recognize: () => NO_HAND,
+    close() {},
+    ...overrides
   };
 }
 
@@ -185,7 +199,7 @@ function createClock() {
   };
 }
 
-// The app sends a frame every 200 ms at most.
+// Frame spacing used by these tests. The app runs faster; voting is time-based.
 const FRAME_MS = 200;
 
 // Send one response FRAME_MS after the previous one.
@@ -212,7 +226,8 @@ module.exports = {
   recognize,
   sendFrame,
   FRAME_MS,
-  createCameraStream
+  createCameraStream,
+  createRecognizer
 };
 
 if (require.main === module) {

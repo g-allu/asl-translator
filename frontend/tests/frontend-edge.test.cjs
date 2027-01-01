@@ -6,7 +6,8 @@ const {
   setup,
   recognize,
   sendFrame,
-  createCameraStream
+  createCameraStream,
+  createRecognizer
 } = require("./frontend.test.cjs");
 
 function prediction(letter, confidence = 0.95) {
@@ -43,18 +44,13 @@ test("Motion letters J and Z cannot be added", () => {
   assert.equal(e.transcript.textContent, "No translation yet");
 });
 
-test("Health letters replace the default list and ignore bad entries", async () => {
+test("Model letters replace the default list and ignore bad entries", async () => {
   const { elements: e, sandbox } = setup({
-    fetch: async () => ({
-      ok: true,
-
-      async json() {
-        return { ready: true, letters: ["A", "B", "j", "ZZ", 7, "Z"] };
-      }
-    })
+    loadHandRecognizer: async () =>
+      createRecognizer({ letters: ["A", "B", "j", "ZZ", 7, "Z"] })
   });
 
-  await sandbox.checkModel();
+  await sandbox.loadModel();
 
   assert.equal(e.modelStatus.textContent, "Model ready: A, B, Z");
 
@@ -66,18 +62,12 @@ test("Health letters replace the default list and ignore bad entries", async () 
   assert.equal(e.transcript.textContent, "Z");
 });
 
-test("Health without a usable letter list keeps the default letters", async () => {
+test("A model without a usable letter list keeps the default letters", async () => {
   const { elements: e, sandbox } = setup({
-    fetch: async () => ({
-      ok: true,
-
-      async json() {
-        return { ready: true, letters: ["?", ""] };
-      }
-    })
+    loadHandRecognizer: async () => createRecognizer({ letters: ["?", ""] })
   });
 
-  await sandbox.checkModel();
+  await sandbox.loadModel();
 
   assert.equal(
     e.modelStatus.textContent,
@@ -337,78 +327,100 @@ test("Camera can restart without reusing a stopped stream", async () => {
   assert.equal(secondStream.track.stopped, true);
 });
 
-// TEST 10: Older model checks cannot overwrite newer results.
+// TEST 10: The model is large, so it must be downloaded only once.
 
-test("Stale model status responses are ignored", async () => {
-  let resolveFirst;
-  let requests = 0;
-
-  const firstResponse = new Promise(resolve => {
-    resolveFirst = resolve;
-  });
+test("Starting the camera while the model loads shares one download", async () => {
+  let finish;
+  let loads = 0;
 
   const { elements: e, sandbox } = setup({
-    fetch: async () => {
-      requests++;
-
-      if (requests === 1) {
-        return firstResponse;
-      }
-
-      return {
-        ok: true,
-
-        async json() {
-          return { ready: true };
-        }
-      };
+    loadHandRecognizer: () => {
+      loads++;
+      return new Promise(resolve => { finish = resolve; });
     }
   });
 
-  await sandbox.checkModel();
+  assert.equal(e.modelStatus.textContent, "Loading recognition model…");
 
-  assert.equal(
-    e.modelStatus.textContent,
-    "Model ready: 24 letters (all except J and Z)"
-  );
+  await e.startCamera.click();
 
-  resolveFirst({
-    ok: false,
+  assert.equal(loads, 1);
+  assert.equal(e.cameraStatus.textContent, "Camera Active");
+  assert.equal(e.recognitionStatus.textContent, "Loading recognition model…");
 
-    async json() {
-      return { ready: false };
-    }
-  });
-
+  finish(createRecognizer());
   await new Promise(resolve => setImmediate(resolve));
 
   assert.equal(
     e.modelStatus.textContent,
     "Model ready: 24 letters (all except J and Z)"
   );
+  assert.equal(await sandbox.loadModel(), true);
+  assert.equal(loads, 1);
+
+  e.stopCamera.click();
 });
 
-// Regression: successful predictions must reach the recognition display.
-// A stale reference once made every successful response fall into the
+test("A failed model download is reported and retried", async () => {
+  let loads = 0;
+
+  const { elements: e, timers } = setup({
+    loadHandRecognizer: async () => {
+      loads++;
+
+      if (loads < 3) {
+        throw new TypeError("Failed to fetch");
+      }
+
+      return createRecognizer();
+    }
+  });
+
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+
+  await flush();
+  assert.equal(
+    e.modelStatus.textContent,
+    "Model could not be loaded. Start the camera to retry."
+  );
+
+  await e.startCamera.click();
+  await flush();
+
+  assert.equal(loads, 2);
+  assert.match(e.errorMessage.textContent, /Cannot load the recognition model/);
+
+  const [id, timer] = [...timers.entries()].at(-1);
+  assert.equal(timer.delay, 2000);
+  timers.delete(id);
+  timer.callback();
+  await flush();
+
+  assert.equal(loads, 3);
+  assert.equal(e.errorMessage.textContent, "");
+  assert.equal(
+    e.modelStatus.textContent,
+    "Model ready: 24 letters (all except J and Z)"
+  );
+
+  e.stopCamera.click();
+});
+
+// Regression: successful results must reach the recognition display.
+// A stale reference once made every successful result fall into the
 // "Recognition unavailable" retry path.
 
-test("Successful predictions from the server lock in a letter", async () => {
-  const requests = [];
+test("Recognized camera frames lock in a letter and draw the hand", async () => {
+  const hands = [[{ x: 0.5, y: 0.5 }]];
+  let frames = 0;
 
-  const { elements: e, sandbox, timers } = setup({
-    fetch: async url => {
-      requests.push(url);
-
-      return {
-        ok: true,
-
-        async json() {
-          return url === "/api/predict"
-            ? { status: "recognized", letter: "D", confidence: 0.9 }
-            : { ready: true };
-        }
-      };
-    }
+  const { elements: e, sandbox, timers, drawnHands } = setup({
+    loadHandRecognizer: async () => createRecognizer({
+      recognize() {
+        frames++;
+        return { status: "recognized", letter: "D", confidence: 0.9, hands };
+      }
+    })
   });
 
   Object.assign(e.camera, {
@@ -419,22 +431,22 @@ test("Successful predictions from the server lock in a letter", async () => {
 
   await e.startCamera.click();
 
-  // Run the scheduled frame requests, as the browser would every 200 ms.
-  for (let frame = 0; frame < 4; frame++) {
+  // Run the scheduled frames, as the browser would.
+  for (let frame = 0; frame < 8; frame++) {
     await new Promise(resolve => setImmediate(resolve));
 
     const [id, timer] = [...timers.entries()].at(-1);
 
-    assert.notEqual(timer.delay, 2000, "a successful frame must not trigger the retry delay");
+    assert.ok(timer.delay < 100, "a successful frame must not trigger the retry delay");
 
     timers.delete(id);
-    sandbox.performance.advance(200);
+    sandbox.performance.advance(timer.delay);
     timer.callback();
   }
 
   await new Promise(resolve => setImmediate(resolve));
 
-  assert.ok(requests.filter(url => url === "/api/predict").length >= 4);
+  assert.ok(frames >= 8);
   assert.equal(e.errorMessage.textContent, "");
   assert.equal(
     e.modelStatus.textContent,
@@ -442,6 +454,10 @@ test("Successful predictions from the server lock in a letter", async () => {
   );
   assert.equal(e.detectedLetter.textContent, "D");
   assert.equal(e.addLetter.disabled, false);
+  assert.equal(drawnHands.at(-1), hands);
 
   e.stopCamera.click();
+
+  // Compared by length because the array comes from another VM context.
+  assert.equal(drawnHands.at(-1).length, 0);
 });
