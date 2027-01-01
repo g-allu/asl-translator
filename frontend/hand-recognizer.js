@@ -103,6 +103,7 @@
     }
 
     // frame is a canvas. hands holds image positions from 0 to 1 for drawing.
+    // world is the only visible hand in meters, for sequence-model.js, or null.
     // Without videoSession, every retry runs and the result depends only on the frame.
     function recognize(frame, { videoSession = null } = {}) {
       const detection = detectWithRetries(frame, videoSession);
@@ -111,7 +112,7 @@
         points => points.map(({ x, y }) => ({ x, y }))
       );
       const withoutLetter = status => ({
-        status, letter: null, confidence: null, hands
+        status, letter: null, confidence: null, hands, world: null
       });
 
       if (detection.worldLandmarks.length === 0) {
@@ -134,7 +135,8 @@
         status: letter ? "recognized" : "uncertain",
         letter,
         confidence,
-        hands
+        hands,
+        world: detection.worldLandmarks[0]
       };
     }
 

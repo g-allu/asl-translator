@@ -4,6 +4,8 @@
 //   node scripts/browser_check.mjs
 //   node scripts/browser_check.mjs --video L.y4m --expect L --report report.json
 //   node scripts/browser_check.mjs --mbps 20     (limits the download speed)
+//   node scripts/browser_check.mjs --video clip.y4m --spell --seconds 20
+//                                                (also reads words with the sequence model)
 //   node scripts/browser_check.mjs --url https://g-allu.github.io/asl-translator/
 //
 // Needs Node 22 or newer and Chrome (or CHROME_PATH). No npm packages.
@@ -35,6 +37,7 @@ const { values: options } = parseArgs({
     url: { type: "string" },
     video: { type: "string" },
     expect: { type: "string" },
+    spell: { type: "boolean", default: false },
     "chrome-flag": { type: "string", multiple: true, default: [] },
     mbps: { type: "string" },
     seconds: { type: "string", default: "5" },
@@ -181,6 +184,23 @@ try {
   const bytes = page.events
     .filter(({ method }) => method === "Network.loadingFinished")
     .reduce((total, { params }) => total + params.encodedDataLength, 0);
+
+  // The page does not use the sequence model yet, so load it here.
+  if (options.spell) {
+    await page.evaluate(`(async () => {
+      const script = document.createElement("script");
+      script.src = "sequence-model.js";
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      });
+      const model = await (await fetch("models/asl-sequence.bin")).arrayBuffer();
+      const start = performance.now();
+      window.reader = AslSequence.createSequenceReader(model);
+      window.spelling = { text: "", times: [], startMs: performance.now() - start };
+    })()`);
+  }
   const loadRequests = requests().length;
 
   // Live camera. The page's own recognizer is timed without changing it.
@@ -191,6 +211,14 @@ try {
       const start = performance.now();
       const result = original(...input);
       frameTimes.push({ start, milliseconds: performance.now() - start, status: result.status });
+      if (window.reader) {
+        const before = performance.now();
+        const { added } = reader.push({
+          time: start, world: result.world, image: result.hands[0], aspect: canvas.width / canvas.height
+        });
+        spelling.times.push(performance.now() - before);
+        spelling.text += added ?? "";
+      }
       return result;
     };
     document.getElementById("startCamera").click();
@@ -201,6 +229,8 @@ try {
     await page.waitFor("detectedLetter", new RegExp(`^${options.expect}$`), 15);
     await page.evaluate(`document.getElementById("addLetter").click()`);
     assert.equal(await page.text("transcript"), options.expect);
+  } else if (options.spell) {
+    await page.evaluate("new Promise(resolve => setTimeout(resolve, 500))");
   } else {
     await page.waitFor("recognitionStatus", /^Show one hand to the camera$/, 15);
   }
@@ -237,9 +267,12 @@ try {
   const percentile = share => Number(times[Math.floor(share * (times.length - 1))].toFixed(1));
   const elapsed = frames.at(-1).start - frames[0].start;
 
+  const spelling = options.spell ? await page.evaluate("spelling") : null;
+  spelling?.times.sort((a, b) => a - b);
+
   const report = {
     url,
-    video: options.video ? "dataset still image" : "Chrome test pattern (no hand)",
+    video: options.spell ? "dataset video" : options.video ? "dataset still image" : "Chrome test pattern (no hand)",
     machine: `${os.cpus()[0].model}, ${Math.round(os.totalmem() / 2 ** 30)} GB, ${os.platform()} ${os.release()}`,
     browser: (await page.send("Browser.getVersion")).product,
     downloadLimitMbps: options.mbps ? Number(options.mbps) : null,
@@ -247,6 +280,14 @@ try {
     downloadedMB: Number((bytes / 1e6).toFixed(2)),
     framesPerSecond: Number(((frames.length - 1) / elapsed * 1000).toFixed(1)),
     frameMs: { median: percentile(0.5), p95: percentile(0.95) },
+    ...(spelling && {
+      sequenceModel: {
+        text: spelling.text,
+        startMs: Number(spelling.startMs.toFixed(1)),
+        medianMs: Number(spelling.times[Math.floor(spelling.times.length / 2)].toFixed(2)),
+        p95Ms: Number(spelling.times[Math.floor(spelling.times.length * 0.95)].toFixed(2))
+      }
+    }),
     statuses: [...new Set(frames.map(({ status }) => status))],
     requestsWhileLoading: loadRequests,
     requestsWhileCameraOn: all.length - loadRequests,
@@ -266,7 +307,9 @@ try {
   assert.equal(report.requestsWithABody, 0);
   assert.equal(report.socketsOpened, 0);
   assert.deepEqual(problems, []);
-  assert.equal(skeletonPixels > 0, Boolean(options.expect), "Unexpected skeleton drawing");
+  if (!options.spell) {
+    assert.equal(skeletonPixels > 0, Boolean(options.expect), "Unexpected skeleton drawing");
+  }
   console.log("Browser check passed.");
 } finally {
   if (chrome && chrome.exitCode === null) {

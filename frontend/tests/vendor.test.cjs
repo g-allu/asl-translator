@@ -50,7 +50,7 @@ test("The page blocks connections to other hosts", () => {
 test("Page code loads only relative files and never calls the prediction API", () => {
   for (const name of [
     "index.html", "script.js", "asl-classifier.js",
-    "hand-recognizer.js", "hand-overlay.js", "transcript-export.js"
+    "hand-recognizer.js", "hand-overlay.js", "sequence-model.js", "transcript-export.js"
   ]) {
     const source = read(name);
 

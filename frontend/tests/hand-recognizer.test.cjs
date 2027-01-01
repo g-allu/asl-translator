@@ -63,6 +63,7 @@ test("One hand is classified without a retry", () => {
   assert.equal(result.letter, "A");
   assert.equal(result.confidence, 0.9);
   assert.deepEqual(result.hands, [hand.map(({ x, y }) => ({ x, y }))]);
+  assert.equal(result.world, hand);
   assert.equal(detected.length, 1);
   assert.equal(classified[0].length, 63);
 });
@@ -172,7 +173,7 @@ test("The border is rounded like Python for odd sizes", () => {
 });
 
 test("No hand, several hands, and broken landmarks are reported", () => {
-  const empty = { letter: null, confidence: null };
+  const empty = { letter: null, confidence: null, world: null };
   const same = Array(21).fill({ x: 0.5, y: 0.5, z: 0 });
 
   assert.deepEqual(
@@ -184,6 +185,7 @@ test("No hand, several hands, and broken landmarks are reported", () => {
   const result = several.recognizer.recognize(frame);
   assert.equal(result.status, "multiple_hands");
   assert.equal(result.hands.length, 2);
+  assert.equal(result.world, null);
   assert.equal(several.detected.length, 1);
   assert.equal(several.classified.length, 0);
 
