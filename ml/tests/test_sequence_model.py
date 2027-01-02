@@ -205,3 +205,15 @@ console.log(JSON.stringify(events));"""
     expected = [tuple(event) for event in json.loads(result.stdout)]
     assert len(expected) > 50
     assert evaluate.voted_events(best, confidence, times, evaluate.PAGE_RULE, 0.55) == expected
+
+
+def test_delay_starts_when_the_hand_appears_and_skips_repeated_letters():
+    frames = made_up_frames()
+    sample = data.spell(frames, "ab", np.random.default_rng(0), (500, 900), {})
+    assert sample.marks[0][1] == 0 and sample.first[0] >= 0
+    times = np.arange(10) * 100.0
+    empty = np.zeros(10, dtype=int)
+    spelled = lambda text, marks: data.Sample(empty, empty, empty, times, text, None, marks)
+    marks = [("a", 0.0, 400.0), ("b", 500.0, 900.0)]
+    assert evaluate.delays([spelled("ab", marks)], [[(2, "a"), (7, "b")]])["median_ms"] == 200
+    assert evaluate.delays([spelled("aa", marks)], [[(2, "a")]])["letters"] == 0

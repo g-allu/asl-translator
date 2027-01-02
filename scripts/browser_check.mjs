@@ -188,6 +188,7 @@ try {
   // The page does not use the sequence model yet, so load it here.
   if (options.spell) {
     await page.evaluate(`(async () => {
+      const began = performance.now();
       const script = document.createElement("script");
       script.src = "sequence-model.js";
       await new Promise((resolve, reject) => {
@@ -198,7 +199,7 @@ try {
       const model = await (await fetch("models/asl-sequence.bin")).arrayBuffer();
       const start = performance.now();
       window.reader = AslSequence.createSequenceReader(model);
-      window.spelling = { text: "", times: [], startMs: performance.now() - start };
+      window.spelling = { text: "", times: [], startMs: performance.now() - start, loadMs: performance.now() - began, bytes: model.byteLength };
     })()`);
   }
   const loadRequests = requests().length;
@@ -283,6 +284,8 @@ try {
     ...(spelling && {
       sequenceModel: {
         text: spelling.text,
+        modelMB: Number((spelling.bytes / 1e6).toFixed(2)),
+        loadToReadyMs: Number(spelling.loadMs.toFixed(1)),
         startMs: Number(spelling.startMs.toFixed(1)),
         medianMs: Number(spelling.times[Math.floor(spelling.times.length / 2)].toFixed(2)),
         p95Ms: Number(spelling.times[Math.floor(spelling.times.length * 0.95)].toFixed(2))

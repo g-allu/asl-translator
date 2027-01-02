@@ -43,7 +43,7 @@
         "missed": 462,
         "extra": 202
       },
-      "24_shared_letters_in_phrases_of_letters_doubles_merged": {
+      "24_shared_letters_in_phrases_of_letters_then_repeats_merged": {
         "clips": 815,
         "characters": 9839,
         "character_error_rate": 0.0853,
@@ -90,7 +90,7 @@
         "missed": 419,
         "extra": 203
       },
-      "24_shared_letters_in_phrases_of_letters_doubles_merged": {
+      "24_shared_letters_in_phrases_of_letters_then_repeats_merged": {
         "clips": 815,
         "characters": 9839,
         "character_error_rate": 0.0819,
@@ -137,7 +137,7 @@
         "missed": 9517,
         "extra": 0
       },
-      "24_shared_letters_in_phrases_of_letters_doubles_merged": {
+      "24_shared_letters_in_phrases_of_letters_then_repeats_merged": {
         "clips": 815,
         "characters": 9839,
         "character_error_rate": 0.9361,
@@ -184,7 +184,7 @@
         "missed": 3433,
         "extra": 212
       },
-      "24_shared_letters_in_phrases_of_letters_doubles_merged": {
+      "24_shared_letters_in_phrases_of_letters_then_repeats_merged": {
         "clips": 815,
         "characters": 9839,
         "character_error_rate": 0.4652,
@@ -244,6 +244,11 @@
       "ebdb": 0.6293,
       "f896": 0.5123
     }
+  },
+  "clips_without_frames_of_only_the_other_hand": {
+    "note": "The dataset has no image position for frames that show only the other hand, so their movement is 0 here but not on the page.",
+    "clips": 3948,
+    "sequence_model_all_characters": 0.0985
   },
   "left_handed_clips": {
     "clips": 312,
@@ -1869,22 +1874,22 @@
   "changed_speed_24_letters": {
     "clips": 200,
     "as_recorded": {
-      "sequence_model": 0.1022,
-      "sequence_model_letters_only": 0.1439,
-      "classifier_page_rule": 0.9303,
-      "classifier_tuned_rule": 0.6085
+      "sequence_model": 0.1002,
+      "sequence_model_letters_only": 0.147,
+      "classifier_page_rule": 0.9391,
+      "classifier_tuned_rule": 0.6
     },
     "10_frames_per_second_uneven": {
-      "sequence_model": 0.1265,
-      "sequence_model_letters_only": 0.1737,
-      "classifier_page_rule": 0.9279,
-      "classifier_tuned_rule": 0.6769
+      "sequence_model": 0.1279,
+      "sequence_model_letters_only": 0.173,
+      "classifier_page_rule": 0.9285,
+      "classifier_tuned_rule": 0.6831
     },
     "7.5_frames_per_second_uneven": {
-      "sequence_model": 0.1696,
-      "sequence_model_letters_only": 0.213,
-      "classifier_page_rule": 0.9272,
-      "classifier_tuned_rule": 0.7525
+      "sequence_model": 0.1733,
+      "sequence_model_letters_only": 0.2178,
+      "classifier_page_rule": 0.9227,
+      "classifier_tuned_rule": 0.7467
     },
     "2_times_slower": {
       "sequence_model": 0.1118,
@@ -1947,7 +1952,7 @@
           "extra": 26
         }
       },
-      "doubles_merged": {
+      "repeats_merged": {
         "sequence_model": 0.0431,
         "sequence_model_letters_only": 0.0431,
         "classifier_page_rule": 0.0384,
@@ -1955,24 +1960,24 @@
       },
       "delay": {
         "sequence_model": {
-          "letters": 863,
-          "median_ms": 197,
-          "p90_ms": 266
+          "letters": 785,
+          "median_ms": 212,
+          "p90_ms": 270
         },
         "sequence_model_letters_only": {
-          "letters": 863,
-          "median_ms": 197,
-          "p90_ms": 266
+          "letters": 785,
+          "median_ms": 212,
+          "p90_ms": 270
         },
         "classifier_page_rule": {
-          "letters": 826,
-          "median_ms": 357,
-          "p90_ms": 443
+          "letters": 789,
+          "median_ms": 395,
+          "p90_ms": 446
         },
         "classifier_tuned_rule": {
-          "letters": 834,
-          "median_ms": 3,
-          "p90_ms": 67
+          "letters": 797,
+          "median_ms": 28,
+          "p90_ms": 133
         }
       }
     },
@@ -2420,7 +2425,7 @@
           "extra": 29
         }
       },
-      "doubles_merged": {
+      "repeats_merged": {
         "sequence_model": 0.0229,
         "sequence_model_letters_only": 0.0229,
         "classifier_page_rule": 0.0344,
@@ -2428,24 +2433,24 @@
       },
       "delay": {
         "sequence_model": {
-          "letters": 352,
-          "median_ms": 201,
-          "p90_ms": 272
+          "letters": 330,
+          "median_ms": 220,
+          "p90_ms": 273
         },
         "sequence_model_letters_only": {
-          "letters": 352,
-          "median_ms": 201,
-          "p90_ms": 272
+          "letters": 330,
+          "median_ms": 220,
+          "p90_ms": 273
         },
         "classifier_page_rule": {
-          "letters": 337,
-          "median_ms": 373,
+          "letters": 327,
+          "median_ms": 400,
           "p90_ms": 452
         },
         "classifier_tuned_rule": {
-          "letters": 339,
-          "median_ms": 12,
-          "p90_ms": 73
+          "letters": 327,
+          "median_ms": 35,
+          "p90_ms": 133
         }
       }
     }
@@ -2474,6 +2479,7 @@
     }
   },
   "resting_hand_held_still": {
+    "note": "Made-up stress test: a third of a second without a hand, the hand's real movement before signing, then its last pose frozen for 5 seconds with added shake.",
     "hands": 150,
     "minutes": 14.2,
     "sequence_model": {

@@ -274,12 +274,14 @@ def spell(
         if letter not in frames.stills:
             raise ValueError(f"No still photos for {letter!r}")
         still = int(generator.choice(frames.stills[letter]))
+        # A hand that was away appears in its pose at once. Otherwise it arrives after a movement.
+        appears = now if previous < 0 else None
         if position and text[position - 1] == letter:
             still = previous
             add(previous, previous, generator.uniform(130, 350), drift + generator.choice([-1, 1]) * generator.uniform(0.5, 1.5))
         else:
             add(previous, still, generator.uniform(100, 350), drift + generator.normal(0, 0.15))
-        begin = now
+        begin = now if appears is None else appears
         add(still, still, float(np.exp(generator.uniform(*np.log(hold_ms)))), drift)
         marks.append((letter, begin, now))
         previous = still

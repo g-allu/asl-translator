@@ -1,25 +1,27 @@
 {
-  "url": "http://127.0.0.1:53786/asl-translator/",
+  "url": "http://127.0.0.1:53929/asl-translator/",
   "video": "dataset video",
   "machine": "Apple M4, 16 GB, darwin 27.3.0",
   "browser": "Chrome/159.0.8154.113",
   "downloadLimitMbps": null,
-  "loadToModelReadyMs": 239,
+  "loadToModelReadyMs": 179,
   "downloadedMB": 21.18,
-  "framesPerSecond": 14.5,
+  "framesPerSecond": 14.6,
   "frameMs": {
-    "median": 35.7,
-    "p95": 60.3
+    "median": 35.6,
+    "p95": 51.2
   },
   "sequenceModel": {
-    "text": "elizabth nj eramaheeasquez jaime zavala ",
-    "startMs": 8.3,
+    "text": "elizabth njeramaheasqez jaime -avala ",
+    "modelMB": 4.32,
+    "loadToReadyMs": 16.1,
+    "startMs": 8.1,
     "medianMs": 4.5,
     "p95Ms": 4.6
   },
   "statuses": [
-    "recognized",
     "uncertain",
+    "recognized",
     "no_hand"
   ],
   "requestsWhileLoading": 15,

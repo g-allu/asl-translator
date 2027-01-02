@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from collections import deque
+import hashlib
 import json
 from pathlib import Path
 
@@ -42,7 +43,7 @@ PAGE_RULE = {"window": 800, "hold": 600, "share": 0.6, "min_frames": 3, "thresho
 def classifier_outputs(shapes: np.ndarray, seen: np.ndarray, cache: Path | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Best letter index and its probability per frame; -1 where no hand is seen."""
     bundle = asl.load_model()
-    key = asl.sha256(asl.MODEL)
+    key = f"{asl.sha256(asl.MODEL)} {hashlib.sha256(np.ascontiguousarray(shapes)).hexdigest()}"
     if cache and cache.exists():
         saved = np.load(cache)
         if str(saved["model"]) == key and len(saved["best"]) == len(seen):
@@ -158,7 +159,7 @@ def comparisons(truths: list[str], guesses: list[str]) -> dict:
         "letters_a_to_z_only": only(LETTERS, everything),
         "24_shared_letters_only": only(LETTERS_24, everything),
         "24_shared_letters_in_phrases_of_letters": only(LETTERS_24, words),
-        "24_shared_letters_in_phrases_of_letters_doubles_merged": only(LETTERS_24, words, collapse),
+        "24_shared_letters_in_phrases_of_letters_then_repeats_merged": only(LETTERS_24, words, collapse),
     }
 
 
@@ -215,12 +216,16 @@ class Readers:
 
 
 def delays(samples: list[data.Sample], events: list[list]) -> dict:
-    """Milliseconds from the moment a held letter is reached until it appears, for letters that were read correctly."""
+    """Milliseconds from the moment a held letter is reached until it appears, for letters that were read correctly.
+
+    Repeated letters are left out, because it is unclear which of the two was read.
+    """
     waits = []
     for sample, found in zip(samples, events):
         at = reached = 0
-        for true, guessed in scoring.align(keep(sample.text, LETTERS), text_of(found)):
-            if true and true == guessed:
+        text = keep(sample.text, LETTERS)
+        for true, guessed in scoring.align(text, text_of(found)):
+            if true and true == guessed and true not in (text[max(0, reached - 1):reached] + text[reached + 1:reached + 2]):
                 waits.append(sample.time_ms[found[at][0]] - sample.marks[reached][1])
             reached += bool(true)
             at += bool(guessed)
@@ -328,6 +333,11 @@ def measure(split: str, readers: Readers) -> dict:
         "difference_to_tuned_rule_24_letters": signer_interval(rows, in_24(truths), in_24(texts["sequence_model"]), in_24(texts["classifier_tuned_rule"])),
     }
     report["by_signer"] = {name: by_signer(rows, in_24(truths), in_24(texts[name])) for name in ("sequence_model", "classifier_tuned_rule")}
+    away = [index for index, row in enumerate(rows) if not (frames.seen & ~np.isfinite(frames.position[:, 0]))[row["start"]:row["start"] + row["frames"]].any()]
+    report["clips_without_frames_of_only_the_other_hand"] = {
+        "note": "The dataset has no image position for frames that show only the other hand, so their movement is 0 here but not on the page.",
+        "clips": len(away), "sequence_model_all_characters": scoring.error_rate([truths[i] for i in away], [texts["sequence_model"][i] for i in away]),
+    }
     left = [index for index, row in enumerate(rows) if row["signing_hand"] == "left"]
     report["left_handed_clips"] = comparisons([truths[i] for i in left], [texts["sequence_model"][i] for i in left])["all_characters"] if left else None
     report["per_character"] = {name: scoring.per_character(truths, texts[name]) for name in ("sequence_model", "classifier_page_rule", "classifier_tuned_rule")}
@@ -353,9 +363,9 @@ def measure(split: str, readers: Readers) -> dict:
     some = [samples[index] for index in generator.permutation(len(samples))[:200]]
     report["changed_speed_24_letters"] = {"clips": len(some)}
     for name, slowdown, interval, jitter in (
-        ("as_recorded", 1, FRAME_MS, 0.0), ("10_frames_per_second_uneven", 1, 90, 0.11), ("7.5_frames_per_second_uneven", 1, 120, 0.11), ("2_times_slower", 2, FRAME_MS, 0.0), ("3_times_slower", 3, FRAME_MS, 0.0),
+        ("as_recorded", None, FRAME_MS, 0.0), ("10_frames_per_second_uneven", 1, 90, 0.11), ("7.5_frames_per_second_uneven", 1, 120, 0.11), ("2_times_slower", 2, FRAME_MS, 0.0), ("3_times_slower", 3, FRAME_MS, 0.0),
     ):
-        changed = [data.change_speed(sample, slowdown, generator, interval, jitter) for sample in some]
+        changed = some if slowdown is None else [data.change_speed(sample, slowdown, generator, interval, jitter) for sample in some]
         plain, events = compare(changed)
         report["changed_speed_24_letters"][name] = {key: round(value["character_error_rate"], 4) for key, value in error(plain, events, LETTERS_24).items()}
 
@@ -378,7 +388,7 @@ def measure(split: str, readers: Readers) -> dict:
         chosen = training.held_samples(frames, 150 if hold[1] <= 2000 else 60, 31, {}, hold)
         plain, events = compare(chosen, NOISE)
         report["held_letters"][name] = {
-            "errors": error(plain, events), "doubles_merged": {
+            "errors": error(plain, events), "repeats_merged": {
                 key: round(scoring.error_rate([collapse(s.text) for s in plain], [collapse(text_of(e)) for e in all_events]), 4)
                 for key, all_events in events.items()
             },
@@ -389,23 +399,25 @@ def measure(split: str, readers: Readers) -> dict:
                 key: scoring.per_character([s.text for s in plain], [text_of(e) for e in events[key]])
                 for key in ("sequence_model", "classifier_page_rule")
             }
-    motion = motion_rows(frames)
-    chosen = [data.whole_clip(frames, row) for letter in "jz" for row in motion[letter]]
-    plain, events = compare(chosen)
-    report["signn_j_and_z_not_trained_on"] = {
-        "note": "Signers are unknown, so these people may also be in the training clips.",
-        **{letter: {
-            "clips": len(motion[letter]),
-            **{f"{key}_exactly_right": sum(text_of(e) == letter for s, e in zip(plain, events[key]) if s.text == letter)
-               for key in ("sequence_model", "sequence_model_letters_only")},
-        } for letter in "jz"},
-        "read_as": {letter: dict(sorted(scoring.Counter(text_of(e) for s, e in zip(plain, events["sequence_model"]) if s.text == letter).items(), key=lambda item: -item[1])) for letter in "jz"},
-    }
+    if split == "validation":  # SigNN has no test part, so this is checked once, with the other validation results.
+        motion = motion_rows(frames)
+        chosen = [data.whole_clip(frames, row) for letter in "jz" for row in motion[letter]]
+        plain, events = compare(chosen)
+        report["signn_j_and_z_not_trained_on"] = {
+            "note": "Signers are unknown, so these people may also be in the training clips.",
+            **{letter: {
+                "clips": len(motion[letter]),
+                **{f"{key}_exactly_right": sum(text_of(e) == letter for s, e in zip(plain, events[key]) if s.text == letter)
+                   for key in ("sequence_model", "sequence_model_letters_only")},
+            } for letter in "jz"},
+            "read_as": {letter: dict(sorted(scoring.Counter(text_of(e) for s, e in zip(plain, events["sequence_model"]) if s.text == letter).items(), key=lambda item: -item[1])) for letter in "jz"},
+        }
 
     rest = resting(frames, rows, 150)
     plain, events = compare(rest, NOISE)
     minutes = sum(sample.time_ms[-1] for sample in plain) / 60_000
     report["resting_hand_held_still"] = {
+        "note": "Made-up stress test: a third of a second without a hand, the hand's real movement before signing, then its last pose frozen for 5 seconds with added shake.",
         "hands": len(rest), "minutes": round(minutes, 1),
         **{name: {"characters": sum(len(e) for e in all_events), "hands_with_a_character": sum(bool(e) for e in all_events)} for name, all_events in events.items()},
     }
@@ -481,7 +493,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("split", choices=["tune", "validation", "test", "browser-clips"])
     parser.add_argument("--model", type=Path, default=BROWSER_MODEL)
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, help="not for test, which has one report")
     parser.add_argument("--clips", type=int, default=200, help="how many clips browser-clips writes")
     arguments = parser.parse_args()
     torch.set_num_threads(2)
@@ -491,8 +503,12 @@ def main() -> None:
         write_browser_clips(readers, arguments.clips, arguments.output)
         return
     output = arguments.output or (SETTINGS if arguments.split == "tune" else REPORTS / f"{arguments.split}.json")
-    if arguments.split == "test" and output.exists():
-        raise SystemExit(f"{output} exists. The test set is scored once.")
+    if arguments.split == "test":
+        output = REPORTS / "test.json"
+        if output.exists():
+            raise SystemExit(f"{output} exists. The test set is scored once.")
+        if settings.get("model_sha256") != asl.sha256(arguments.model):
+            raise SystemExit("The settings were chosen for another model. Run tune first.")
     result = {"model_sha256": asl.sha256(arguments.model), **(tune(readers) if arguments.split == "tune" else measure(arguments.split, readers))}
     rounded = json.loads(json.dumps(result), parse_float=lambda value: round(float(value), 4))
     asl.write_json(output, rounded)
