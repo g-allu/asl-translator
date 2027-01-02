@@ -102,7 +102,7 @@ The three videos spell "elizabeth nj", "jeramiah velasquez", and "jaime zavala".
 
 ## Checks in Chrome
 
-`scripts/browser_check.mjs` runs on every change in GitHub Actions (`live-page.json`). It plays all three samples and compares the text, picks a suggestion and undoes it, and starts a fake camera. No request was made while the camera was on, and none went to another site.
+`scripts/browser_check.mjs` runs in GitHub Actions on every pull request and on `main` (`live-page.json`). It plays all three samples and compares the text, picks a suggestion and undoes it, and starts a fake camera. No request was made while the camera was on, and none went to another site.
 
 - The page fits at 1440, 1024, 768, 390, and 320 pixels without sideways scrolling, and controls are at least 44 pixels high (`layoutsThatFit`).
 - Every one of the 19 keyboard stops shows a focus outline.

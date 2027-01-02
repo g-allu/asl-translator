@@ -25,9 +25,9 @@ const NUMBERS = [
   ["range from {1.75% to 30.1%}", "sequence-model/README.md", { quote: "range from 1.75% to 30.1% on the 24 letters" }],
   ["{45%} of words", WORDS, `${NAMES}.rightAtOnce`],
   ["{58%} when", WORDS, `${NAMES}.rightAfterChoosing`],
-  ["reads {15 frames per second}", "word-building/live-page-hand.json", "framesPerSecond"],
-  ["takes {4.4 ms}", "word-building/live-page-hand.json", "sequenceModel.medianMs"],
-  ["{4.32 MB} model file", "sequence-model/README.md", { quote: "4.32 MB with 8-bit weights" }],
+  ["reads {14.6 frames per second}", "word-building/live-page-spelling.json", "framesPerSecond"],
+  ["median of {4.5 ms}", "word-building/live-page-spelling.json", "sequenceModel.medianMs"],
+  ["{4.32 MB} file", "sequence-model/README.md", { quote: "4.32 MB with 8-bit weights" }],
   ["{4 causal convolutions and 2 GRU layers}", "sequence-model/README.md", { quote: "4 causal convolutions over 7 frames, 2 GRU layers" }],
   ["a {24.3 MB} first visit", "word-building/live-page.json", "downloadedMB"],
   ["{432 voting rules}", "sequence-model/settings.json", "classifier_rules_tried"],
@@ -42,11 +42,19 @@ const NUMBERS = [
   ["to {16.6%}", WORDS, "guards.confidenceAtLeast0.6.realPhrases"],
   ["from {78.2%}", "browser-recognition/test-split.json", "python.recall_all_images"],
   ["to {80.0%}", "hand-detection/test-split.json", "python.recall_all_images"],
-  ["Only {5 test clips}", TEST, "left_handed_clips.clips"]
+  ["Only {5 test clips}", TEST, "left_handed_clips.clips"],
+  ["confidence of {0.6} raised", "word-building/README.md", { quote: "Confidence at least 0.6 | 16.6%" }],
+  ["On the {24 letters} both", "sequence-model/README.md", { quote: "Only the 24 letters both models know" }],
+  ["on the {24 letters}.", "sequence-model/README.md", { quote: "30.1% on the 24 letters" }],
+  ["the {24-letter} classifier", "word-building/README.md", { quote: "the 24-letter classifier" }],
+  ["<br>{21 hand points}", "fingerspelling-data/README.md", { quote: "x, y, and z for 21 points" }],
+  ["up to {15 frames}<br>", "browser-recognition/README.md", { quote: "the page limits itself to 15" }],
+  ["(its limit is {15})", "browser-recognition/README.md", { quote: "the page limits itself to 15" }]
 ];
 
 test("Numbers in the README match the committed reports", () => {
-  let unchecked = readme;
+  // Every number before the instructions needs an entry. Link addresses do not count.
+  let unchecked = readme.slice(0, readme.indexOf("## Run Locally")).replace(/\]\([^)]*\)/g, "]");
 
   for (const [text, file, source] of NUMBERS) {
     const [, before, shown, after] = text.match(/^(.*)\{(.+)\}(.*)$/);
@@ -54,24 +62,21 @@ test("Numbers in the README match the committed reports", () => {
     assert.ok(readme.includes(before + shown + after), `The README does not say "${before + shown + after}"`);
     if (source.quote) {
       checkQuote(file, source.quote);
+      for (const number of shown.match(/\d[\d.,]*/g)) {
+        assert.ok(source.quote.includes(number), `"${source.quote}" does not say ${number}`);
+      }
     } else {
       checkNumber(shown, file, source, shown.includes("%"));
     }
-    unchecked = unchecked.replace(before + shown + after, "");
+    unchecked = unchecked.replace(before + shown + after, before + after);
   }
 
-  // "up to 15 frames per second" and "30,000 English words" are settings, not results.
-  unchecked = unchecked.replace("up to 15 frames per second", "").replace("30,000 English words", "");
-  assert.deepEqual(
-    unchecked.match(/\d[\d.,]*\s?(?:%|[kMG]B\b|ms\b|seconds?\b|frames\b|clips\b|signers\b)|\d,\d{3}/g), null,
-    "These numbers need an entry in NUMBERS"
-  );
-});
+  const words = fs.readFileSync(path.join(ROOT, "frontend/words/english.txt"), "utf8").trim().split("\n").length;
+  const wordCount = `${words.toLocaleString("en-US")} English words`;
+  assert.ok(readme.includes(wordCount), `The word list has ${wordCount}`);
+  unchecked = unchecked.replace(wordCount, "").replaceAll("Apple M4", "");
 
-test("The word list is as long as the README and the page say", () => {
-  const words = fs.readFileSync(path.join(ROOT, "frontend/words/english.txt"), "utf8").trim().split("\n");
-
-  assert.equal(words.length, 30000);
+  assert.deepEqual(unchecked.match(/.{0,30}\d.{0,20}/g), null, "These numbers need an entry in NUMBERS");
 });
 
 test("Links between the documents lead to files", () => {

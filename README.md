@@ -25,31 +25,26 @@ Character error rate (letters read wrong, missed, or added) on 4,419 recorded cl
 | The same model, voting rule tuned for fluent spelling | 53.8% |
 | **Now: sequence model** | **8.5%** |
 
-- The old rule was made for holding one letter at a time, so the tuned rule is the fairer comparison. On slow, held letters the two models are about equal.
+- The old rule was made for holding one letter at a time, so the tuned rule is the fairer comparison. On slow, held letters the two models are about equal. That check is made up from still photos, some of which may be near copies across training and test.
 - With J, Z, digits, symbols, and spaces, the error is 9.4%. Single signers range from 1.75% to 30.1% on the 24 letters.
 - In validation clips of names and places, 45% of words are right at once, and 58% when the right suggestion is picked.
-- On an Apple M4, the page reads 15 frames per second (its own limit) with a hand in view. The sequence model takes 4.4 ms of each frame.
+- On an Apple M4, with recorded videos as the camera, the page reads 14.6 frames per second (its limit is 15). The sequence model takes a median of 4.5 ms per frame.
 
-These are results on phone recordings. **Nobody has measured live webcams yet.** Methods and raw numbers: [sequence model](reports/sequence-model/README.md), [words and page](reports/word-building/README.md), [hand detection](reports/hand-detection/README.md), [data](reports/fingerspelling-data/README.md), [first browser version](reports/browser-recognition/README.md).
+Except for the held letters, these are results on phone recordings. **Nobody has measured live webcams yet.** Methods and raw numbers: [sequence model](reports/sequence-model/README.md), [words and page](reports/word-building/README.md), [hand detection](reports/hand-detection/README.md), [data](reports/fingerspelling-data/README.md), [first browser version](reports/browser-recognition/README.md).
 
 ## How It Works
 
 ```mermaid
 flowchart LR
-  subgraph browser["In the browser, for every frame"]
-    camera["Webcam<br>up to 15 frames per second"] --> hand["MediaPipe<br>21 hand points"]
-    sample["Sample<br>recorded hand points"] --> model
-    hand --> model["Sequence model<br>plain JavaScript"]
-    model --> words["Word builder<br>spaces, suggestions, undo"]
-    words --> text["Your text"]
-  end
-  subgraph offline["Offline, in Python"]
-    videos["FSboard and SigNN<br>videos"] --> points["Hand points<br>split by signer"] --> training["PyTorch training<br>with CTC"]
-  end
-  training -- "4.32 MB model file" --> model
+  camera["Webcam<br>up to 15 frames<br>per second"] --> hand["MediaPipe<br>21 hand points"]
+  hand --> model["Sequence model<br>in JavaScript"]
+  sample["Sample<br>recorded<br>hand points"] --> model
+  training["Offline, in Python<br>FSboard and SigNN videos<br>to hand points, then<br>PyTorch training with CTC"] -. "4.32 MB file" .-> model
+  model --> words["Word builder<br>spaces,<br>suggestions, undo"]
+  words --> text["Your text"]
 ```
 
-The sequence model has 4 causal convolutions and 2 GRU layers. It only looks back, so it can write each letter as it is signed. CTC training needs the text of a clip, not the time of each letter.
+Everything except training runs in the browser. The sequence model has 4 causal convolutions and 2 GRU layers. It only looks back, so it can write each letter as it is signed. CTC training needs the text of a clip, not the time of each letter.
 
 | Part | Technology |
 | --- | --- |
@@ -67,7 +62,7 @@ The sequence model has 4 causal convolutions and 2 GRU layers. It only looks bac
 
 **Extracting the landmarks again.** FSboard's published hand landmarks keep only 23 of the 63 values per hand. Comparing them with the videos proved that most finger points cannot be recovered. I extracted 43,155 clips again with the same hand model and settings as the page, on 15 GitHub Actions machines.
 
-**Splits by signer.** No signer is in two of the training, validation, and test sets, so the results are about new people. All choices were made on validation clips, and the sequence model was scored on the test set once.
+**Splits by signer.** No FSboard signer is in two of the training, validation, and test sets, so the headline results are about new people. (SigNN does not name its signers, so it is not part of the test set.) All choices were made on validation clips, and the sequence model was scored on the test set once.
 
 **What did not work**
 
