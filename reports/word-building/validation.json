@@ -1,0 +1,374 @@
+{
+  "modelSha256": "7238878af01bf980942e6379859ddd47d6f220d95c31464d10468bf5fb8c9245",
+  "pauseMs": 1000,
+  "defaultCharacters": {
+    "note": "A to Z and space, on validation phrases made only of letters and spaces.",
+    "modelOutput": {
+      "clips": 815,
+      "characters": 11253,
+      "characterErrorRate": 0.1193,
+      "spaces": 852,
+      "spacesFound": 0.6854,
+      "spacesThatAreRight": 0.8403
+    },
+    "withThePagesSpaces": {
+      "clips": 815,
+      "characters": 11253,
+      "characterErrorRate": 0.1186,
+      "spaces": 852,
+      "spacesFound": 0.6854,
+      "spacesThatAreRight": 0.8488
+    },
+    "allCharactersAllowedInstead": {
+      "clips": 815,
+      "characters": 11253,
+      "characterErrorRate": 0.123,
+      "spaces": 852,
+      "spacesFound": 0.6854,
+      "spacesThatAreRight": 0.8403
+    }
+  },
+  "allCharacters": {
+    "note": "Letters, digits, and symbols, on all validation phrases.",
+    "modelOutput": {
+      "clips": 4061,
+      "characters": 76222,
+      "characterErrorRate": 0.1,
+      "spaces": 4651,
+      "spacesFound": 0.8033,
+      "spacesThatAreRight": 0.8539
+    },
+    "withThePagesSpaces": {
+      "clips": 4061,
+      "characters": 76222,
+      "characterErrorRate": 0.0997,
+      "spaces": 4651,
+      "spacesFound": 0.8035,
+      "spacesThatAreRight": 0.8585
+    }
+  },
+  "defaultCharactersBySigner": {
+    "001e": 0.0643,
+    "1c15": 0.0608,
+    "28d4": 0.0227,
+    "2b19": 0.1295,
+    "4e6b": 0.1208,
+    "5ce0": 0.184,
+    "661f": 0.0501,
+    "a459": 0.1055,
+    "aeed": 0.1402,
+    "c28d": 0.1587,
+    "c6e5": 0.1609,
+    "d516": 0.1858,
+    "d5fd": 0.1474,
+    "ebdb": 0.1739,
+    "f896": 0.1087
+  },
+  "spacesFromPauses": {
+    "realPhrases": {
+      "400": {
+        "clips": 815,
+        "characters": 11253,
+        "characterErrorRate": 0.1187,
+        "spaces": 852,
+        "spacesFound": 0.6878,
+        "spacesThatAreRight": 0.8371
+      },
+      "600": {
+        "clips": 815,
+        "characters": 11253,
+        "characterErrorRate": 0.1186,
+        "spaces": 852,
+        "spacesFound": 0.6854,
+        "spacesThatAreRight": 0.8439
+      },
+      "800": {
+        "clips": 815,
+        "characters": 11253,
+        "characterErrorRate": 0.1187,
+        "spaces": 852,
+        "spacesFound": 0.6854,
+        "spacesThatAreRight": 0.8464
+      },
+      "1000": {
+        "clips": 815,
+        "characters": 11253,
+        "characterErrorRate": 0.1186,
+        "spaces": 852,
+        "spacesFound": 0.6854,
+        "spacesThatAreRight": 0.8488
+      },
+      "1500": {
+        "clips": 815,
+        "characters": 11253,
+        "characterErrorRate": 0.1185,
+        "spaces": 852,
+        "spacesFound": 0.6854,
+        "spacesThatAreRight": 0.8501
+      },
+      "off": {
+        "clips": 815,
+        "characters": 11253,
+        "characterErrorRate": 0.1185,
+        "spaces": 852,
+        "spacesFound": 0.6854,
+        "spacesThatAreRight": 0.8513
+      }
+    },
+    "twoPhrasesWithTheHandAwayFor1500Ms": {
+      "400": {
+        "clips": 200,
+        "characters": 5847,
+        "characterErrorRate": 0.1207,
+        "spaces": 626,
+        "spacesFound": 0.7891,
+        "spacesThatAreRight": 0.8949
+      },
+      "600": {
+        "clips": 200,
+        "characters": 5847,
+        "characterErrorRate": 0.1207,
+        "spaces": 626,
+        "spacesFound": 0.7891,
+        "spacesThatAreRight": 0.8949
+      },
+      "800": {
+        "clips": 200,
+        "characters": 5847,
+        "characterErrorRate": 0.1207,
+        "spaces": 626,
+        "spacesFound": 0.7891,
+        "spacesThatAreRight": 0.8949
+      },
+      "1000": {
+        "clips": 200,
+        "characters": 5847,
+        "characterErrorRate": 0.1206,
+        "spaces": 626,
+        "spacesFound": 0.7891,
+        "spacesThatAreRight": 0.8966
+      },
+      "1500": {
+        "clips": 200,
+        "characters": 5847,
+        "characterErrorRate": 0.1204,
+        "spaces": 626,
+        "spacesFound": 0.7891,
+        "spacesThatAreRight": 0.8982
+      },
+      "off": {
+        "clips": 200,
+        "characters": 5847,
+        "characterErrorRate": 0.1206,
+        "spaces": 626,
+        "spacesFound": 0.7827,
+        "spacesThatAreRight": 0.9024
+      }
+    },
+    "madeUpHeldLetters": {
+      "400": {
+        "clips": 150,
+        "characters": 1050,
+        "characterErrorRate": 0.0505,
+        "spaces": 150,
+        "spacesFound": 0.9067,
+        "spacesThatAreRight": 1
+      },
+      "600": {
+        "clips": 150,
+        "characters": 1050,
+        "characterErrorRate": 0.0505,
+        "spaces": 150,
+        "spacesFound": 0.9067,
+        "spacesThatAreRight": 1
+      },
+      "800": {
+        "clips": 150,
+        "characters": 1050,
+        "characterErrorRate": 0.0505,
+        "spaces": 150,
+        "spacesFound": 0.9067,
+        "spacesThatAreRight": 1
+      },
+      "1000": {
+        "clips": 150,
+        "characters": 1050,
+        "characterErrorRate": 0.0505,
+        "spaces": 150,
+        "spacesFound": 0.9067,
+        "spacesThatAreRight": 1
+      },
+      "1500": {
+        "clips": 150,
+        "characters": 1050,
+        "characterErrorRate": 0.0505,
+        "spaces": 150,
+        "spacesFound": 0.9067,
+        "spacesThatAreRight": 1
+      },
+      "off": {
+        "clips": 150,
+        "characters": 1050,
+        "characterErrorRate": 0.0505,
+        "spaces": 150,
+        "spacesFound": 0.9067,
+        "spacesThatAreRight": 1
+      }
+    }
+  },
+  "guards": {
+    "none": {
+      "realPhrases": 0.1186,
+      "madeUpHeldLetters": 0.0411,
+      "restingHandsWithACharacter": 31,
+      "charactersBeforeSigning": 48
+    },
+    "confidenceAtLeast0.4": {
+      "realPhrases": 0.1221,
+      "madeUpHeldLetters": 0.0422,
+      "restingHandsWithACharacter": 28,
+      "charactersBeforeSigning": 48
+    },
+    "confidenceAtLeast0.5": {
+      "realPhrases": 0.1304,
+      "madeUpHeldLetters": 0.0422,
+      "restingHandsWithACharacter": 28,
+      "charactersBeforeSigning": 48
+    },
+    "confidenceAtLeast0.6": {
+      "realPhrases": 0.1659,
+      "madeUpHeldLetters": 0.0578,
+      "restingHandsWithACharacter": 26,
+      "charactersBeforeSigning": 41
+    },
+    "handVisibleFor140Ms": {
+      "realPhrases": 0.1239,
+      "madeUpHeldLetters": 0.0411,
+      "restingHandsWithACharacter": 31,
+      "charactersBeforeSigning": 46
+    },
+    "handVisibleFor210Ms": {
+      "realPhrases": 0.1318,
+      "madeUpHeldLetters": 0.07,
+      "restingHandsWithACharacter": 27,
+      "charactersBeforeSigning": 33
+    },
+    "handVisibleFor300Ms": {
+      "realPhrases": 0.1449,
+      "madeUpHeldLetters": 0.1778,
+      "restingHandsWithACharacter": 24,
+      "charactersBeforeSigning": 9
+    },
+    "restingHands": 150
+  },
+  "confidence": {
+    "limit": 0.6,
+    "below": {
+      "characters": 877,
+      "wrong": 0.236
+    },
+    "above": {
+      "characters": 10004,
+      "wrong": 0.0477
+    }
+  },
+  "suggestions": {
+    "note": "Words whose spaces were read right can be corrected. Confusions always come from other signers.",
+    "names_and_places": {
+      "words": 1667,
+      "readRight": 743,
+      "spaceMissedOrAdded": 586,
+      "misread": 338,
+      "misreadInWordList": 261,
+      "firstSuggestion": 170,
+      "oneOfThree": 224,
+      "halfSpelled": {
+        "words": 666,
+        "oneOfThree": 303
+      },
+      "twoWordsReadAsOne": {
+        "pairs": 75,
+        "pairsInWordList": 39,
+        "oneOfThree": 39
+      },
+      "rightAtOnce": 0.4457,
+      "rightAfterChoosing": 0.5801,
+      "millisecondsPerMisreadWord": {
+        "median": 2.0824,
+        "p95": 4.2728
+      }
+    },
+    "names_and_places_if_all_mistakes_cost_the_same": {
+      "words": 1667,
+      "readRight": 743,
+      "spaceMissedOrAdded": 586,
+      "misread": 338,
+      "misreadInWordList": 261,
+      "firstSuggestion": 168,
+      "oneOfThree": 213,
+      "halfSpelled": {
+        "words": 666,
+        "oneOfThree": 284
+      },
+      "twoWordsReadAsOne": {
+        "pairs": 75,
+        "pairsInWordList": 39,
+        "oneOfThree": 39
+      },
+      "rightAtOnce": 0.4457,
+      "rightAfterChoosing": 0.5735,
+      "millisecondsPerMisreadWord": {
+        "median": 2.2483,
+        "p95": 5.3234
+      }
+    },
+    "common_words_made_up": {
+      "words": 600,
+      "readRight": 510,
+      "spaceMissedOrAdded": 1,
+      "misread": 89,
+      "misreadInWordList": 89,
+      "firstSuggestion": 66,
+      "oneOfThree": 80,
+      "halfSpelled": {
+        "words": 447,
+        "oneOfThree": 307
+      },
+      "twoWordsReadAsOne": {
+        "pairs": 0,
+        "pairsInWordList": 0,
+        "oneOfThree": 0
+      },
+      "rightAtOnce": 0.85,
+      "rightAfterChoosing": 0.9833,
+      "millisecondsPerMisreadWord": {
+        "median": 1.576,
+        "p95": 2.2022
+      }
+    },
+    "common_words_made_up_if_all_mistakes_cost_the_same": {
+      "words": 600,
+      "readRight": 510,
+      "spaceMissedOrAdded": 1,
+      "misread": 89,
+      "misreadInWordList": 89,
+      "firstSuggestion": 72,
+      "oneOfThree": 82,
+      "halfSpelled": {
+        "words": 447,
+        "oneOfThree": 309
+      },
+      "twoWordsReadAsOne": {
+        "pairs": 0,
+        "pairsInWordList": 0,
+        "oneOfThree": 0
+      },
+      "rightAtOnce": 0.85,
+      "rightAfterChoosing": 0.9867,
+      "millisecondsPerMisreadWord": {
+        "median": 1.3143,
+        "p95": 2.3782
+      }
+    }
+  }
+}
