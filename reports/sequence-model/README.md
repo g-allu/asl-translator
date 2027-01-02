@@ -22,7 +22,7 @@ Drawing signers again at random gives a 95% interval of 6.4% to 13.0% for the fi
 - The page's voting rule was made for holding one letter at a time, so it loses almost everything in fluent spelling. The *tuned rule* is the best of 432 voting rules for fluent validation clips. It is the fairer opponent.
 - The last two rows remove digits, which the classifier would read as letters, and double letters, which it cannot write while the hand stays still. This is the kindest reading for the classifier. "Merged" also joins equal letters across a word gap, for both models.
 - The classifier's letters are written down automatically here. On the page, a person clicks to add each one.
-- 332 phrases occur in both validation and test, from different signers. They were left out of every choice made on validation (439 clips). Without them (452 clips), the test error is 9.0%.
+- 332 phrases occur in both validation and test, from different signers. They were left out of every choice made on validation (439 clips). Without them (452 clips), the test error is 8.9%.
 
 Published reference: FSboard's ByT5 baseline reports 11.1%. **This is not like for like.** It was scored on the full test set with face and body landmarks. This test set is a subset with at most 300 clips per signer and no phrases made only of digits.
 
