@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { checkNumber, checkQuote } = require("./report-numbers.cjs");
 
 // Read the application's actual frontend files.
 
@@ -195,7 +196,6 @@ test("All scripts and the stylesheet share one version number", () => {
 
 // Every measured number on the page names the report it comes from.
 test("Numbers on the page match the committed reports", () => {
-  const reports = path.join(__dirname, "../../reports");
   const numbers = Array.from(
     html.matchAll(/<span data-report="([^"]+)" data-(path|text)="([^"]+)"(?: data-unit="([^"]+)")?>([^<]+)<\/span>/g)
   );
@@ -204,32 +204,11 @@ test("Numbers on the page match the committed reports", () => {
   assert.ok(numbers.length >= 15);
 
   for (const [, file, kind, where, unit = "", shown] of numbers) {
-    const report = fs.readFileSync(path.join(reports, file), "utf8");
-
     if (kind === "text") {
-      assert.ok(report.includes(where), `${file} does not say "${where}"`);
-      continue;
+      checkQuote(file, where);
+    } else {
+      checkNumber(shown, file, where, unit.startsWith("%"));
     }
-
-    // Some keys contain dots, so try longer keys too.
-    const find = (value, rest) => {
-      if (rest === "") return value;
-      for (const key of Object.keys(value ?? {})) {
-        if (rest === key || rest.startsWith(`${key}.`)) {
-          const found = find(value[key], rest.slice(key.length + 1));
-          if (found !== undefined) return found;
-        }
-      }
-      return undefined;
-    };
-    const value = find(JSON.parse(report), where);
-    const digits = shown.replace("&nbsp;", " ").match(/[\d.,]+/)[0].replace(",", "");
-    const scale = unit.startsWith("%") ? 100 : 1;
-    const step = 10 ** -(digits.split(".")[1]?.length ?? 0);
-
-    assert.equal(typeof value, "number", `${file}: ${where}`);
-    // The reports keep four decimals, which can move a rounded half by a little.
-    assert.ok(Math.abs(value * scale - Number(digits)) <= step / 2 + 0.006, `${where}: ${value} is shown as ${shown}`);
   }
 
   for (const [, width, row] of html.matchAll(/<rect width="([\d.]+)%"[\s\S]*?>([\d.]+)%<\/span>/g)) {
