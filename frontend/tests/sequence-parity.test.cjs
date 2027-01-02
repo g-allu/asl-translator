@@ -1,4 +1,7 @@
 // The JavaScript sequence model must agree with the Python model it was exported from.
+// ASL_SEQUENCE_CLIPS can point to real clips written by
+// "python -m ml.evaluate_sequence browser-clips --output PATH". ASL_SEQUENCE_REPORT
+// saves a summary of that comparison.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -12,12 +15,13 @@ const fixture = JSON.parse(
 const bytes = fs.readFileSync(path.join(__dirname, "../models/asl-sequence.bin"));
 const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 
-const frames = fixture.frames.map(({ time, world, image }) => ({
+const readFrames = ({ frames, aspect }) => frames.map(({ time, world, image }) => ({
   time,
-  aspect: fixture.aspect,
+  aspect,
   world: world && world.map(([x, y, z]) => ({ x, y, z })),
   image: image && image.map(([x, y]) => ({ x, y }))
 }));
+const frames = readFrames(fixture);
 
 const largestDifference = (actual, expected) => {
   assert.equal(actual.length, expected.length);
@@ -105,4 +109,43 @@ test("Damaged or incompatible model files are refused", () => {
     () => createSequenceReader(text.buffer.slice(text.byteOffset, text.byteOffset + text.byteLength)),
     /different feature version/
   );
+});
+
+test("Real clips give the text that Python scored", {
+  skip: !process.env.ASL_SEQUENCE_CLIPS && "needs the dataset"
+}, context => {
+  const clips = JSON.parse(fs.readFileSync(process.env.ASL_SEQUENCE_CLIPS, "utf8"));
+  const reader = createSequenceReader(buffer);
+  const times = [];
+  let same = 0;
+
+  for (const clip of clips) {
+    reader.reset();
+    let text = "";
+
+    for (const frame of readFrames(clip)) {
+      const start = performance.now();
+      text += reader.push(frame).added ?? "";
+      times.push(performance.now() - start);
+    }
+    same += text === clip.text;
+  }
+
+  times.sort((a, b) => a - b);
+  const report = {
+    clips: clips.length,
+    frames: times.length,
+    sameText: same,
+    millisecondsPerFrame: {
+      median: Number(times[Math.floor(times.length / 2)].toFixed(2)),
+      p95: Number(times[Math.floor(times.length * 0.95)].toFixed(2))
+    }
+  };
+
+  context.diagnostic(JSON.stringify(report));
+  if (process.env.ASL_SEQUENCE_REPORT) {
+    fs.writeFileSync(process.env.ASL_SEQUENCE_REPORT, `${JSON.stringify(report, null, 2)}\n`);
+  }
+  // Half-precision storage in Python may flip a rare tie.
+  assert.ok(same >= clips.length * 0.98, `${same} of ${clips.length} clips`);
 });
