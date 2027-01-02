@@ -39,7 +39,7 @@ flowchart LR
   camera["Webcam<br>up to 15 frames<br>per second"] --> hand["MediaPipe<br>21 hand points"]
   hand --> model["Sequence model<br>in JavaScript"]
   sample["Sample<br>recorded<br>hand points"] --> model
-  training["Offline, in Python<br>FSboard and SigNN videos<br>to hand points, then<br>PyTorch training with CTC"] -. "4.32 MB file" .-> model
+  training["Offline, in Python<br>videos to points,<br>CTC training"] -. "4.32 MB file" .-> model
   model --> words["Word builder<br>spaces,<br>suggestions, undo"]
   words --> text["Your text"]
 ```
