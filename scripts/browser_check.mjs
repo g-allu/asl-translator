@@ -92,7 +92,7 @@ async function openPage(profile) {
 
   const portFile = path.join(profile, "DevToolsActivePort");
   for (let tries = 0; !fs.existsSync(portFile) || !fs.readFileSync(portFile, "utf8").includes("\n"); tries++) {
-    assert.ok(tries < 150, "Chrome did not start");
+    assert.ok(tries < 600, "Chrome did not start within a minute");
     await wait(100);
   }
   const port = fs.readFileSync(portFile, "utf8").split("\n")[0];
