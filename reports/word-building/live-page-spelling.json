@@ -1,0 +1,30 @@
+{
+  "url": "http://127.0.0.1:57925/asl-translator/",
+  "video": "dataset video",
+  "machine": "Apple M4, 16 GB, darwin 27.3.0",
+  "browser": "Chrome/159.0.8154.113",
+  "downloadLimitMbps": null,
+  "loadToSamplesReadyMs": 128,
+  "loadToCameraReadyMs": 210,
+  "downloadedMB": 24.27,
+  "framesPerSecond": 14.6,
+  "frameMs": {
+    "median": 35.2,
+    "p95": 58.9
+  },
+  "sequenceModel": {
+    "medianMs": 4.5,
+    "p95Ms": 4.6
+  },
+  "textRead": "ELIZABTH NJ ERAMAHEASQUEZ JAIME ZAVALA ",
+  "statuses": [
+    "hand",
+    "no_hand"
+  ],
+  "requestsWhileLoading": 20,
+  "requestsWhileCameraOn": 0,
+  "requestsToOtherHosts": [],
+  "requestsWithABody": 0,
+  "socketsOpened": 0,
+  "pageErrors": []
+}

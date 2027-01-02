@@ -15,7 +15,7 @@ else:
     import asl_model as asl
 
 FRONTEND = asl.ROOT.parent / "frontend"
-BROWSER_MODEL = FRONTEND / "models/asl-alphabet.bin"
+BROWSER_MODEL = asl.ROOT / "browser/asl-alphabet.bin"
 FIXTURE = FRONTEND / "tests/fixtures/classifier-parity.json"
 MAGIC = b"ASLM"
 FORMAT_VERSION = 1

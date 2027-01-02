@@ -1,57 +1,33 @@
-
+// Count, copy, and download the text in #transcript.
 (function () {
   "use strict";
 
-  const emptyMessage = "No translation yet";
+  const plural = (count, name) => `${count} ${name}${count === 1 ? "" : "s"}`;
 
-  function getTranscript(value) {
-    const text = String(value ?? "");
-
-    if (!text.trim() || text.trim() === emptyMessage) {
-      return "";
-    }
-
-    return text;
-  }
-
-  function getStatistics(value) {
-    const text = getTranscript(value);
-
+  function getStatistics(text) {
     return {
       characters: text.length,
-      words: text ? text.trim().split(/\s+/).length : 0
+      words: text.trim() ? text.trim().split(/\s+/).length : 0
     };
   }
 
-  async function copyTranscript(value, clipboard) {
-    const text = getTranscript(value);
-
-    if (!text) {
-      throw new Error("There is no transcript to copy.");
+  async function copyTranscript(text, clipboard) {
+    if (!text.trim()) {
+      throw new Error("There is no text to copy.");
     }
-
     if (typeof clipboard?.writeText !== "function") {
       throw new Error("Clipboard access is unavailable.");
     }
-
     await clipboard.writeText(text);
-
-    return text;
   }
 
-  function downloadTranscript(value, env) {
-    const text = getTranscript(value);
-
-    if (!text) {
-      throw new Error("There is no transcript to download.");
+  function downloadTranscript(text, env) {
+    if (!text.trim()) {
+      throw new Error("There is no text to download.");
     }
 
-    const blob = new env.Blob([text], {
-      type: "text/plain;charset=utf-8"
-    });
-
+    const blob = new env.Blob([text], { type: "text/plain;charset=utf-8" });
     const url = env.URL.createObjectURL(blob);
-
     let link;
 
     try {
@@ -59,156 +35,65 @@
       link.href = url;
       link.download = "asl-transcript.txt";
       link.style.display = "none";
-
       env.document.body.appendChild(link);
-
       link.click();
     } finally {
       link?.remove();
-
-      env.setTimeout(() => {
-        env.URL.revokeObjectURL(url);
-      }, 1000);
+      env.setTimeout(() => env.URL.revokeObjectURL(url), 1000);
     }
-
-    return text;
   }
 
+  // Returns update(), which the page calls whenever the text changes.
   function initializeExport(env) {
-    const doc = env.document;
-
-    const transcript = doc.getElementById("transcript");
-    const copy = doc.getElementById("copyTranscript");
-    const download = doc.getElementById("downloadTranscript");
-    const count = doc.getElementById("transcriptCount");
-    const status = doc.getElementById("exportStatus");
-
-    if (
-      !transcript ||
-      !copy ||
-      !download ||
-      !count ||
-      !status
-    ) {
-      return null;
-    }
-
-    let lastText = null;
+    const find = id => env.document.getElementById(id);
+    const transcript = find("transcript");
+    const copy = find("copyTranscript");
+    const download = find("downloadTranscript");
+    const count = find("transcriptCount");
+    const status = find("transcriptStatus");
     let operation = 0;
 
     function update() {
-      const text = getTranscript(transcript.textContent);
-      const stats = getStatistics(text);
+      const text = transcript.value;
+      const { characters, words } = getStatistics(text);
 
-      copy.disabled = !text;
-      download.disabled = !text;
-
-      count.textContent =
-        `${stats.characters} characters · ${stats.words} words`;
-
-      if (text !== lastText) {
-        lastText = text;
-        operation++;
-
-        status.textContent = "";
-      }
-    }
-
-    function report(message, id, text) {
-      if (
-        id === operation &&
-        getTranscript(transcript.textContent) === text
-      ) {
-        status.textContent = message;
-      }
+      operation++;
+      copy.disabled = download.disabled = !text.trim();
+      count.textContent = `${plural(characters, "character")}, ${plural(words, "word")}`;
     }
 
     copy.addEventListener("click", async () => {
-      const text = getTranscript(transcript.textContent);
-
-      if (!text) {
-        return;
-      }
-
-      const id = ++operation;
+      const current = ++operation;
+      let message = "Text copied";
 
       try {
-        await copyTranscript(
-          text,
-          env.navigator.clipboard
-        );
-
-        report("Transcript copied.", id, text);
+        await copyTranscript(transcript.value, env.navigator.clipboard);
       } catch {
-        report(
-          "Copy unavailable. Select the transcript to copy it manually.",
-          id,
-          text
-        );
+        message = "The browser did not allow copying. Select the text and copy it yourself.";
+      }
+      // The text may have changed while the browser asked for permission.
+      if (current === operation) {
+        status.textContent = message;
       }
     });
 
     download.addEventListener("click", () => {
-      const text = getTranscript(transcript.textContent);
-
-      if (!text) {
-        return;
-      }
-
-      const id = ++operation;
-
+      operation++;
       try {
-        downloadTranscript(text, env);
-
-        report(
-          "Transcript download requested.",
-          id,
-          text
-        );
+        downloadTranscript(transcript.value, env);
+        status.textContent = "Text file downloaded";
       } catch {
-        report(
-          "Unable to download. Please try again.",
-          id,
-          text
-        );
+        status.textContent = "The browser did not allow the download. Copy the text instead.";
       }
-    });
-
-    const observer = new env.MutationObserver(update);
-
-    observer.observe(transcript, {
-      childList: true,
-      characterData: true,
-      subtree: true
     });
 
     update();
-
-    return observer;
+    return update;
   }
 
-  // Export functions for Node.js testing.
-
-  if (
-    typeof module !== "undefined" &&
-    module.exports
-  ) {
-    module.exports = {
-      getTranscript,
-      getStatistics,
-      copyTranscript,
-      downloadTranscript,
-      initializeExport
-    };
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { getStatistics, copyTranscript, downloadTranscript, initializeExport };
+  } else {
+    globalThis.AslExport = { initializeExport };
   }
-
-  // Initialize the export module in the browser.
-
-  if (
-    typeof window !== "undefined" &&
-    window.document
-  ) {
-    initializeExport(window);
-  }
-
 })();

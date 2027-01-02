@@ -1,6 +1,6 @@
 # Sequence model
 
-Measured on 2027-01-02 with an Apple M4 (16 GB). A small model that reads fingerspelling as it is signed, including J, Z, digits, and spaces, in the browser. These are results on recorded phone videos and still photos. Nobody has measured live webcam accuracy yet. The page does not use this model yet.
+Measured on 2027-01-02 with an Apple M4 (16 GB). A small model that reads fingerspelling as it is signed, including J, Z, digits, and spaces, in the browser. These are results on recorded phone videos and still photos. Nobody has measured live webcam accuracy yet. The page uses this model since the [word building](../word-building/README.md) change; "the page's rule" below means the earlier page.
 
 ## Result
 

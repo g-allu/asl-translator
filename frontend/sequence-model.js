@@ -12,8 +12,8 @@
 
   const { normalizeLandmarks, modelFeatures } =
     typeof module !== "undefined" && module.exports
-      ? require("./asl-classifier.js")
-      : root.AslClassifier;
+      ? require("./hand-features.js")
+      : root.AslHandFeatures;
 
   const FORMAT_VERSION = 1;
   const FEATURE_VERSION = "page-hand-shape-motion-gap-v1";

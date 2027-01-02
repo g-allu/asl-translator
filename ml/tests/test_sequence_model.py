@@ -176,24 +176,20 @@ def test_committed_parity_fixture_matches_the_committed_model():
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
-def test_voting_port_matches_the_page():
-    """Run updateVotes from frontend/script.js itself on random frames and compare every shown letter."""
+def test_voting_port_matches_the_rule_the_page_used():
+    """Run updateVotes from ml/browser/voting-rule.js itself on random frames and compare every shown letter."""
     generator = np.random.default_rng(4)
     times = np.cumsum(generator.uniform(66, 120, 1500))
     best = np.repeat(generator.integers(0, 24, 150), 10)
     noisy = generator.random(1500) < 0.25
     best[noisy] = generator.integers(-1, 24, noisy.sum())
     confidence = generator.uniform(0.3, 1, 1500)
-    source = (asl.ROOT.parent / "frontend/script.js").read_text()
-    constants = "\n".join(re.findall(r"^const (?:VOTE_WINDOW_MS|HOLD_MS|MIN_SHARE|MIN_FRAMES) = .*;$", source, re.M))
-    function = source[source.index("function updateVotes("):source.index("function displayRecognitionResult(")]
+    source = (asl.ROOT / "browser/voting-rule.js").read_text()
     frames = [
         [evaluate.LETTERS_24[letter] if letter >= 0 and score >= 0.55 else "", float(score), float(now)]
         for letter, score, now in zip(best, confidence, times)
     ]
-    script = f"""{constants}
-let recentVotes = [], lastSeenAt = 0, currentLetter = "";
-{function}
+    script = f"""{source}
 const events = [];
 {json.dumps(frames)}.forEach(([letter, confidence, now], frame) => {{
   const before = currentLetter;

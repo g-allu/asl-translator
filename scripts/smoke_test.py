@@ -62,15 +62,15 @@ def check_homepage(base_url):
         'id="camera"',
         'id="startCamera"',
         'id="stopCamera"',
-        'id="addLetter"',
+        'id="playSample"',
         'id="addSpace"',
-        'id="deleteLast"',
+        'id="undo"',
         'id="clearText"',
-        'id="resetSession"',
+        'id="suggestions"',
         'id="copyTranscript"',
         'id="downloadTranscript"',
         'id="transcriptCount"',
-        'src="transcript-export.js"'
+        'src="transcript-export.js?v='
     ]
 
     for element in expected_elements:
@@ -82,10 +82,13 @@ def check_homepage(base_url):
 
 def check_frontend_assets(base_url):
     assets = {
-        "/script.js": "displayRecognitionResult",
-        "/style.css": ".transcript-controls",
+        "/script.js": "readFrame",
+        "/style.css": ".studio",
         "/transcript-export.js": "initializeExport",
-        "/asl-classifier.js": "createClassifier",
+        "/hand-features.js": "modelFeatures",
+        "/sequence-model.js": "createSequenceReader",
+        "/word-builder.js": "createWordBuilder",
+        "/word-suggestions.js": "createSuggester",
         "/hand-recognizer.js": "loadHandRecognizer",
         "/hand-overlay.js": "drawHands"
     }
@@ -112,7 +115,10 @@ def check_browser_model_files(base_url):
         "/vendor/mediapipe/vision_wasm_internal.js": "javascript",
         "/vendor/mediapipe/vision_wasm_internal.wasm": "application/wasm",
         "/vendor/mediapipe/hand_landmarker.task": "",
-        "/models/asl-alphabet.bin": ""
+        "/models/asl-sequence.bin": "",
+        "/samples/samples.json": "json",
+        "/words/confusions.json": "json",
+        "/words/english.txt": "text/plain"
     }
 
     for asset, expected_type in assets.items():

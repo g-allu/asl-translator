@@ -1,336 +1,300 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta
     name="description"
-    content="An American Sign Language translator developed by Group 08, The Thinkers, for CSCE 3444."
+    content="Reads American Sign Language fingerspelling from a webcam and turns it into words, entirely in the browser."
   >
+  <meta name="theme-color" content="#1b38b0">
 
   <!-- Only this site's own files may load, so camera video cannot be sent elsewhere. -->
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
   >
 
-  <title>ASL Translator | The Thinkers</title>
+  <title>ASL Translator: fingerspelling to text</title>
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
 
-  <a class="skip-link" href="#mainContent">
-    Skip to main content
-  </a>
-
-  <!-- Application Header -->
-
-  <header class="header">
-    <h1>ASL Translator</h1>
-
-    <p>
-      American Sign Language to English
-    </p>
+  <header class="site-header">
+    <p class="site-name">ASL Translator</p>
+    <nav aria-label="Page">
+      <a href="#how">How it works</a>
+      <a href="#limits">Limits</a>
+      <a href="https://github.com/g-allu/asl-translator">Source code</a>
+    </nav>
   </header>
 
-  <!-- Main Application -->
-
-  <main class="container" id="mainContent" tabindex="-1">
-
-    <!-- Live Camera Section -->
-
-    <section
-      class="camera-section"
-      aria-labelledby="cameraHeading"
-    >
-
-      <div class="section-heading">
-
-        <h2 id="cameraHeading">
-          Live Camera
-        </h2>
-
-        <span id="cameraStatus" role="status">
-          Camera Off
-        </span>
-
-      </div>
-
-      <p class="note" id="cameraInstructions">
-        Start your camera, allow camera access, and position
-        one hand clearly in front of the camera.
-      </p>
-
-      <div class="camera-box">
-
-        <video
-          id="camera"
-          autoplay
-          playsinline
-          muted
-          aria-label="Live webcam preview"
-          aria-describedby="cameraInstructions"
-        ></video>
-
-        <canvas id="handOverlay" aria-hidden="true"></canvas>
-
-        <p id="cameraPlaceholder">
-          Click Start Camera to begin
+  <main id="mainContent" tabindex="-1">
+    <section class="studio" aria-labelledby="pageHeading">
+      <div class="intro">
+        <h1 id="pageHeading">Spell with your hand, read it as text</h1>
+        <p>
+          This page reads ASL fingerspelling, not full ASL.
+          Your camera video never leaves this device.
         </p>
-
       </div>
 
-      <div class="camera-controls">
-
-        <button
-          type="button"
-          id="startCamera"
-        >
-          Start Camera
-        </button>
-
-        <button
-          type="button"
-          id="stopCamera"
-          disabled
-        >
-          Stop Camera
-        </button>
-
-      </div>
-
-      <p id="errorMessage" role="alert"></p>
-
-      <div class="camera-guidance">
-
-        <h3>Tips for better recognition</h3>
-
-        <ul>
-          <li>Use a well-lit environment.</li>
-          <li>Show only one hand at a time.</li>
-          <li>Keep your hand fully visible.</li>
-          <li>Hold the sign steady until it is recognized.</li>
-        </ul>
-
-      </div>
-
-      <p class="privacy-note">
-        Recognition runs in your browser. Camera video
-        never leaves your device and is not saved.
-        Stop Camera ends camera capture.
-      </p>
-
-    </section>
-
-    <!-- Translation Section -->
-
-    <section
-      class="translation-section"
-      aria-labelledby="translationHeading"
-    >
-
-      <h2 id="translationHeading">
-        Translation Preview
-      </h2>
-
-      <p class="note">
-        Supported letters: A–Y (J and Z need motion and are not supported yet).
-        Hold a supported sign steady to begin translating.
-      </p>
-
-      <p
-        id="modelStatus"
-        class="note"
-        role="status"
-      >
-        Loading recognition model…
-      </p>
-
-      <!-- Recognition Results -->
-
-      <div class="result-box">
-
-        <h3>Detected Letter</h3>
-
-        <div
-          id="detectedLetter"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          —
+      <div class="stage-column">
+        <div class="stage" id="stage" data-source="none">
+          <video
+            id="camera"
+            autoplay
+            playsinline
+            muted
+            aria-label="Live webcam preview"
+            aria-describedby="cameraInstructions"
+          ></video>
+          <canvas id="handOverlay" aria-hidden="true"></canvas>
+          <p id="cameraStatus" role="status">Camera off</p>
         </div>
 
-        <p id="recognitionStatus" role="status">
-          Waiting for camera
-        </p>
-
-        <p id="confidenceText">
-          Recognition confidence: —
-        </p>
-
-      </div>
-
-      <!-- Translation Transcript -->
-
-      <div class="transcript-box">
-
-        <h3>Translation Transcript</h3>
-
-        <p
-          id="transcriptInstructions"
-          class="note"
-        >
-          Add recognized letters to build your text.
-          Use the editing controls to correct or clear
-          your transcript.
-        </p>
-
-        <p
-          id="transcript"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          No translation yet
-        </p>
-
-        <p id="transcriptCount" class="transcript-count">
-          0 characters · 0 words
-        </p>
-
-        <!-- Editing Controls -->
-
-        <div
-          class="transcript-controls"
-          role="group"
-          aria-label="Transcript editing controls"
-        >
-
-          <button
-            type="button"
-            id="addLetter"
-            disabled
-          >
-            Add Letter
-          </button>
-
-          <button
-            type="button"
-            id="addSpace"
-            disabled
-          >
-            Add Space
-          </button>
-
-          <button
-            type="button"
-            id="deleteLast"
-            disabled
-          >
-            Delete Last
-          </button>
-
-          <button
-            type="button"
-            id="clearText"
-            disabled
-          >
-            Clear Transcript
-          </button>
-
-          <button
-            type="button"
-            id="resetSession"
-          >
-            Reset Session
-          </button>
-
+        <div class="stage-controls">
+          <button type="button" id="startCamera" class="primary">Start camera</button>
+          <button type="button" id="stopCamera" disabled>Stop</button>
+          <span class="sample-controls">
+            <button type="button" id="playSample" disabled>Play sample</button>
+            <label for="sampleChoice" class="visually-hidden">Sample to play</label>
+            <select id="sampleChoice" disabled>
+              <option value="0">City, clear</option>
+              <option value="1">City, fast</option>
+              <option value="2">City, one misread</option>
+            </select>
+          </span>
         </div>
 
-        <p id="transcriptStatus" role="status">
-          Start the camera, hold a supported sign,
-          and click Add Letter to build your transcript.
+        <p id="errorMessage" role="alert"></p>
+        <p id="modelStatus" role="status">Loading the letter model…</p>
+      </div>
+
+      <div class="stage-notes">
+        <p class="small" id="cameraInstructions">
+          Show one hand, palm side to the camera. Spell at your own pace, and lower your hand
+          between words.
         </p>
+        <p class="small" id="sampleCredit">
+          Samples are recorded hand points, read live by the same model. No video is stored here.
+          Source: <a href="https://www.kaggle.com/datasets/googleai/fsboard">FSboard</a>,
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, converted to hand points.
+        </p>
+      </div>
 
-        <!-- Transcript Export -->
+      <div class="text-column">
+        <section aria-labelledby="readingHeading">
+          <h2 id="readingHeading">Reading now</h2>
+          <p id="readingNow" class="empty">Letters appear here as you sign</p>
+          <p id="recognitionStatus" role="status">Start the camera, or play a sample</p>
+        </section>
 
-        <div
-          class="transcript-export"
-          role="group"
-          aria-labelledby="exportHeading"
-        >
-
-          <h4 id="exportHeading">
-            Save Your Translation
-          </h4>
-
-          <p class="note">
-            Copy your translation to the clipboard or
-            download it as a text file.
-          </p>
-
-          <div class="export-controls">
-
-            <button
-              type="button"
-              id="copyTranscript"
-              disabled
-            >
-              Copy Transcript
-            </button>
-
-            <button
-              type="button"
-              id="downloadTranscript"
-              disabled
-            >
-              Download TXT
-            </button>
-
+        <section class="suggestions" aria-labelledby="suggestionHeading">
+          <h2 id="suggestionHeading">Did you mean</h2>
+          <div id="suggestions" role="group" aria-labelledby="suggestionHeading">
+            <button type="button" id="suggestion0" hidden></button>
+            <button type="button" id="suggestion1" hidden></button>
+            <button type="button" id="suggestion2" hidden></button>
+            <p id="noSuggestions">Words to choose from appear after two letters</p>
           </div>
+        </section>
 
-          <p
-            id="exportStatus"
-            role="status"
-            aria-atomic="true"
-          ></p>
+        <section class="sheet" aria-labelledby="transcriptLabel">
+          <div class="sheet-heading">
+            <h2><label for="transcript" id="transcriptLabel">Your text</label></h2>
+            <p id="transcriptCount">0 characters, 0 words</p>
+          </div>
+          <textarea
+            id="transcript"
+            rows="3"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="Your words collect here. You can also type."
+            aria-describedby="transcriptStatus"
+          ></textarea>
+          <div class="sheet-controls" role="group" aria-label="Edit your text">
+            <button type="button" id="undo" disabled>Undo</button>
+            <button type="button" id="addSpace" disabled>Space</button>
+            <button type="button" id="clearText" disabled>Clear</button>
+            <button type="button" id="copyTranscript" disabled>Copy</button>
+            <button type="button" id="downloadTranscript" disabled>Download</button>
+          </div>
+          <p id="transcriptStatus" role="status"></p>
+        </section>
 
-        </div>
-
-        <p class="note session-note">
-          Stopping the camera keeps your transcript.
-          Reset Session stops the camera and clears
-          your transcript.
-        </p>
-
+        <fieldset class="characters">
+          <legend>Characters to read</legend>
+          <label><input type="radio" name="characters" id="lettersOnly" value="letters" checked> A to Z</label>
+          <label><input type="radio" name="characters" id="allCharacters" value="all"> With numbers and symbols</label>
+        </fieldset>
       </div>
-
     </section>
 
+    <section class="how" id="how" aria-labelledby="howHeading">
+      <h2 id="howHeading">How it works</h2>
+      <p class="lead">
+        Everything below runs in this tab. Once the files have loaded, the page makes no more
+        requests, and a security policy blocks connections to any other site.
+      </p>
+
+      <ol class="steps">
+        <li>
+          <h3>Camera frame</h3>
+          <p>Up to 15 frames per second are drawn on a canvas that only this page can read.</p>
+        </li>
+        <li>
+          <h3>Hand points</h3>
+          <p>
+            MediaPipe finds 21 points on the hand. A missed hand gets one more try, with a border
+            or other colors.
+          </p>
+        </li>
+        <li>
+          <h3>Letters</h3>
+          <p>
+            A network with <span data-report="sequence-model/README.md" data-text="4,223,663 parameters">4.2 million</span>
+            weights reads shape and movement frame by frame. Movement is what makes J, Z, and double
+            letters possible. It is written in plain JavaScript and takes
+            <span data-report="word-building/live-page-hand.json" data-path="sequenceModel.medianMs" data-unit="ms">4.4&nbsp;ms</span>
+            per frame on an Apple M4.
+          </p>
+        </li>
+        <li>
+          <h3>Words</h3>
+          <p>
+            Pauses become spaces. Suggestions come from 30,000 English words, ranked by how common a
+            word is and by which letters the model is known to mix up. Your text only changes when
+            you choose one.
+          </p>
+        </li>
+      </ol>
+
+      <div class="results">
+        <div class="results-text">
+          <h3>Mistakes before and after</h3>
+          <p>
+            Share of letters read wrong, missed, or added, on
+            <span data-report="sequence-model/test.json" data-path="clips">4,419</span> recorded clips of fluent
+            spelling by <span data-report="sequence-model/test.json" data-path="signers">15</span> people the model had
+            never seen. Both models are compared on the 24 letters they share. The current one could also
+            choose other characters, which were left out of the count. Lower is better.
+          </p>
+        </div>
+        <table class="bars">
+          <caption class="visually-hidden">Character error rate on the 24 letters that both models know</caption>
+          <thead class="visually-hidden">
+            <tr><th scope="col">Model</th><th scope="col">Error rate</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Earlier model: single frames and a vote</th>
+              <td>
+                <svg aria-hidden="true"><rect width="89.8%" height="100%"/></svg>
+                <span data-report="sequence-model/test.json" data-path="fluent_clips.classifier_page_rule.24_shared_letters_only.character_error_rate" data-unit="%">89.8%</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Same model, vote tuned for spelling</th>
+              <td>
+                <svg aria-hidden="true"><rect width="53.8%" height="100%"/></svg>
+                <span data-report="sequence-model/test.json" data-path="fluent_clips.classifier_tuned_rule.24_shared_letters_only.character_error_rate" data-unit="%">53.8%</span>
+              </td>
+            </tr>
+            <tr class="current">
+              <th scope="row">Current model: movement over time</th>
+              <td>
+                <svg aria-hidden="true"><rect width="8.5%" height="100%"/></svg>
+                <span data-report="sequence-model/test.json" data-path="fluent_clips.sequence_model.24_shared_letters_only.character_error_rate" data-unit="%">8.5%</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notes">
+        <div>
+          <h3>All characters</h3>
+          <p>
+            With J, Z, digits, symbols, and spaces, the error is
+            <span data-report="sequence-model/test.json" data-path="fluent_clips.sequence_model.all_characters.character_error_rate" data-unit="%">9.4%</span>.
+            It depends on the person: on the 24 letters, single signers range from
+            <span data-report="sequence-model/README.md" data-text="from 1.75% to 30.1%">1.75% to 30.1%</span>.
+          </p>
+        </div>
+        <div>
+          <h3>Slow, held letters</h3>
+          <p>
+            Here the two are about equal. On made-up clips of held letters the error is
+            <span data-report="sequence-model/test.json" data-path="held_letters.held_0.5_to_2_seconds.errors.sequence_model.character_error_rate" data-unit="%">5.2%</span>
+            now and
+            <span data-report="sequence-model/test.json" data-path="held_letters.held_0.5_to_2_seconds.errors.classifier_page_rule.character_error_rate" data-unit="%">8.9%</span>
+            before, but the earlier page comes out ahead when double letters do not count.
+          </p>
+        </div>
+        <div>
+          <h3>Whole words</h3>
+          <p>
+            In names and places from the recordings this page was tuned on,
+            <span data-report="word-building/validation.json" data-path="suggestions.names_and_places.rightAtOnce" data-unit="%0">45%</span>
+            of words are right at once, and
+            <span data-report="word-building/validation.json" data-path="suggestions.names_and_places.rightAfterChoosing" data-unit="%0">58%</span>
+            when the right suggestion is chosen. Most of the rest have a missed space.
+          </p>
+        </div>
+      </div>
+      <p class="small">
+        Full reports with methods and raw numbers:
+        <a href="https://github.com/g-allu/asl-translator/blob/main/reports/sequence-model/README.md">letter model</a>,
+        <a href="https://github.com/g-allu/asl-translator/blob/main/reports/word-building/README.md">words and this page</a>,
+        <a href="https://github.com/g-allu/asl-translator/blob/main/reports/hand-detection/README.md">hand detection</a>.
+      </p>
+    </section>
+
+    <section class="limits" id="limits" aria-labelledby="limitsHeading">
+      <h2 id="limitsHeading">What it cannot do</h2>
+      <ul>
+        <li><strong>Full ASL.</strong> ASL is a language with its own grammar, signs, and facial expressions. Fingerspelling is a small part of it, used mostly for names.</li>
+        <li><strong>Promise webcam results.</strong> All numbers come from phone recordings and photos. Live webcams have not been measured.</li>
+        <li><strong>Vouch for left-handed signers.</strong> Only <span data-report="sequence-model/test.json" data-path="left_handed_clips.clips">5</span> test clips were left-handed, and they went badly.</li>
+        <li><strong>Ignore a resting hand.</strong> A hand that waits in view can add a stray letter. Undo removes it.</li>
+        <li><strong>Find every space.</strong> In fluent spelling of names and places the model finds <span data-report="word-building/validation.json" data-path="defaultCharacters.withThePagesSpaces.spacesFound" data-unit="%0">69%</span> of spaces. Lowering your hand helps.</li>
+        <li><strong>Know every name.</strong> Suggestions are English words, so many names and addresses are missing.</li>
+      </ul>
+    </section>
   </main>
 
-  <!-- Application Footer -->
-
-  <footer>
+  <footer class="site-footer">
     <p>
-      Group 08 — The Thinkers | CSCE 3444
+      Built by Gnaneswar, Tanya, and Sajol Kumar. It began as a team project for
+      CSCE 3444 Software Engineering, Fall 2026.
+    </p>
+    <p>
+      Training and test data:
+      <a href="https://www.kaggle.com/datasets/googleai/fsboard">FSboard</a> by Georg et al.
+      (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and
+      <a href="https://www.kaggle.com/datasets/signnteam/asl-sign-language-alphabet-videos-j-z">SigNN</a> (CC0).
+      Hand points: MediaPipe (Apache 2.0). Words:
+      <a href="words/README.md">SymSpell, Google Books Ngram, and SCOWL</a>.
+      Typeface: <a href="fonts/OFL.txt">Atkinson Hyperlegible Next</a>.
     </p>
   </footer>
 
-  <!-- These scripts and the letter model must match. Raise v in all three when any of them
-       or the model changes, so a browser never mixes cached versions. -->
-  <script src="asl-classifier.js?v=4"></script>
-  <script src="hand-recognizer.js?v=4"></script>
-  <script src="hand-overlay.js"></script>
-  <script src="script.js?v=4"></script>
-  <script src="transcript-export.js"></script>
-
+  <!-- Raise v on every script and the stylesheet when any of them, a model, the word list,
+       or the samples change, so a browser never mixes cached versions. -->
+  <script src="hand-features.js?v=5"></script>
+  <script src="sequence-model.js?v=5"></script>
+  <script src="hand-recognizer.js?v=5"></script>
+  <script src="hand-overlay.js?v=5"></script>
+  <script src="word-builder.js?v=5"></script>
+  <script src="word-suggestions.js?v=5"></script>
+  <script src="transcript-export.js?v=5"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

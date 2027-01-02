@@ -282,7 +282,8 @@ def check_stored(data: Path, clips_per_split: int, report_path: Path) -> None:
 
 # Each row number is clip * 100000 + frame, so one clip is one video session.
 PAGE = """<!doctype html><meta charset="utf-8"><title>Landmark comparison</title>
-<script src="/asl-classifier.js"></script><script src="/hand-recognizer.js"></script>
+<script src="/hand-features.js"></script><script src="/hand-recognizer.js"></script>
+<script src="/classifier/letter-classifier.js"></script><script src="/classifier/letter-recognizer.js"></script>
 <script type="module">
 import { HandLandmarker } from "/vendor/mediapipe/vision_bundle.mjs";
 const send = body => fetch("/results", { method: "POST", body: JSON.stringify(body) });
@@ -291,7 +292,7 @@ try {
   let last;
   const detect = HandLandmarker.prototype.detect;
   HandLandmarker.prototype.detect = function (...inputs) { return last = detect.apply(this, inputs); };
-  const recognizer = await loadHandRecognizer();
+  const recognizer = await loadLetterRecognizer();
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   const results = [];

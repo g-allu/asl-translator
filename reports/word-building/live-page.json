@@ -1,0 +1,88 @@
+{
+  "url": "http://127.0.0.1:58246/asl-translator/",
+  "video": "Chrome test pattern (no hand)",
+  "machine": "Apple M4, 16 GB, darwin 27.3.0",
+  "browser": "Chrome/159.0.8154.113",
+  "downloadLimitMbps": null,
+  "loadToSamplesReadyMs": 125,
+  "loadToCameraReadyMs": 204,
+  "downloadedMB": 24.27,
+  "framesPerSecond": 14.8,
+  "frameMs": {
+    "median": 37.9,
+    "p95": 41.1
+  },
+  "sequenceModel": {
+    "medianMs": 4.4,
+    "p95Ms": 4.5
+  },
+  "samplesReadAsExpected": 3,
+  "keyboardStops": 19,
+  "layoutsThatFit": [
+    {
+      "state": "start",
+      "width": 1440,
+      "axeViolations": 0,
+      "axeUndecided": [
+        "color-contrast: #cameraStatus #transcript"
+      ]
+    },
+    {
+      "state": "start",
+      "width": 1024
+    },
+    {
+      "state": "start",
+      "width": 768
+    },
+    {
+      "state": "start",
+      "width": 390,
+      "axeViolations": 0,
+      "axeUndecided": [
+        "color-contrast: #cameraStatus #transcript"
+      ]
+    },
+    {
+      "state": "start",
+      "width": 320
+    },
+    {
+      "state": "after-sample",
+      "width": 1440,
+      "axeViolations": 0,
+      "axeUndecided": [
+        "color-contrast: #cameraStatus #transcript"
+      ]
+    },
+    {
+      "state": "after-sample",
+      "width": 1024
+    },
+    {
+      "state": "after-sample",
+      "width": 768
+    },
+    {
+      "state": "after-sample",
+      "width": 390,
+      "axeViolations": 0,
+      "axeUndecided": [
+        "color-contrast: #cameraStatus #transcript"
+      ]
+    },
+    {
+      "state": "after-sample",
+      "width": 320
+    }
+  ],
+  "statuses": [
+    "no_hand"
+  ],
+  "requestsWhileLoading": 20,
+  "requestsWhileCameraOn": 0,
+  "requestsToOtherHosts": [],
+  "requestsWithABody": 0,
+  "socketsOpened": 0,
+  "pageErrors": []
+}

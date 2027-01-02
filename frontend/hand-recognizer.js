@@ -1,12 +1,16 @@
-// Find one hand with MediaPipe and name its letter, all inside the browser.
-// Follows HandExtractor and predict_image in ml/asl_model.py.
+// Find the signing hand with MediaPipe, all inside the browser.
+// Follows HandExtractor in ml/asl_model.py.
 (function (root) {
   "use strict";
 
-  const { normalizeLandmarks, createClassifier } =
+  const { normalizeLandmarks } =
     typeof module !== "undefined" && module.exports
-      ? require("./asl-classifier.js")
-      : root.AslClassifier;
+      ? require("./hand-features.js")
+      : root.AslHandFeatures;
+
+  // RETRY_PADDING, TINT_DARK, and TINT_LIGHT in ml/asl_model.py.
+  const RETRY_PADDING = 0.5;
+  const RETRY_TINT = [[60, 30, 20], [255, 225, 205]];
 
   // Python rounds halves to the nearest even number.
   function roundHalfEven(value) {
@@ -31,12 +35,7 @@
     }
   }
 
-  function createRecognizer({ landmarker, classifier, createCanvas }) {
-    if (!classifier.retryTint) {
-      landmarker.close();
-      throw new Error("The classifier and hand recognizer are different versions.");
-    }
-
+  function createRecognizer({ landmarker, createCanvas }) {
     const padded = createCanvas();
     const paddedContext = padded.getContext("2d");
 
@@ -45,7 +44,7 @@
     function detectPadded(frame, tinted) {
       const border = Math.max(
         1,
-        roundHalfEven(Math.max(frame.width, frame.height) * classifier.retryPadding)
+        roundHalfEven(Math.max(frame.width, frame.height) * RETRY_PADDING)
       );
 
       padded.width = frame.width + 2 * border;
@@ -56,7 +55,7 @@
 
       if (tinted) {
         const image = paddedContext.getImageData(border, border, frame.width, frame.height);
-        tintLikeSkin(image.data, classifier.retryTint);
+        tintLikeSkin(image.data, RETRY_TINT);
         paddedContext.putImageData(image, border, border);
       }
 
@@ -111,37 +110,26 @@
       const hands = detection.landmarks.map(
         points => points.map(({ x, y }) => ({ x, y }))
       );
-      const withoutLetter = status => ({
-        status, letter: null, confidence: null, hands, world: null
-      });
+      const unusable = status => ({ status, hands, world: null });
 
       if (detection.worldLandmarks.length === 0) {
-        return withoutLetter("no_hand");
+        return unusable("no_hand");
       }
 
       if (detection.worldLandmarks.length > 1) {
-        return withoutLetter("multiple_hands");
+        return unusable("multiple_hands");
       }
 
-      const landmarks = normalizeLandmarks(detection.worldLandmarks[0]);
+      const [world] = detection.worldLandmarks;
 
-      if (!landmarks) {
-        return withoutLetter("invalid_landmarks");
+      if (!normalizeLandmarks(world)) {
+        return unusable("invalid_landmarks");
       }
 
-      const { letter, confidence } = classifier.classify(landmarks);
-
-      return {
-        status: letter ? "recognized" : "uncertain",
-        letter,
-        confidence,
-        hands,
-        world: detection.worldLandmarks[0]
-      };
+      return { status: "hand", hands, world };
     }
 
     return {
-      letters: classifier.letters,
       recognize,
       close: () => landmarker.close()
     };
@@ -169,16 +157,10 @@
       throw error;
     }
 
-    // The page's version number also keeps the letter model in step with this script.
-    const version = new URL(base).search;
-
-    const [vision, handModel, letterModel] = await Promise.all([
+    const [vision, handModel] = await Promise.all([
       import(asset("vendor/mediapipe/vision_bundle.mjs")),
-      download(asset("vendor/mediapipe/hand_landmarker.task"), signal),
-      download(asset(`models/asl-alphabet.bin${version}`), signal)
+      download(asset("vendor/mediapipe/hand_landmarker.task"), signal)
     ]);
-
-    const classifier = createClassifier(letterModel);
 
     // The CPU delegate and these options match the Python pipeline.
     const landmarker = await vision.HandLandmarker.createFromOptions(
@@ -200,13 +182,12 @@
 
     return createRecognizer({
       landmarker,
-      classifier,
       createCanvas: () => document.createElement("canvas")
     });
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { createRecognizer, tintLikeSkin };
+    module.exports = { createRecognizer, tintLikeSkin, RETRY_PADDING, RETRY_TINT };
   } else {
     const base = document.currentScript.src;
     root.loadHandRecognizer = signal => loadHandRecognizer(base, signal);

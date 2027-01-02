@@ -7,6 +7,8 @@ on:
       - "frontend/**"
       - "scripts/smoke_test.py"
       - "scripts/browser_check.mjs"
+      - "ml/browser/**"
+      - "reports/**"
       - ".github/workflows/frontend-tests.yml"
 
   pull_request:
@@ -14,6 +16,8 @@ on:
       - "frontend/**"
       - "scripts/smoke_test.py"
       - "scripts/browser_check.mjs"
+      - "ml/browser/**"
+      - "reports/**"
       - ".github/workflows/frontend-tests.yml"
 
   workflow_dispatch:
@@ -45,51 +49,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify main application JavaScript
-        run: node --check frontend/script.js
+      - name: Verify JavaScript syntax
+        run: for file in frontend/*.js scripts/*.mjs ml/browser/*.js; do node --check "$file"; done
 
-      - name: Verify recognition JavaScript
-        run: |
-          node --check frontend/asl-classifier.js
-          node --check frontend/hand-recognizer.js
-          node --check frontend/hand-overlay.js
-          node --check frontend/sequence-model.js
+      - name: Run the frontend tests
+        run: node --test --test-timeout=60000 frontend/tests/*.test.cjs
 
-      - name: Verify transcript export JavaScript
-        run: node --check frontend/transcript-export.js
+      - name: Get the accessibility rules
+        run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/axe" axe-core@4.10.3
 
-      - name: Run frontend interaction tests
-        run: node --test frontend/tests/frontend.test.cjs
-
-      - name: Run camera and recognition regression tests
-        run: node --test frontend/tests/frontend-edge.test.cjs
-
-      - name: Run recognition session tests
-        run: node --test frontend/tests/recognition.test.cjs
-
-      - name: Compare the JavaScript classifier with Python results
-        run: node --test frontend/tests/classifier-parity.test.cjs
-
-      - name: Compare the JavaScript sequence model with Python results
-        run: node --test frontend/tests/sequence-parity.test.cjs
-
-      - name: Run hand recognizer tests
-        run: node --test frontend/tests/hand-recognizer.test.cjs
-
-      - name: Verify vendored files and network policy
-        run: node --test frontend/tests/vendor.test.cjs
-
-      - name: Run markup and accessibility tests
-        run: node --test frontend/tests/frontend-markup.test.cjs
-
-      - name: Run transcript export and statistics tests
-        run: node --test frontend/tests/transcript-export.test.cjs
-
-      - name: Run complete translation integration tests
-        run: node --test frontend/tests/frontend-integration.test.cjs
-
-      - name: Load the model in headless Chrome with a fake camera
-        run: node scripts/browser_check.mjs
+      - name: Spell the samples, check accessibility, and start a fake camera in headless Chrome
+        run: node scripts/browser_check.mjs --axe "$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js"
 
       - name: Verify Python smoke test syntax
         run: python -m py_compile scripts/smoke_test.py
@@ -100,6 +70,6 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "All configured automated frontend test suites passed." >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "The model also loaded in headless Chrome, processed fake camera frames, and sent nothing over the network." >> "$GITHUB_STEP_SUMMARY"
+          echo "In headless Chrome, the model spelled the samples, the page passed the axe accessibility rules and fitted five widths, and nothing was sent while the fake camera was on." >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "Live server smoke tests and webcam accuracy must be verified separately." >> "$GITHUB_STEP_SUMMARY"

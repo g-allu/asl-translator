@@ -34,7 +34,7 @@ else:
 REPORTS = asl.ROOT.parent / "reports/sequence-model"
 LETTERS_24 = "".join(letter.lower() for letter in asl.LETTERS)
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
-# The page's rule: VOTE_WINDOW_MS, HOLD_MS, MIN_SHARE, and MIN_FRAMES in frontend/script.js.
+# The page's rule before the sequence model: the constants in ml/browser/voting-rule.js.
 PAGE_RULE = {"window": 800, "hold": 600, "share": 0.6, "min_frames": 3, "threshold": None}
 
 
@@ -63,7 +63,7 @@ def classifier_outputs(shapes: np.ndarray, seen: np.ndarray, cache: Path | None 
 
 
 def voted_events(best, confidence, time_ms, rule: dict, threshold: float) -> list[tuple[int, str]]:
-    """Port of updateVotes in frontend/script.js. A character is written whenever a new letter is shown.
+    """Port of updateVotes in ml/browser/voting-rule.js. A character is written whenever a new letter is shown.
 
     The page needs a click per letter. Writing each shown letter is the same as a user who never misses one.
     """
