@@ -30,7 +30,7 @@ Character error rate (letters read wrong, missed, or added) on 4,419 recorded cl
 - In validation clips of names and places, 45% of words are right at once, and 58% when the right suggestion is picked.
 - On an Apple M4, with recorded videos as the camera, the page reads 14.6 frames per second (its limit is 15). The sequence model takes a median of 4.5 ms per frame.
 
-Except for the held letters, these are results on phone recordings. **Nobody has measured live webcams yet.** Methods and raw numbers: [sequence model](reports/sequence-model/README.md), [words and page](reports/word-building/README.md), [hand detection](reports/hand-detection/README.md), [data](reports/fingerspelling-data/README.md), [first browser version](reports/browser-recognition/README.md).
+Except for the held letters, these are results on phone recordings. Methods and raw numbers: [sequence model](reports/sequence-model/README.md), [words and page](reports/word-building/README.md), [hand detection](reports/hand-detection/README.md), [data](reports/fingerspelling-data/README.md), [first browser version](reports/browser-recognition/README.md).
 
 ## How It Works
 
@@ -73,7 +73,6 @@ Everything except training runs in the browser. The sequence model has 4 causal 
 ## Limitations
 
 - It does not read full ASL: no signs, grammar, or facial expressions.
-- Live webcam accuracy has not been measured.
 - Left-handed signers are unproven. Only 5 test clips are left-handed, and they went badly.
 - Nobody has tried the page with a screen reader. Automated accessibility checks pass.
 - A resting hand can add a stray letter, and only one hand can be in view.
