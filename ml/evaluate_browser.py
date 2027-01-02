@@ -26,6 +26,7 @@ else:
     from study_detection import is_drawing
 
 FRONTEND = asl.ROOT.parent / "frontend"
+CLASSIFIER = asl.ROOT / "browser"
 REPORT = asl.REPORTS / "browser_metrics.json"
 CHROME_LOCATIONS = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -33,13 +34,14 @@ CHROME_LOCATIONS = (
 )
 CLIP_SIZE = (640, 480)
 CLIP_FRAMES = 30
-# Loads the same files as the real page, then reports one result per image.
+# The page's hand finder with the letter classifier it used before the sequence model. Reports one result per image.
 PAGE = """<!doctype html><meta charset="utf-8"><title>Browser evaluation</title>
-<script src="/asl-classifier.js"></script><script src="/hand-recognizer.js"></script>
+<script src="/hand-features.js"></script><script src="/hand-recognizer.js"></script>
+<script src="/classifier/letter-classifier.js"></script><script src="/classifier/letter-recognizer.js"></script>
 <script type="module">
 const send = body => fetch("/results", { method: "POST", body: JSON.stringify(body) });
 try {
-  const recognizer = await loadHandRecognizer();
+  const recognizer = await loadLetterRecognizer();
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   const results = [];
@@ -91,6 +93,9 @@ class Handler(SimpleHTTPRequestHandler):
             self.reply(self.page.encode(), "text/html")
         elif self.path == "/rows":
             self.reply(json.dumps({"rows": list(self.images), "liveFrames": self.live_frames}).encode(), "application/json")
+        elif self.path.startswith("/classifier/"):
+            file = CLASSIFIER / Path(self.path).name
+            self.reply(file.read_bytes(), "text/javascript" if file.suffix == ".js" else "application/octet-stream")
         elif self.path.startswith("/images/"):
             self.reply(self.images[int(self.path.rsplit("/", 1)[1])], "image/jpeg")
         else:

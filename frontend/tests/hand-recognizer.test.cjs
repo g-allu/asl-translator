@@ -12,10 +12,9 @@ const hand = Array.from({ length: 21 }, (_, index) => ({
 const found = (...hands) => ({ landmarks: hands, worldLandmarks: hands });
 const nothing = found();
 
-function setup(results, { letter = "A", confidence = 0.9 } = {}) {
+function setup(results) {
   const detected = [];
   const drawn = [];
-  const classified = [];
   let closed = 0;
 
   const recognizer = createRecognizer({
@@ -25,15 +24,6 @@ function setup(results, { letter = "A", confidence = 0.9 } = {}) {
         return results[detected.length - 1];
       },
       close() { closed++; }
-    },
-    classifier: {
-      letters: ["A", "B"],
-      retryPadding: 0.5,
-      retryTint: [[60, 30, 20], [255, 225, 205]],
-      classify(landmarks) {
-        classified.push(landmarks);
-        return { letter, confidence };
-      }
     },
     createCanvas: () => ({
       width: 0,
@@ -50,22 +40,19 @@ function setup(results, { letter = "A", confidence = 0.9 } = {}) {
     })
   });
 
-  return { recognizer, detected, drawn, classified, closed: () => closed };
+  return { recognizer, detected, drawn, closed: () => closed };
 }
 
 const frame = { width: 640, height: 480 };
 
-test("One hand is classified without a retry", () => {
-  const { recognizer, detected, classified } = setup([found(hand)]);
+test("One hand is returned without a retry", () => {
+  const { recognizer, detected } = setup([found(hand)]);
   const result = recognizer.recognize(frame);
 
-  assert.equal(result.status, "recognized");
-  assert.equal(result.letter, "A");
-  assert.equal(result.confidence, 0.9);
+  assert.equal(result.status, "hand");
   assert.deepEqual(result.hands, [hand.map(({ x, y }) => ({ x, y }))]);
   assert.equal(result.world, hand);
   assert.equal(detected.length, 1);
-  assert.equal(classified[0].length, 63);
 });
 
 test("A missed hand is retried on a copy with a black border", () => {
@@ -77,13 +64,13 @@ test("A missed hand is retried on a copy with a black border", () => {
   assert.deepEqual(drawn, [
     ["color", "#000"], ["fill", 0, 0, 1280, 1120], ["image", 320, 320]
   ]);
-  assert.equal(result.status, "recognized");
+  assert.equal(result.status, "hand");
 });
 
 test("The last retry replaces the colors inside the border", () => {
   const { recognizer, detected, drawn } = setup([nothing, nothing, found(hand)]);
 
-  assert.equal(recognizer.recognize(frame).status, "recognized");
+  assert.equal(recognizer.recognize(frame).status, "hand");
   assert.deepEqual(detected, [[640, 480], [1280, 1120], [1280, 1120]]);
   assert.deepEqual(
     drawn.filter(([name]) => name === "tinted"),
@@ -120,11 +107,11 @@ test("Live video tries one retry per frame and keeps the one that works", () => 
 
   assert.deepEqual(steps, [
     ["no_hand", 2, 0],
-    ["recognized", 4, 1],
-    ["recognized", 5, 1],
-    ["recognized", 7, 2],
+    ["hand", 4, 1],
+    ["hand", 5, 1],
+    ["hand", 7, 2],
     ["no_hand", 9, 3],
-    ["recognized", 11, 3]
+    ["hand", 11, 3]
   ]);
 });
 
@@ -138,19 +125,6 @@ test("A new camera session starts with the padded retry", () => {
   });
 
   assert.deepEqual(tints, [0, 1, 1]);
-});
-
-test("A classifier from another version is refused at load time", () => {
-  let closed = 0;
-
-  assert.throws(
-    () => createRecognizer({
-      landmarker: { close() { closed++; } },
-      classifier: { retryPadding: 0.5 }
-    }),
-    /different versions/
-  );
-  assert.equal(closed, 1);
 });
 
 test("Landmarks from the padded copy are mapped back to the original frame", () => {
@@ -173,7 +147,7 @@ test("The border is rounded like Python for odd sizes", () => {
 });
 
 test("No hand, several hands, and broken landmarks are reported", () => {
-  const empty = { letter: null, confidence: null, world: null };
+  const empty = { world: null };
   const same = Array(21).fill({ x: 0.5, y: 0.5, z: 0 });
 
   assert.deepEqual(
@@ -187,7 +161,6 @@ test("No hand, several hands, and broken landmarks are reported", () => {
   assert.equal(result.hands.length, 2);
   assert.equal(result.world, null);
   assert.equal(several.detected.length, 1);
-  assert.equal(several.classified.length, 0);
 
   assert.equal(
     setup([found(same)]).recognizer.recognize(frame).status,
@@ -195,19 +168,9 @@ test("No hand, several hands, and broken landmarks are reported", () => {
   );
 });
 
-test("A low score is uncertain and keeps its confidence", () => {
-  const { recognizer } = setup([found(hand)], { letter: null, confidence: 0.4 });
-  const result = recognizer.recognize(frame);
-
-  assert.equal(result.status, "uncertain");
-  assert.equal(result.letter, null);
-  assert.equal(result.confidence, 0.4);
-});
-
-test("Letters come from the model and close releases MediaPipe", () => {
+test("Close releases MediaPipe", () => {
   const { recognizer, closed } = setup([]);
 
-  assert.deepEqual(recognizer.letters, ["A", "B"]);
   recognizer.close();
   assert.equal(closed(), 1);
 });

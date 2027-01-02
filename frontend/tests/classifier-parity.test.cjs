@@ -7,13 +7,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
-const classifierModule = require("../asl-classifier.js");
+const classifierModule = require("../../ml/browser/letter-classifier.js");
+const { RETRY_PADDING, RETRY_TINT } = require("../hand-recognizer.js");
 
 const fixturePath = process.env.ASL_PARITY_FIXTURE ||
   path.join(__dirname, "fixtures/classifier-parity.json");
 const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
 
-const modelBytes = fs.readFileSync(path.join(__dirname, "../models/asl-alphabet.bin"));
+const modelBytes = fs.readFileSync(path.join(__dirname, "../../ml/browser/asl-alphabet.bin"));
 const modelBuffer = modelBytes.buffer.slice(
   modelBytes.byteOffset,
   modelBytes.byteOffset + modelBytes.byteLength
@@ -34,7 +35,9 @@ test("Exported model lists the letters and threshold used by Python", () => {
 
   assert.deepEqual(classifier.letters, fixture.letters);
   assert.equal(classifier.threshold, fixture.threshold);
-  assert.equal(classifier.retryPadding, 0.5);
+  // The page's hand finder must retry the way the classifier's training data was made.
+  assert.equal(classifier.retryPadding, RETRY_PADDING);
+  assert.deepEqual(classifier.retryTint, RETRY_TINT);
 });
 
 test("Landmark normalization matches Python", () => {
