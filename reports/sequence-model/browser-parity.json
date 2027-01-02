@@ -1,0 +1,9 @@
+{
+  "clips": 194,
+  "frames": 23233,
+  "sameText": 194,
+  "millisecondsPerFrame": {
+    "median": 3.27,
+    "p95": 3.28
+  }
+}

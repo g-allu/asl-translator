@@ -53,6 +53,7 @@ jobs:
           node --check frontend/asl-classifier.js
           node --check frontend/hand-recognizer.js
           node --check frontend/hand-overlay.js
+          node --check frontend/sequence-model.js
 
       - name: Verify transcript export JavaScript
         run: node --check frontend/transcript-export.js
@@ -68,6 +69,9 @@ jobs:
 
       - name: Compare the JavaScript classifier with Python results
         run: node --test frontend/tests/classifier-parity.test.cjs
+
+      - name: Compare the JavaScript sequence model with Python results
+        run: node --test frontend/tests/sequence-parity.test.cjs
 
       - name: Run hand recognizer tests
         run: node --test frontend/tests/hand-recognizer.test.cjs

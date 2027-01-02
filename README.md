@@ -51,6 +51,10 @@ Of the 159 images without a detected hand, 149 are line drawings rather than pho
 
 These are dataset results, not live webcam accuracy, which depends on lighting, camera, and hand position. Some images are edited copies of the same photos and can be in both the training and test sets, so results on new people are likely lower.
 
+### Next: whole words
+
+A second model reads fluent spelling, including J and Z, from hand movement. On 4,419 recorded clips from 15 signers it had never seen, it makes 9.4% character errors. Its JavaScript version and weights are in the repository, but the page does not use it yet. The [sequence model report](reports/sequence-model/README.md) has the comparison with the current model and its limits.
+
 ## Run Locally
 
 You need Python 3.12 or newer and a webcam. The trained model is included in the repository.

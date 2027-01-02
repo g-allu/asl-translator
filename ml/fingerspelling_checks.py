@@ -395,14 +395,43 @@ def check_browser(data: Path, clip_count: int, report_path: Path) -> None:
     print(json.dumps(report, indent=2))
 
 
+def write_camera_clip(data: Path, names: list[str], path: Path) -> None:
+    """Join validation videos into one clip for Chrome's fake camera, each followed by 1.5 seconds of black.
+
+    For scripts/browser_check.mjs --spell. Delete the file afterwards and do not commit it: it shows a person.
+    """
+    import av
+
+    jobs = {job["clip"]: job for job in fs.fsboard_jobs(fs.load_metadata(data))["daun_v3", "validation"]}
+    width, height = 360, 640
+    with tempfile.TemporaryDirectory() as folder, path.open("wb") as output:
+        output.write(f"YUV4MPEG2 W{width} H{height} F30:1 Ip A1:1 C420jpeg\n".encode())
+        black = Image.new("YCbCr", (width, height), (16, 128, 128))
+        for name in names:
+            frames = []
+            with av.open(str(fs.download_video(jobs[name], Path(folder)))) as video:
+                for frame in video.decode(video=0):
+                    pixels = np.rot90(frame.to_ndarray(format="rgb24"), frame.rotation // 90)
+                    frames.append(Image.fromarray(np.ascontiguousarray(pixels)).resize((width, height)).convert("YCbCr"))
+            for image in frames + [black] * 45:
+                luma, blue, red = image.split()
+                half = (width // 2, height // 2)
+                output.write(b"FRAME\n" + luma.tobytes() + blue.resize(half).tobytes() + red.resize(half).tobytes())
+    print(f"Saved {path}. Do not commit it: it shows a person.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("stored", "browser"))
+    parser.add_argument("command", choices=("stored", "browser", "camera-clip"))
     parser.add_argument("--data", type=Path, default=fs.DATA)
     parser.add_argument("--clips", type=int, help="clips per split for stored (default 5), or in total for browser (default 8)")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--names", nargs="+", default=[], help="validation clips to join for camera-clip")
+    parser.add_argument("--output", type=Path, help="where camera-clip writes the video")
     arguments = parser.parse_args()
-    if arguments.command == "stored":
+    if arguments.command == "camera-clip":
+        write_camera_clip(arguments.data, arguments.names, arguments.output)
+    elif arguments.command == "stored":
         check_stored(arguments.data, arguments.clips or 5, arguments.report or REPORTS / "stored-landmarks.json")
     else:
         check_browser(arguments.data, arguments.clips or 8, arguments.report or REPORTS / "browser-comparison.json")

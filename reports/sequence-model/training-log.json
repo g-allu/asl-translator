@@ -1,0 +1,168 @@
+{
+ "config": {
+  "seed": 7,
+  "epochs": 18,
+  "batch_frames": 12000,
+  "learning_rate": 0.0015,
+  "weight_decay": 0.02,
+  "average": 0.999,
+  "width": 384,
+  "conv_layers": 4,
+  "kernel": 7,
+  "recurrent_layers": 2,
+  "dropout": 0.2,
+  "made_up_share": 0.2,
+  "idle_share": 0.03,
+  "join_share": 0.15,
+  "signn": true,
+  "mirror_share": 0.3,
+  "longest_sample": 420
+ },
+ "training_minutes": 60.5,
+ "epochs": [
+  {
+   "epoch": 1,
+   "loss": 2.7122,
+   "seconds": 232.9
+  },
+  {
+   "epoch": 2,
+   "loss": 0.9029,
+   "seconds": 230.0,
+   "validation_cer": 0.1871,
+   "held_cer": 0.1467,
+   "example": [
+    "121 brantley hill",
+    "d216banlyhil"
+   ]
+  },
+  {
+   "epoch": 3,
+   "loss": 0.7583,
+   "seconds": 229.5
+  },
+  {
+   "epoch": 4,
+   "loss": 0.6704,
+   "seconds": 227.8,
+   "validation_cer": 0.1488,
+   "held_cer": 0.0789,
+   "example": [
+    "121 brantley hill",
+    "1216 bantlihil"
+   ]
+  },
+  {
+   "epoch": 5,
+   "loss": 0.6152,
+   "seconds": 229.4
+  },
+  {
+   "epoch": 6,
+   "loss": 0.5726,
+   "seconds": 228.2,
+   "validation_cer": 0.1319,
+   "held_cer": 0.0633,
+   "example": [
+    "121 brantley hill",
+    "1216 brantly hil"
+   ]
+  },
+  {
+   "epoch": 7,
+   "loss": 0.5515,
+   "seconds": 229.0
+  },
+  {
+   "epoch": 8,
+   "loss": 0.53,
+   "seconds": 229.4,
+   "validation_cer": 0.1205,
+   "held_cer": 0.0556,
+   "example": [
+    "121 brantley hill",
+    "1216 brantly hil"
+   ]
+  },
+  {
+   "epoch": 9,
+   "loss": 0.5009,
+   "seconds": 180.8
+  },
+  {
+   "epoch": 10,
+   "loss": 0.4706,
+   "seconds": 179.0,
+   "validation_cer": 0.1129,
+   "held_cer": 0.0489,
+   "example": [
+    "121 brantley hill",
+    "1216 brantlyj hill"
+   ]
+  },
+  {
+   "epoch": 11,
+   "loss": 0.4516,
+   "seconds": 179.7
+  },
+  {
+   "epoch": 12,
+   "loss": 0.4335,
+   "seconds": 177.7,
+   "validation_cer": 0.1078,
+   "held_cer": 0.0411,
+   "example": [
+    "121 brantley hill",
+    "1216 brantlyj hill"
+   ]
+  },
+  {
+   "epoch": 13,
+   "loss": 0.4138,
+   "seconds": 178.6
+  },
+  {
+   "epoch": 14,
+   "loss": 0.4037,
+   "seconds": 179.3,
+   "validation_cer": 0.1053,
+   "held_cer": 0.0311,
+   "example": [
+    "121 brantley hill",
+    "1216 brantleyj hill"
+   ]
+  },
+  {
+   "epoch": 15,
+   "loss": 0.3909,
+   "seconds": 178.0
+  },
+  {
+   "epoch": 16,
+   "loss": 0.3744,
+   "seconds": 179.1,
+   "validation_cer": 0.1009,
+   "held_cer": 0.0378,
+   "example": [
+    "121 brantley hill",
+    "1216 brantleyj hill"
+   ]
+  },
+  {
+   "epoch": 17,
+   "loss": 0.377,
+   "seconds": 182.4
+  },
+  {
+   "epoch": 18,
+   "loss": 0.3653,
+   "seconds": 180.1,
+   "validation_cer": 0.1008,
+   "held_cer": 0.0378,
+   "example": [
+    "121 brantley hill",
+    "1216 brantle j hill"
+   ]
+  }
+ ]
+}

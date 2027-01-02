@@ -1,0 +1,3 @@
+# Extra package for ml/train_sequence.py and its checks. The app does not need it.
+-r requirements.txt
+torch==2.16.0
