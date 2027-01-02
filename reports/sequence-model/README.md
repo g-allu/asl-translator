@@ -8,13 +8,13 @@ Test set: 4,419 clips of fluent spelling (URLs, addresses, and names) from 15 si
 
 | Character error rate on test | Sequence model | Letter classifier, page's rule | Letter classifier, tuned rule |
 | --- | --- | --- | --- |
-| All characters | **9.3%** | 91.8% | 55.5% |
+| All characters | **9.4%** | 91.8% | 55.5% |
 | A to Z only | **8.5%** | 89.9% | 53.7% |
 | Only the 24 letters both models know | **8.5%** | 89.8% | 53.8% |
 | Same, only phrases made of letters and spaces | **9.0%** | 89.8% | 43.5% |
 | Same, then repeated letters merged | **8.0%** | 89.8% | 42.0% |
 
-Drawing signers again at random gives a 95% interval of 6.4% to 13.0% for the first number. Single signers range from 1.8% to 30.1% on the 24 letters.
+Drawing signers again at random gives a 95% interval of 6.4% to 13.0% for the first number. Single signers range from 1.75% to 30.1% on the 24 letters.
 
 **How to read this fairly**
 
@@ -28,7 +28,7 @@ Published reference: FSboard's ByT5 baseline reports 11.1%. **This is not like f
 
 ## Slow, held letters
 
-People on the page will often hold each letter. No such recordings with known text exist here, so this check is made up: random letters from still test photos, blended into motion, with added shake. It is the classifier's home ground, because both it and part of the sequence model's practice come from the same photo collection.
+People on the page will often hold each letter. No such recordings with known text exist here, so this check is made up: random letters from still test photos, blended into motion, with added shake. It is the classifier's home ground, because both it and part of the sequence model's practice come from the same photo collection. Some of those photos may be edited copies of each other across the training and test parts, so both columns may be too good.
 
 | Test photos, error rate | Sequence model | Page's rule | Tuned rule |
 | --- | --- | --- | --- |
@@ -37,17 +37,17 @@ People on the page will often hold each letter. No such recordings with known te
 | Held 2 to 5 seconds (360 letters) | 4.7% | 7.2% | 17.2% |
 | Same, repeated letters merged | 4.9% | 4.3% | 14.9% |
 
-**This is a tie, not a win.** The sequence model is ahead only because it writes double letters. It also makes a different kind of mistake: 42 wrong and 5 missed letters, against 16 wrong and 64 missed for the page's rule, which stays silent when unsure.
+**Count this as comparable, not as a win.** The sequence model is ahead on the plain count, and slightly behind once repeated letters are merged. It also makes a different kind of mistake: 42 wrong and 5 missed letters, against 16 wrong and 64 missed for the page's rule, which stays silent when unsure.
 
 ## Live behavior
 
-The model only looks back, so frame-by-frame reading gives exactly the numbers above.
+The model only looks back, so reading frame by frame gives the same numbers as whole clips, apart from the frames with only the other hand described below.
 
 | Question | Test result |
 | --- | --- |
 | How long after a held letter is reached does it appear? | median 0.22 s, 90% within 0.27 s (page's rule: 0.40 s and 0.45 s) |
 | Error when the text is read at the moment signing ends | 9.8%, and 9.4% from 0.2 s later |
-| 10 uneven frames per second instead of 15 (200 clips, 24 letters) | 10.7% instead of 10.0% |
+| 10 uneven frames per second instead of 15 (200 clips, 24 letters) | 10.65% instead of 9.98% |
 | 7.5 uneven frames per second | 13.3% |
 | Clips slowed down 2 and 3 times | 11.1% and 11.9% |
 | 42 minutes in 15 streams without a restart (without spaces) | 7.6%, against 7.5% for the same clips alone |
@@ -61,7 +61,7 @@ The delay leaves out letters next to an equal letter, and covers only letters th
 | Two minutes without a hand | 0 | 0 |
 | 3 clips where no hand was found | 0 | 0 |
 | Before the signer starts (18.5 minutes of raising or waiting hands) | 69 characters | 58 |
-| A waiting hand frozen for 5 seconds (150 hands, made up) | 41 hands gave a character | 82 |
+| A hand's real movement before signing, then its last pose frozen for 5 seconds (150 hands, made up) | 41 hands gave a character | 82 |
 
 A resting hand in view can still produce a letter. Section 5 needs Undo and should not treat every letter as certain.
 
@@ -132,8 +132,8 @@ A first short run, whose results are not kept as a report (4 epochs, 1.9 million
 
 ## Recommendation for the page
 
-1. Use the sequence model for spelling. It wins clearly on fluent spelling, ties on held letters, adds J, Z, and double letters, and needs no click per letter.
-2. Allow only A to Z and space by default (`createSequenceReader(model, { allowed: "abcdefghijklmnopqrstuvwxyz " })`), and offer digits and symbols as a separate mode.
+1. Use the sequence model for spelling. It wins clearly on fluent spelling, is comparable on held letters, adds J, Z, and double letters, and needs no click per letter.
+2. Allow only A to Z and space by default (`createSequenceReader(model, { allowed: "abcdefghijklmnopqrstuvwxyz " })`), and offer digits and symbols as a separate mode. Only the full character set and A to Z without space were measured, so check this setting.
 3. Add spaces from pauses too, because the model misses about one in six.
 4. Keep the letter classifier only if a one-letter practice mode is wanted. Running both for the same text adds cost without a measured benefit.
 5. Check with real webcams, slow spelling, a resting hand, and a left-handed person before making any claim about live accuracy.
@@ -142,7 +142,8 @@ A first short run, whose results are not kept as a report (4 epochs, 1.9 million
 
 ```bash
 python3.12 -m venv ml/data/sequence/venv
-ml/data/sequence/venv/bin/pip install -r ml/requirements-train.txt pytest
+source ml/data/sequence/venv/bin/activate
+pip install -r ml/requirements-train.txt pytest
 # Needs the processed data from reports/fingerspelling-data. ASL_DATA can point to another ml/data folder.
 python -m ml.sequence_data
 python -m ml.train_sequence --name main --set epochs=18 width=384 conv_layers=4 recurrent_layers=2 made_up_share=0.2
@@ -152,7 +153,7 @@ python -m ml.evaluate_sequence validation
 python -m ml.evaluate_sequence test          # refuses to run twice
 python -m ml.evaluate_sequence browser-clips --output clips.json
 ASL_SEQUENCE_CLIPS=clips.json node --test frontend/tests/sequence-parity.test.cjs
-python -m ml.fingerspelling_checks camera-clip --names CLIP ... --output spell.y4m    # shows a person; do not commit
+ml/data/fingerspelling/venv/bin/python -m ml.fingerspelling_checks camera-clip --names CLIP ... --output spell.y4m    # shows a person; do not commit
 node scripts/browser_check.mjs --video spell.y4m --spell --seconds 20
 ```
 

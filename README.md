@@ -53,7 +53,7 @@ These are dataset results, not live webcam accuracy, which depends on lighting, 
 
 ### Next: whole words
 
-A second model reads fluent spelling, including J and Z, from hand movement. On 4,419 recorded clips from 15 signers it had never seen, it makes 9.3% character errors. Its JavaScript version and weights are in the repository, but the page does not use it yet. The [sequence model report](reports/sequence-model/README.md) has the comparison with the current model and its limits.
+A second model reads fluent spelling, including J and Z, from hand movement. On 4,419 recorded clips from 15 signers it had never seen, it makes 9.4% character errors. Its JavaScript version and weights are in the repository, but the page does not use it yet. The [sequence model report](reports/sequence-model/README.md) has the comparison with the current model and its limits.
 
 ## Run Locally
 
