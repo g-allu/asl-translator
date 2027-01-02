@@ -17,12 +17,14 @@ import numpy as np
 
 if __package__:
     from . import asl_model as asl
+    from . import fingerspelling_data as spelling
     from . import sequence_data as data
     from . import sequence_scores as scoring
     from . import train_sequence as training
     from .sequence_model import FRAME_MS
 else:
     import asl_model as asl
+    import fingerspelling_data as spelling
     import sequence_data as data
     import sequence_scores as scoring
     import train_sequence as training
@@ -442,6 +444,33 @@ def tune(readers: Readers) -> dict:
     }
 
 
+def write_browser_clips(readers: Readers, count: int, path: Path) -> None:
+    """Raw validation landmarks and the text scored here, to run through the JavaScript model. Do not commit the file."""
+    clips, arrays = spelling.load_set(data.PROCESSED / "validation")
+    chosen = [clips[index] for index in np.random.default_rng(8).permutation(len(clips))[:count]]
+    frames = data.Frames(
+        {"validation": data.load_prepared(data.PREPARED / "validation")}, dict(np.load(data.PREPARED / "stills.npz")), "validation")
+    samples = [data.whole_clip(frames, row) for row in chosen]
+    outputs = training.predict(readers.network, training.Inputs(frames, readers.device), samples)
+    written = []
+    for row, sample, output in zip(chosen, samples, outputs):
+        rows = slice(row["start"], row["start"] + row["frames"])
+        world, other = data.page_shapes(arrays, rows.start, rows.stop)
+        if other.any():
+            continue  # Their image position was not stored.
+        visible = np.isfinite(world[:, 0, 0]).tolist() + [False] * data.TAIL_FRAMES
+        image = arrays["image"][rows]
+        written.append({
+            "aspect": row["width"] / row["height"], "text": scoring.greedy_text(output),
+            "frames": [
+                {"time": float(now), "world": world[at].tolist() if seen else None, "image": image[at, :, :2].tolist() if seen else None}
+                for at, (now, seen) in enumerate(zip(sample.time_ms, visible))
+            ],
+        })
+    path.write_text(json.dumps(written))
+    print(f"Saved {len(written)} clips to {path}")
+
+
 def main() -> None:
     import torch
 
@@ -450,13 +479,17 @@ def main() -> None:
     else:
         from export_sequence_model import BROWSER_MODEL, load_exported
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("split", choices=["tune", "validation", "test"])
+    parser.add_argument("split", choices=["tune", "validation", "test", "browser-clips"])
     parser.add_argument("--model", type=Path, default=BROWSER_MODEL)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--clips", type=int, default=200, help="how many clips browser-clips writes")
     arguments = parser.parse_args()
     torch.set_num_threads(2)
     settings = json.loads(SETTINGS.read_text()) if SETTINGS.exists() and arguments.split != "tune" else {"classifier_rule": PAGE_RULE}
     readers = Readers(load_exported(arguments.model)[0], settings, "mps" if torch.backends.mps.is_available() else "cpu")
+    if arguments.split == "browser-clips":
+        write_browser_clips(readers, arguments.clips, arguments.output)
+        return
     output = arguments.output or (SETTINGS if arguments.split == "tune" else REPORTS / f"{arguments.split}.json")
     if arguments.split == "test" and output.exists():
         raise SystemExit(f"{output} exists. The test set is scored once.")

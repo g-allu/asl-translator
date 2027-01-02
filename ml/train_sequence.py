@@ -9,7 +9,8 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 import math
-from pathlib import Path
+import os
+import signal
 import time
 
 import numpy as np
@@ -27,6 +28,9 @@ else:
     from sequence_scores import error_rate, greedy_text
 
 RUNS = data.DATA / "sequence/runs"
+# Share of the time the GPU works. ASL_DUTY=0.4 rests 60% of the time and keeps a laptop cool.
+DUTY = float(os.environ.get("ASL_DUTY", 1))
+SAVE_EVERY_SECONDS = 180
 CONFIG = {
     "seed": 7, "epochs": 30, "batch_frames": 12_000, "learning_rate": 1.5e-3, "weight_decay": 0.02, "average": 0.999,
     "width": 320, "conv_layers": 2, "kernel": 7, "recurrent_layers": 3, "dropout": 0.2,
@@ -39,6 +43,17 @@ def choose_validation(frames: data.Frames, test_clips: list[dict]) -> list[dict]
     """Settings are chosen without the validation phrases that other signers also spell in the test set."""
     shared = {row["phrase"] for row in test_clips}
     return [row for row in frames.clips["validation"] if row["phrase"] not in shared]
+
+
+def wait_for_gpu() -> None:
+    """Finish queued work. Without this, the GPU would keep working through the pause."""
+    if torch.backends.mps.is_available():
+        torch.mps.synchronize()
+
+
+def rest(started: float) -> None:
+    """Pause after a batch so that work takes only DUTY of the time. Call wait_for_gpu first."""
+    time.sleep((time.time() - started) * (1 / DUTY - 1))
 
 
 class Sampler:
@@ -217,9 +232,11 @@ def predict(network, inputs: Inputs, samples: list[data.Sample], batch_frames: i
     while order:
         count = max(1, min(len(order), batch_frames // max(1, len(samples[order[-1]]))))
         chosen, order = order[-count:], order[:-count]
+        began = time.time()
         output = network(inputs(collate([samples[index] for index in chosen]), noise=noise)).float().cpu().numpy()
         for row, index in enumerate(chosen):
             results[index] = output[row, :len(samples[index])]
+        rest(began)
     return results
 
 
@@ -256,10 +273,10 @@ def prefetch(iterator, size: int = 4):
             yield batch
 
 
-def train(name: str, config: dict, init: Path | None, validation_clips: int) -> None:
+def train(name: str, config: dict, validation_clips: int) -> None:
     torch.manual_seed(config["seed"])
     # Leave the processor to other programs. The GPU does most of the work.
-    torch.set_num_threads(2)
+    torch.set_num_threads(1)
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     folder = RUNS / name
     folder.mkdir(parents=True, exist_ok=True)
@@ -281,10 +298,7 @@ def train(name: str, config: dict, init: Path | None, validation_clips: int) -> 
     for table in (training, checking):
         del table.shape, table.position
     network = model.SequenceModel(**{key: config[key] for key in ("width", "conv_layers", "kernel", "recurrent_layers", "dropout")}).to(device)
-    if init:
-        network.load_state_dict(torch.load(init, map_location=device)["network"])
-    else:
-        network.mean[:], network.scale[:] = (values.to(device) for values in input_statistics(sampler, inputs))
+    network.mean[:], network.scale[:] = (values.to(device) for values in input_statistics(sampler, inputs))
     average = torch.optim.swa_utils.AveragedModel(network, multi_avg_fn=torch.optim.swa_utils.get_ema_multi_avg_fn(config["average"]))
     print(f"{sum(p.numel() for p in network.parameters()):,} parameters on {device}", flush=True)
     decay = [p for p in network.parameters() if p.ndim > 1]
@@ -293,11 +307,40 @@ def train(name: str, config: dict, init: Path | None, validation_clips: int) -> 
         [{"params": decay, "weight_decay": config["weight_decay"]}, {"params": plain, "weight_decay": 0.0}], lr=config["learning_rate"],
     )
     steps_per_epoch = None
-    log, step, began = [], 0, time.time()
-    for epoch in range(config["epochs"]):
+    log, step, saved = [], 0, {}
+    state = folder / "state.pt"
+    if state.exists():
+        # A long run can be split. Every epoch's samples depend only on the seed and epoch number.
+        saved = torch.load(state, map_location=device)
+        if saved["config"] != config:
+            raise SystemExit(f"{folder} holds a run with other settings")
+        network.load_state_dict(saved["network"])
+        average.load_state_dict(saved["average"])
+        optimizer.load_state_dict(saved["optimizer"])
+        log, step, steps_per_epoch = saved["log"], saved["step"], saved["steps_per_epoch"]
+        print(f"continuing after epoch {len(log)}, batch {len(saved.get('losses', []))}", flush=True)
+    def save(losses: list[float], seconds: float) -> None:
+        partial = state.with_suffix(".tmp")
+        torch.save({
+            "config": config, "network": network.state_dict(), "average": average.state_dict(), "optimizer": optimizer.state_dict(),
+            "log": log, "step": step, "steps_per_epoch": steps_per_epoch, "losses": losses, "seconds": seconds,
+        }, partial)
+        partial.replace(state)
+
+    # "kill PID" or Ctrl+C saves and stops after the current batch. The same command continues.
+    stopping = []
+    for name_of_signal in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(name_of_signal, lambda *_: stopping.append(True))
+    for epoch in range(len(log), config["epochs"]):
         network.train()
-        losses, batches, started = [], 0, time.time()
+        losses, seconds = saved.get("losses", []), saved.get("seconds", 0.0)
+        saved = {}
+        done, batches, last_save = len(losses), 0, time.time()
         for batch in prefetch(sampler.epoch(epoch)):
+            if batches < done:  # Already trained on before a pause.
+                batches += 1
+                continue
+            started = time.time()
             progress = (epoch + min(1.0, batches / steps_per_epoch if steps_per_epoch else 0.0)) / config["epochs"]
             warmup = min(1.0, (step + 1) / 400)
             for group in optimizer.param_groups:
@@ -316,8 +359,16 @@ def train(name: str, config: dict, init: Path | None, validation_clips: int) -> 
             losses.append(loss.item())
             batches += 1
             step += 1
+            wait_for_gpu()
+            seconds += time.time() - started
+            if stopping or time.time() - last_save > SAVE_EVERY_SECONDS:
+                save(losses, seconds)
+                last_save = time.time()
+            if stopping:
+                raise SystemExit(f"paused in epoch {epoch + 1} after batch {batches}")
+            rest(started)
         steps_per_epoch = batches
-        row = {"epoch": epoch + 1, "loss": round(float(np.mean(losses)), 4), "seconds": round(time.time() - started, 1)}
+        row = {"epoch": epoch + 1, "loss": round(float(np.mean(losses)), 4), "seconds": round(seconds, 1)}
         if epoch % 2 == 1 or epoch + 1 == config["epochs"]:
             network_to_check = average.module if step > 2000 else network
             for key, samples in (("validation_cer", clip_samples), ("held_cer", held)):
@@ -326,14 +377,15 @@ def train(name: str, config: dict, init: Path | None, validation_clips: int) -> 
             row["example"] = [clip_samples[0].text, greedy_text(predict(network_to_check, checking_inputs, clip_samples[:1])[0])]
             torch.save({"network": network_to_check.state_dict(), "config": config, "epoch": epoch + 1}, folder / "model.pt")
         log.append(row)
-        (folder / "log.json").write_text(json.dumps({"config": config, "init": str(init) if init else None, "minutes": round((time.time() - began) / 60, 1), "epochs": log}, indent=1))
+        save([], 0.0)
+        minutes = round(sum(entry["seconds"] for entry in log) / 60, 1)
+        (folder / "log.json").write_text(json.dumps({"config": config, "training_minutes": minutes, "epochs": log}, indent=1))
         print(row, flush=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", required=True)
-    parser.add_argument("--init", type=Path, help="continue from this checkpoint")
     parser.add_argument("--validation-clips", type=int, default=1000)
     parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE")
     arguments = parser.parse_args()
@@ -343,7 +395,7 @@ def main() -> None:
         if key not in config:
             parser.error(f"unknown setting {key}")
         config[key] = json.loads(value)
-    train(arguments.name, config, arguments.init, arguments.validation_clips)
+    train(arguments.name, config, arguments.validation_clips)
 
 
 if __name__ == "__main__":
