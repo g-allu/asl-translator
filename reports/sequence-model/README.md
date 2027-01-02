@@ -63,7 +63,7 @@ The delay leaves out letters next to an equal letter, and covers only letters th
 | Before the signer starts (18.5 minutes of raising or waiting hands) | 69 characters | 58 |
 | A hand's real movement before signing, then its last pose frozen for 5 seconds (150 hands, made up) | 41 hands gave a character | 82 |
 
-A resting hand in view can still produce a letter. Section 5 needs Undo and should not treat every letter as certain.
+A resting hand in view can still produce a letter. The page therefore needs Undo and should not treat every letter as certain.
 
 ## Letters
 

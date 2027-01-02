@@ -62,7 +62,7 @@ The page's recognizer and Python read the same 1,436 frames: one clip from each 
 - The current letter classifier made the same decision on 1,435 frames.
 - The dataset was extracted on Linux machines. Scored on `page_world` from the dataset, the classifier made the same decision as the page on all 1,436 frames.
 
-The classifier can therefore be scored on this dataset. Validation and test are the shared benchmark for both models; `clips.json` lists the clip ids. No model has been scored on the test set.
+The classifier can therefore be scored on this dataset. Validation and test are the shared benchmark for both models; `clips.json` lists the clip ids. No model had been scored on the test set when this dataset was built.
 
 ## Gaps and limitations
 

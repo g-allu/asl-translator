@@ -2,8 +2,11 @@
 AGENTS.md
 agents.md
 .claude/
-# Local documentation and generated reports are not shipped.
-/docs/
+# Only these documents are shared. Others in docs/, and generated reports, stay local.
+/docs/*
+!/docs/API.md
+!/docs/DEVELOPMENT.md
+!/docs/demo.gif
 /ml/reports/
 
 # Python environments and generated files

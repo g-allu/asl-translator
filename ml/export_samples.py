@@ -9,7 +9,6 @@ name. The clips come from FSboard (CC BY 4.0), which the page and frontend/sampl
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import numpy as np
 
