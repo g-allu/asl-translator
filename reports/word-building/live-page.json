@@ -1,0 +1,30 @@
+{
+  "url": "http://127.0.0.1:57953/asl-translator/",
+  "video": "Chrome test pattern (no hand)",
+  "machine": "Apple M4, 16 GB, darwin 27.3.0",
+  "browser": "Chrome/159.0.8154.113",
+  "downloadLimitMbps": null,
+  "loadToSamplesReadyMs": 128,
+  "loadToCameraReadyMs": 212,
+  "downloadedMB": 24.27,
+  "framesPerSecond": 14.8,
+  "frameMs": {
+    "median": 37.8,
+    "p95": 41.5
+  },
+  "sequenceModel": {
+    "medianMs": 4.4,
+    "p95Ms": 4.5
+  },
+  "samplesReadAsExpected": 3,
+  "keyboardStops": 19,
+  "statuses": [
+    "no_hand"
+  ],
+  "requestsWhileLoading": 20,
+  "requestsWhileCameraOn": 0,
+  "requestsToOtherHosts": [],
+  "requestsWithABody": 0,
+  "socketsOpened": 0,
+  "pageErrors": []
+}
