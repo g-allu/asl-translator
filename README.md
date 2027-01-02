@@ -123,4 +123,4 @@ This began as the Group 8 project for CSCE 3444 Software Engineering, Fall 2026.
 
 Training and test data: [FSboard](https://www.kaggle.com/datasets/googleai/fsboard) by Georg et al. ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), [SigNN](https://www.kaggle.com/datasets/signnteam/asl-sign-language-alphabet-videos-j-z) (CC0). The samples and the demo above are [FSboard clips converted to hand points](frontend/samples/README.md). Hand detection: [MediaPipe](frontend/vendor/mediapipe/README.md) (Apache 2.0). Words: [SymSpell, Google Books Ngram, and SCOWL](frontend/words/README.md). Typeface: [Atkinson Hyperlegible Next](frontend/fonts/OFL.txt) (OFL).
 
-The project's own code has no license yet.
+The project's own code is under the [MIT License](LICENSE). The third-party data, samples, models, word lists, and fonts above keep their own licenses.
