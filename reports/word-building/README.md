@@ -18,7 +18,7 @@ On the 815 validation clips with only letters and spaces (names and places, 15 s
 
 - This is worse than the test result of 9.4%, and cannot be compared with it: other signers, and only names and places. On all 4,061 validation clips, with all characters allowed, the error is 10.0%.
 - The 82% of spaces in the test report includes addresses. In names and places alone it is 69% here.
-- Single signers range from 2.3% to 18.6%.
+- Errors of single signers range from 2.3% to 18.6%.
 - The page's second setting, "With numbers and symbols", allows everything the model knows. Digits alone were not offered, because that set was never measured.
 
 ## Spaces from pauses
@@ -31,7 +31,7 @@ The page adds a space when no hand was visible for one second, unless there is o
 | 200 pairs of phrases, hand away for 1.5 s between them | 78.3% | 78.9% |
 | 150 made-up words with held letters | 90.7% | 90.7% |
 
-**The rule hardly helps.** The model already reads most pauses as spaces, and the missing spaces are where signers do not pause at all. It stays because it costs nothing (11.86% error with it, 11.85% without) and makes "lower your hand for a space" dependable. A pause with the hand still in view does not count: in a trial, adding spaces after 1.5 seconds without a new letter broke held spelling (4% error became 32%; this trial is not in `validation.json`).
+**The rule hardly helps.** The model already reads most pauses as spaces, and the missing spaces are where signers do not pause at all. It stays because it costs nothing (11.86% error with it, 11.85% without) and makes "lower your hand for a space" dependable. A pause with the hand still in view does not count: adding spaces after 1.5 seconds without a new letter would raise the error on held letters from 4% to 32%.
 
 ## Letters that nobody signed
 
@@ -59,14 +59,22 @@ The confusions always come from the other 14 signers, never from the signer bein
 | Read right at once | 743 (45%) | 510 (85%) |
 | Lost to a missed or extra space | 586 | 1 |
 | Misread otherwise | 338 | 89 |
-| Right word is the first suggestion | 170 | 66 |
-| Right word is one of three | 224 (66% of misread) | 80 (90% of misread) |
+| Right word is the first suggestion | 171 | 66 |
+| Right word is one of three | 225 (67% of misread) | 80 (90% of misread) |
 | **Right, if the person always picks it** | **58%** | **98%** |
 | Right word is offered when half of it is spelled | 303 of 666 | 307 of 447 |
 
 - **Common words are a friendly test.** They are spelled with held letters from still photos and were drawn from the word list itself, so the right word is always in the list.
 - 77 of the 338 misread names and places are not in the list. Nothing can be suggested for them.
-- **Knowing the model's confusions helps little.** If all mistakes cost the same, the right word is one of three in 213 instead of 224 cases for names and places, and in 82 instead of 80 for common words. Most of the benefit comes from word frequency.
+- **The word list does most of the work.** Other ways to rank the same words, scored by how often the right word is one of three:
+
+| Ranking | Misread, names and places (338) | Misread, common words (89) | Half-spelled, names and places (666) | Half-spelled, common words (447) |
+| --- | --- | --- | --- | --- |
+| **Confusions and word frequency (used)** | 225 | 80 | 303 | 307 |
+| The same costs for every letter, with frequency | 214 | 82 | 284 | 309 |
+| Confusions without frequency | 224 | 79 | 224 | 125 |
+
+- Knowing the model's confusions adds a little for names and places and nothing for common words. Word frequency hardly matters for misread words, but it does for completing half-spelled ones. The costs for every letter were only roughly tuned (wrong 4, missed 3, extra 5).
 - When a space was missed between two words, the page offers the pair. This worked for all 39 such pairs whose words are both in the list, out of 75.
 - A suggestion takes about 2 ms.
 
@@ -96,9 +104,9 @@ The three videos spell "elizabeth nj", "jeramiah velasquez", and "jaime zavala".
 
 `scripts/browser_check.mjs` runs on every change in GitHub Actions (`live-page.json`). It plays all three samples and compares the text, picks a suggestion and undoes it, and starts a fake camera. No request was made while the camera was on, and none went to another site.
 
-- The page fits at 1440, 1024, 768, 390, and 320 pixels without sideways scrolling, and controls are at least 44 pixels high.
+- The page fits at 1440, 1024, 768, 390, and 320 pixels without sideways scrolling, and controls are at least 44 pixels high (`layoutsThatFit`).
 - Every one of the 19 keyboard stops shows a focus outline.
-- axe-core 4.10.3 found no WCAG 2.2 A or AA violations at 1440 and 390 pixels. It could not judge the contrast of two texts. Worked out by hand, they have 6.9:1 (camera status) and 7.8:1 (placeholder).
+- axe-core 4.10.3 found no WCAG 2.2 A or AA violations at 1440 and 390 pixels. It could not judge the contrast of two texts, the camera status and the placeholder. A separate test computes the contrast of all the page's text colors, including these two, and requires at least 4.5:1.
 - No person with a screen reader or other assistive technology has tried the page.
 
 ## Commands

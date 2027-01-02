@@ -183,7 +183,8 @@
             Share of letters read wrong, missed, or added, on
             <span data-report="sequence-model/test.json" data-path="clips">4,419</span> recorded clips of fluent
             spelling by <span data-report="sequence-model/test.json" data-path="signers">15</span> people the model had
-            never seen. Lower is better.
+            never seen. Both models are compared on the 24 letters they share. The current one could also
+            choose other characters, which were left out of the count. Lower is better.
           </p>
         </div>
         <table class="bars">
@@ -193,21 +194,21 @@
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Earlier page: one frame at a time</th>
+              <th scope="row">Earlier model: single frames and a vote</th>
               <td>
                 <svg aria-hidden="true"><rect width="89.8%" height="100%"/></svg>
                 <span data-report="sequence-model/test.json" data-path="fluent_clips.classifier_page_rule.24_shared_letters_only.character_error_rate" data-unit="%">89.8%</span>
               </td>
             </tr>
             <tr>
-              <th scope="row">Same classifier, tuned for spelling</th>
+              <th scope="row">Same model, vote tuned for spelling</th>
               <td>
                 <svg aria-hidden="true"><rect width="53.8%" height="100%"/></svg>
                 <span data-report="sequence-model/test.json" data-path="fluent_clips.classifier_tuned_rule.24_shared_letters_only.character_error_rate" data-unit="%">53.8%</span>
               </td>
             </tr>
             <tr class="current">
-              <th scope="row">This page: movement over time</th>
+              <th scope="row">Current model: movement over time</th>
               <td>
                 <svg aria-hidden="true"><rect width="8.5%" height="100%"/></svg>
                 <span data-report="sequence-model/test.json" data-path="fluent_clips.sequence_model.24_shared_letters_only.character_error_rate" data-unit="%">8.5%</span>

@@ -18,7 +18,7 @@ test("The samples are ready before the camera's larger files", async () => {
   assert.equal(page.element("playSample").disabled, true);
   await page.flush();
   assert.equal(page.element("playSample").disabled, false);
-  assert.match(page.text("modelStatus"), /^Samples are ready/);
+  assert.match(page.text("modelStatus"), /^Letter model ready/);
   finish({ recognize: () => noHand, close() {} });
   await page.flush();
   assert.match(page.text("modelStatus"), /^Ready/);
@@ -34,6 +34,7 @@ test("Letters appear as they are signed, without a click", async () => {
   await page.sign("hello");
   assert.equal(page.transcript, "HELLO");
   assert.equal(page.text("readingNow"), "HELLO");
+  await page.advance(600);
   assert.equal(page.text("recognitionStatus"), "Reading");
   assert.equal(page.text("transcriptCount"), "5 characters, 1 word");
 });
@@ -51,6 +52,7 @@ test("Every frame reaches the model, also without a hand", async () => {
   await page.advance(70);
   assert.equal(page.log.frames.length, before + 1);
   assert.equal(page.log.frames.at(-1).world, null);
+  await page.advance(700);
   assert.match(page.text("recognitionStatus"), /only one hand/);
 });
 
@@ -262,6 +264,8 @@ test("Permission that arrives after Stop is not used", async () => {
   await flush();
   assert.equal(page.element("startCamera").disabled, true);
   await page.element("stopCamera").click();
+  // The prompt is still open, but the page can start again.
+  assert.equal(page.element("startCamera").disabled, false);
   grant(page.stream);
   await starting;
   assert.equal(page.log.stopped, 1);
@@ -303,7 +307,7 @@ test("The camera and the page share one download", async () => {
   await page.element("startCamera").click();
   assert.equal(page.log.loads, 1);
   finish({ recognize: () => noHand, close() {} });
-  await page.advance(100);
+  await page.advance(800);
   assert.equal(page.log.loads, 1);
   assert.match(page.text("recognitionStatus"), /Show one hand/);
 });
@@ -380,6 +384,51 @@ test("Without WebGL the camera is released, and samples still work", async () =>
   assert.equal(page.transcript, "HI");
 });
 
+test("A hand that comes and goes does not flood the status", async () => {
+  const page = await started();
+
+  page.setResult(noHand);
+  await page.advance(800);
+  const before = page.element("recognitionStatus").textWrites;
+  for (let time = 0; time < 20; time++) {
+    page.setResult(time % 2 ? noHand : sign(null));
+    await page.advance(70);
+  }
+  assert.equal(page.element("recognitionStatus").textWrites, before);
+});
+
+test("An old permission request does not disturb a newer one", async () => {
+  const grants = [];
+  const page = createPage({ getUserMedia: () => new Promise(resolve => grants.push(resolve)) });
+
+  await page.flush();
+  page.element("startCamera").click();
+  await flush();
+  await page.element("stopCamera").click();
+  page.element("startCamera").click();
+  await flush();
+  grants[0](page.stream);
+  await flush();
+  assert.equal(page.element("startCamera").disabled, true);
+  assert.equal(page.log.stopped, 1);
+  grants[1](page.stream);
+  await flush();
+  assert.equal(page.text("cameraStatus"), "Camera on");
+});
+
+test("Samples and word lists are downloaded again after a failure", async () => {
+  let fail = true;
+  const page = createPage({ fetchFails: name => fail && /^(samples|words)/.test(name) });
+
+  await page.flush();
+  assert.equal(page.element("playSample").disabled, true);
+  fail = false;
+  await page.advance(3000);
+  assert.equal(page.element("playSample").disabled, false);
+  page.type("toxas");
+  assert.ok(page.suggestions().includes("TEXAS"));
+});
+
 test("Missing word lists do not stop reading", async () => {
   const page = await started({ fetchFails: name => name.startsWith("words/") });
 
@@ -401,7 +450,7 @@ test("Unchanged messages are not written again", async () => {
   const page = await started();
 
   page.setResult(noHand);
-  await page.advance(200);
+  await page.advance(800);
   const ids = ["recognitionStatus", "cameraStatus", "modelStatus", "errorMessage", "transcriptStatus"];
   const before = ids.map(id => page.element(id).textWrites);
   await page.advance(600);

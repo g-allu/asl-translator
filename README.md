@@ -39,13 +39,13 @@ The page loads every file from its own site. A content security policy blocks co
 
 Character error rate on 4,419 recorded clips of fluent spelling from 15 signers the model had never seen. Lower is better.
 
-| Letters both models know | Error |
+| On the 24 letters both models know | Error |
 | --- | --- |
-| Earlier page: 24-letter classifier with its voting rule | 89.8% |
-| The same classifier, tuned for fluent spelling | 53.8% |
-| **This page: sequence model** | **8.5%** |
+| Earlier 24-letter classifier with the old page's voting rule | 89.8% |
+| The same classifier, voting rule tuned for fluent spelling | 53.8% |
+| **Sequence model, the one the page uses** | **8.5%** |
 
-With all characters, the error is 9.4%. On slow, held letters the two models are about equal. In validation clips of names and places, 45% of words are right at once, and 58% when the right suggestion is picked.
+For this comparison the sequence model could choose any character, and only the 24 shared letters were counted. The page's default of A to Z and space was measured on validation clips of names and places: 11.9%. With all characters, the error is 9.4%. On slow, held letters the two models are about equal. In validation clips of names and places, 45% of words are right at once, and 58% when the right suggestion is picked.
 
 These are results on phone videos and photos, not live webcams. Reports: [sequence model](reports/sequence-model/README.md), [word building and the page](reports/word-building/README.md), [hand detection](reports/hand-detection/README.md), [data](reports/fingerspelling-data/README.md).
 
@@ -87,7 +87,7 @@ node --test frontend/tests/*.test.cjs
 node scripts/browser_check.mjs    # Spells the samples in headless Chrome and starts a fake camera
 ```
 
-There are 106 Python tests and 86 frontend tests. 16 of the Python tests need the packages in `ml/requirements-train.txt`, and a few tests need the dataset. They are skipped otherwise. GitHub Actions runs the [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
+There are 106 Python tests and 90 frontend tests. 16 of the Python tests need the packages in `ml/requirements-train.txt`, and a few tests need the dataset. They are skipped otherwise. GitHub Actions runs the [frontend suites](https://github.com/g-allu/asl-translator/actions) when frontend files change.
 
 ### Changing the page
 

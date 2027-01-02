@@ -47,23 +47,23 @@
       "spacesThatAreRight": 0.8585
     }
   },
-  "defaultCharactersBySigner": {
-    "001e": 0.0643,
-    "1c15": 0.0608,
-    "28d4": 0.0227,
-    "2b19": 0.1295,
-    "4e6b": 0.1208,
-    "5ce0": 0.184,
-    "661f": 0.0501,
-    "a459": 0.1055,
-    "aeed": 0.1402,
-    "c28d": 0.1587,
-    "c6e5": 0.1609,
-    "d516": 0.1858,
-    "d5fd": 0.1474,
-    "ebdb": 0.1739,
-    "f896": 0.1087
-  },
+  "defaultCharactersErrorOfEachSigner": [
+    0.0227,
+    0.0501,
+    0.0608,
+    0.0643,
+    0.1055,
+    0.1087,
+    0.1208,
+    0.1295,
+    0.1402,
+    0.1474,
+    0.1587,
+    0.1609,
+    0.1739,
+    0.184,
+    0.1858
+  ],
   "spacesFromPauses": {
     "realPhrases": {
       "400": {
@@ -216,6 +216,24 @@
       }
     }
   },
+  "spacesWhileTheHandIsStill": {
+    "1000": {
+      "realPhrases": 0.1185,
+      "madeUpHeldLetters": 0.6933
+    },
+    "1500": {
+      "realPhrases": 0.1186,
+      "madeUpHeldLetters": 0.3244
+    },
+    "2000": {
+      "realPhrases": 0.1186,
+      "madeUpHeldLetters": 0.1411
+    },
+    "3000": {
+      "realPhrases": 0.1185,
+      "madeUpHeldLetters": 0.0411
+    }
+  },
   "guards": {
     "none": {
       "realPhrases": 0.1186,
@@ -280,8 +298,8 @@
       "spaceMissedOrAdded": 586,
       "misread": 338,
       "misreadInWordList": 261,
-      "firstSuggestion": 170,
-      "oneOfThree": 224,
+      "firstSuggestion": 171,
+      "oneOfThree": 225,
       "halfSpelled": {
         "words": 666,
         "oneOfThree": 303
@@ -292,20 +310,20 @@
         "oneOfThree": 39
       },
       "rightAtOnce": 0.4457,
-      "rightAfterChoosing": 0.5801,
+      "rightAfterChoosing": 0.5807,
       "millisecondsPerMisreadWord": {
-        "median": 2.0824,
-        "p95": 4.2728
+        "median": 2.4628,
+        "p95": 5.3238
       }
     },
-    "names_and_places_if_all_mistakes_cost_the_same": {
+    "names_and_places_with_the_same_costs_for_all_letters": {
       "words": 1667,
       "readRight": 743,
       "spaceMissedOrAdded": 586,
       "misread": 338,
       "misreadInWordList": 261,
-      "firstSuggestion": 168,
-      "oneOfThree": 213,
+      "firstSuggestion": 169,
+      "oneOfThree": 214,
       "halfSpelled": {
         "words": 666,
         "oneOfThree": 284
@@ -316,10 +334,34 @@
         "oneOfThree": 39
       },
       "rightAtOnce": 0.4457,
-      "rightAfterChoosing": 0.5735,
+      "rightAfterChoosing": 0.5741,
       "millisecondsPerMisreadWord": {
-        "median": 2.2483,
-        "p95": 5.3234
+        "median": 2.2415,
+        "p95": 5.1857
+      }
+    },
+    "names_and_places_without_word_frequency": {
+      "words": 1667,
+      "readRight": 743,
+      "spaceMissedOrAdded": 586,
+      "misread": 338,
+      "misreadInWordList": 261,
+      "firstSuggestion": 167,
+      "oneOfThree": 224,
+      "halfSpelled": {
+        "words": 666,
+        "oneOfThree": 224
+      },
+      "twoWordsReadAsOne": {
+        "pairs": 75,
+        "pairsInWordList": 39,
+        "oneOfThree": 39
+      },
+      "rightAtOnce": 0.4457,
+      "rightAfterChoosing": 0.5801,
+      "millisecondsPerMisreadWord": {
+        "median": 1.9547,
+        "p95": 4.6525
       }
     },
     "common_words_made_up": {
@@ -342,11 +384,35 @@
       "rightAtOnce": 0.85,
       "rightAfterChoosing": 0.9833,
       "millisecondsPerMisreadWord": {
-        "median": 1.576,
-        "p95": 2.2022
+        "median": 1.5505,
+        "p95": 2.1421
       }
     },
-    "common_words_made_up_if_all_mistakes_cost_the_same": {
+    "common_words_made_up_without_word_frequency": {
+      "words": 600,
+      "readRight": 510,
+      "spaceMissedOrAdded": 1,
+      "misread": 89,
+      "misreadInWordList": 89,
+      "firstSuggestion": 66,
+      "oneOfThree": 79,
+      "halfSpelled": {
+        "words": 447,
+        "oneOfThree": 125
+      },
+      "twoWordsReadAsOne": {
+        "pairs": 0,
+        "pairsInWordList": 0,
+        "oneOfThree": 0
+      },
+      "rightAtOnce": 0.85,
+      "rightAfterChoosing": 0.9817,
+      "millisecondsPerMisreadWord": {
+        "median": 1.1319,
+        "p95": 2.0735
+      }
+    },
+    "common_words_made_up_with_the_same_costs_for_all_letters": {
       "words": 600,
       "readRight": 510,
       "spaceMissedOrAdded": 1,
@@ -366,8 +432,8 @@
       "rightAtOnce": 0.85,
       "rightAfterChoosing": 0.9867,
       "millisecondsPerMisreadWord": {
-        "median": 1.3143,
-        "p95": 2.3782
+        "median": 1.2738,
+        "p95": 2.39
       }
     }
   }

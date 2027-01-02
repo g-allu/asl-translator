@@ -23,8 +23,8 @@ else:
     import sequence_data as data
 
 OUTPUT = asl.ROOT.parent / "frontend/samples/samples.json"
-# Place names, so that no sample spells a person's name. The third one is read with a mistake on purpose.
-CHOICES = (("omaha nebraska", "2b19"), ("hampton virginia", "5ce0"), ("college station texas", "001e"))
+# Phrase and number of frames. Place names, so that no sample spells a person's name. The third one is read with a mistake on purpose.
+CHOICES = (("omaha nebraska", 91), ("hampton virginia", 57), ("college station texas", 151))
 
 
 def sample(row: dict, arrays: dict) -> dict:
@@ -46,7 +46,7 @@ def sample(row: dict, arrays: dict) -> dict:
 
 def main() -> None:
     clips, arrays = spelling.load_set(data.PROCESSED / "validation")
-    chosen = [next(row for row in clips if (row["phrase"], row["signer"]) == choice) for choice in CHOICES]
+    chosen = [next(row for row in clips if (row["phrase"], row["frames"]) == choice) for choice in CHOICES]
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps([sample(row, arrays) for row in chosen], separators=(",", ":")) + "\n")
     print(f"Saved {OUTPUT} ({OUTPUT.stat().st_size:,} bytes)")

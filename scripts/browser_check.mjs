@@ -160,6 +160,8 @@ async function openPage(profile) {
     }
   }
 
+  const layouts = [];
+
   // The page must fit every width, and pass the axe rules when axe is given.
   async function checkLayout(name) {
     await evaluate("window.scrollTo(0, 0)");
@@ -180,9 +182,9 @@ async function openPage(profile) {
           incomplete: incomplete.map(({ id, nodes }) => id + ": " + nodes.map(({ target }) => target).join(" "))
         }))`);
         assert.deepEqual(found.violations, [], `Accessibility at ${width} px, ${name}`);
-        if (found.incomplete.length) {
-          console.log(`axe could not decide (${name}, ${width} px): ${found.incomplete.join(" | ")}`);
-        }
+        layouts.push({ state: name, width, axeViolations: 0, axeUndecided: found.incomplete });
+      } else {
+        layouts.push({ state: name, width });
       }
       await screenshot(`${name}-${width}`);
       if (options.screenshots && name === "start" && (width === 1440 || width === 390)) {
@@ -225,7 +227,7 @@ async function openPage(profile) {
     return stops.length;
   }
 
-  return { chrome, events, send, evaluate, text, waitFor, screenshot, checkLayout, checkKeyboard };
+  return { chrome, events, send, evaluate, text, waitFor, screenshot, checkLayout, checkKeyboard, layouts };
 }
 
 // What the model reads in each sample, including its one mistake.
@@ -294,7 +296,7 @@ try {
 
   // Loading, with an empty cache. The samples work before the camera does.
   await page.send("Page.navigate", { url });
-  await page.waitFor("modelStatus", /^(Samples are ready|Ready)/, 120);
+  await page.waitFor("modelStatus", /^(Letter model ready|Ready)/, 120);
   while (await page.evaluate(`document.getElementById("playSample").disabled`)) {
     await wait(20);
   }
@@ -395,7 +397,7 @@ try {
       medianMs: Number(modelTimes[Math.floor(modelTimes.length / 2)].toFixed(2)),
       p95Ms: Number(modelTimes[Math.floor(modelTimes.length * 0.95)].toFixed(2))
     },
-    ...(options.video ? { textRead: read } : { samplesReadAsExpected: samplesRead, keyboardStops }),
+    ...(options.video ? { textRead: read } : { samplesReadAsExpected: samplesRead, keyboardStops, layoutsThatFit: page.layouts }),
     statuses: [...new Set(frames.map(({ status }) => status))],
     requestsWhileLoading: loadRequests,
     requestsWhileCameraOn: all.length - loadRequests,

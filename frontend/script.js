@@ -24,6 +24,7 @@ const recognitionStatus = element("recognitionStatus");
 const suggestionBox = element("suggestions");
 const suggestionButtons = [0, 1, 2].map(index => element(`suggestion${index}`));
 const noSuggestions = element("noSuggestions");
+const sampleCredit = element("sampleCredit");
 const transcript = element("transcript");
 const transcriptStatus = element("transcriptStatus");
 const undoButton = element("undo");
@@ -53,6 +54,13 @@ const SAMPLE_TAIL_FRAMES = 15;
 
 // The hand on the empty stage: a B from the first sample.
 const POSTER = { sample: 0, frame: 61 };
+
+// A hint must hold this long before it replaces another, so screen readers are not
+// flooded when a hand comes and goes.
+const HINT_MS = 600;
+
+// Waits before a failed download of the samples or the word list is tried again.
+const RETRY_WAITS_MS = [3000, 10000, 30000];
 
 // Suggestions do not change under a pointer that moved this recently.
 const HOLD_SUGGESTIONS_MS = 2500;
@@ -95,6 +103,7 @@ let suggester = null;
 let spelled = []; // The letters read since the last space, with their confidence.
 let offered = null; // The word that the shown suggestions belong to.
 let holdSuggestionsUntil = 0;
+let hint = { text: "", since: 0 };
 
 // --- Showing things ---
 
@@ -215,6 +224,17 @@ function showSampleHand(sample, frame, { alone = false } = {}) {
   });
 }
 
+function showHint(text) {
+  const now = performance.now();
+
+  if (hint.text !== text) {
+    hint = { text, since: now };
+  }
+  if (now - hint.since >= HINT_MS) {
+    setText(recognitionStatus, text);
+  }
+}
+
 // A still hand on the empty stage.
 function showPoster() {
   draw(() => {
@@ -313,6 +333,19 @@ function once(load) {
   );
 }
 
+// For files that no button asks for again.
+async function keepTrying(load) {
+  for (const wait of [...RETRY_WAITS_MS, null]) {
+    if (await load()) {
+      return true;
+    }
+    if (wait !== null) {
+      await new Promise(resolve => setTimeout(resolve, wait));
+    }
+  }
+  return false;
+}
+
 async function download(name, signal) {
   const response = await fetch(asset(name), { signal });
 
@@ -338,7 +371,9 @@ const loadSamples = once(async () => {
       return size === 3 ? { x: x / scale, y: y / scale, z: z / scale } : { x: x / scale, y: y / scale };
     }
   );
-  const stored = await (await download("samples/samples.json")).json();
+  const stored = await withTimeout(
+    async signal => (await download("samples/samples.json", signal)).json()
+  );
 
   samples = stored.map(({ signed, aspect, frames }) => ({
     signed,
@@ -357,10 +392,10 @@ const loadSamples = once(async () => {
 });
 
 const loadWords = once(async () => {
-  const [words, confusions] = await Promise.all([
-    download("words/english.txt").then(response => response.text()),
-    download("words/confusions.json").then(response => response.json())
-  ]);
+  const [words, confusions] = await withTimeout(signal => Promise.all([
+    download("words/english.txt", signal).then(response => response.text()),
+    download("words/confusions.json", signal).then(response => response.json())
+  ]));
 
   suggester = createSuggester(words.trim().split(/\s+/), confusions);
   showSuggestions();
@@ -395,12 +430,12 @@ async function loadModel() {
   const lettersReady = await loadLetters();
 
   if (lettersReady && !recognizer) {
-    setText(modelStatus, "Samples are ready. Loading the hand finder for the camera…");
+    setText(modelStatus, "Letter model ready. Loading the hand finder for the camera…");
   }
   const ready = lettersReady && await loadHands();
 
   setText(modelStatus, ready
-    ? "Ready. Everything is loaded."
+    ? "Ready"
     : browserUnsupported
       ? UNSUPPORTED_MESSAGE
       : "Loading failed. Start the camera to try again.");
@@ -472,7 +507,7 @@ async function recognizeFrame(session) {
         aspect: canvas.width / canvas.height
       });
       setText(errorMessage, "");
-      setText(recognitionStatus, HINTS[result.status] ?? HINTS.no_hand);
+      showHint(HINTS[result.status] ?? HINTS.no_hand);
       draw(() => drawHands(handOverlay, result.hands, canvas.width, canvas.height));
     }
   } catch (error) {
@@ -511,6 +546,8 @@ async function recognizeFrame(session) {
 function stop() {
   generation++;
   source = null;
+  isStarting = false;
+  hint = { text: "", since: 0 };
 
   clearTimeout(frameTimer);
   frameTimer = null;
@@ -600,8 +637,11 @@ async function startCamera() {
     setText(errorMessage, CAMERA_ERRORS[error.name] ||
       "The camera could not be started. Use https or localhost, and check its permission.");
   } finally {
-    isStarting = false;
-    showControls();
+    // After Stop, a newer start may already be waiting for permission.
+    if (session === generation) {
+      isStarting = false;
+      showControls();
+    }
   }
 }
 
@@ -745,11 +785,24 @@ showText();
 // The samples and the letter model come first. The large hand finder waits for them,
 // and for the camera button when the visitor asked to save data.
 (async () => {
-  const words = Promise.all([loadSamples(), loadLetters()]).then(loadWords);
+  keepTrying(loadSamples).then(worked => {
+    if (!worked) {
+      setText(sampleCredit, "The samples could not be loaded. Reload the page to try again.");
+    }
+  });
+
+  const letters = loadLetters();
+
+  letters.then(() => keepTrying(loadWords)).then(worked => {
+    if (!worked) {
+      setText(noSuggestions, "Suggestions could not be loaded. Reload the page to try again.");
+    }
+  });
 
   if (navigator.connection?.saveData) {
-    await words;
-    setText(modelStatus, "Samples are ready. Starting the camera downloads 19 MB more.");
+    setText(modelStatus, await letters
+      ? "Letter model ready. Starting the camera downloads 19 MB more."
+      : "Loading failed. Start the camera to try again.");
   } else {
     loadModel();
   }

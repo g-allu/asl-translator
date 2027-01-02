@@ -66,7 +66,7 @@ function scores(pairsOfText) {
 
 // The page's text for one clip. Frames without news are left out, because the
 // builder only reacts to characters, to a hand, and to time without one.
-function pageText(clip, { mode = "letters", pauseMs = PAUSE_MS, keep = () => true } = {}) {
+function pageText(clip, { mode = "letters", pauseMs = PAUSE_MS, keep = () => true, whole = false } = {}) {
   const builder = createWordBuilder({ pauseMs });
   const visible = time => clip.hand.some(([first, last]) => first <= time && time <= last);
   const frames = clip.runs[mode].filter(keep).map(([time, added]) => ({ time, added }));
@@ -81,7 +81,8 @@ function pageText(clip, { mode = "letters", pauseMs = PAUSE_MS, keep = () => tru
   for (const { time, added = null } of frames) {
     builder.push({ time, added, seen: visible(time) });
   }
-  return builder.text.toLowerCase().trim();
+  const text = builder.text.toLowerCase();
+  return whole ? text : text.trim();
 }
 
 const score = (clips, options) => scores(clips.map(clip => [clip.text, pageText(clip, options)]));
@@ -103,9 +104,9 @@ report.allCharacters = {
   withThePagesSpaces: score(events.clips, { mode: "all" })
 };
 const signers = [...new Set(words.map(({ signer }) => signer))].sort();
-report.defaultCharactersBySigner = Object.fromEntries(
-  signers.map(signer => [signer, score(words.filter(clip => clip.signer === signer)).characterErrorRate])
-);
+report.defaultCharactersErrorOfEachSigner = signers
+  .map(signer => score(words.filter(clip => clip.signer === signer)).characterErrorRate)
+  .sort((a, b) => a - b);
 
 // --- Spaces from pauses ---
 
@@ -115,6 +116,22 @@ report.spacesFromPauses = Object.fromEntries([
 ].map(([name, clips]) => [name, Object.fromEntries(
   [Infinity, 400, 600, 800, 1000, 1500].map(pauseMs => [pauseMs === Infinity ? "off" : pauseMs, score(clips, { pauseMs })])
 )]));
+
+// A rule the page does not use: also add a space after this long without a new
+// character, even if the hand is still there.
+function withStillPauses(clip, stillMs) {
+  let text = "", before = null;
+  for (const [time, character] of clip.runs.letters) {
+    if (before !== null && time - before >= stillMs && !text.endsWith(" ")) text += " ";
+    if (character !== " " || (text && !text.endsWith(" "))) text += character;
+    if (character !== " ") before = time;
+  }
+  return [clip.text, text.trim()];
+}
+report.spacesWhileTheHandIsStill = Object.fromEntries([1000, 1500, 2000, 3000].map(stillMs => [stillMs, {
+  realPhrases: scores(words.map(clip => withStillPauses(clip, stillMs))).characterErrorRate,
+  madeUpHeldLetters: scores(events.held_letters.map(clip => withStillPauses(clip, stillMs))).characterErrorRate
+}]));
 
 // --- Guards against letters that nobody signed ---
 
@@ -210,8 +227,8 @@ function readWords(truth, read) {
   return found;
 }
 
-// Costs that treat every mistake alike, for comparison.
-const alike = {
+// For comparison: one cost for every wrong letter, one for missed, and one for extra letters.
+const sameForAllLetters = {
   signed: [...LETTERS].map((_, row) => Float64Array.from({ length: 27 }, (_, column) => column === row ? 0.05 : column === 26 ? 3 : 4)),
   extra: new Float64Array(26).fill(5)
 };
@@ -226,7 +243,10 @@ function suggestions(clips, options) {
   for (const clip of clips) {
     const { suggest } = made[clip.signer ?? ""] ??= createSuggester(wordList, confusions(clip.signer), options);
     const read = pageText(clip);
-    for (const [signed, letters] of readWords(clip.text, read)) {
+    // Like the page: a last word without a space after it may still go on.
+    const open = !pageText(clip, { whole: true }).endsWith(" ");
+    const found = readWords(clip.text, read);
+    for (const [at, [signed, letters]] of found.entries()) {
       result.words++;
       if (letters !== null && known.has(signed) && signed.length >= 5 && letters.length >= 4) {
         result.halfSpelled.words++;
@@ -238,7 +258,7 @@ function suggestions(clips, options) {
         result.misread++;
         result.misreadInWordList += known.has(signed);
         const start = performance.now();
-        const offered = suggest(letters);
+        const offered = suggest(letters, { unfinished: open && at === found.length - 1 });
         times.push(performance.now() - start);
         result.firstSuggestion += offered[0] === signed;
         result.oneOfThree += offered.includes(signed);
@@ -266,9 +286,11 @@ function suggestions(clips, options) {
 report.suggestions = {
   note: "Words whose spaces were read right can be corrected. Confusions always come from other signers.",
   names_and_places: suggestions(words),
-  names_and_places_if_all_mistakes_cost_the_same: suggestions(words, { costs: alike }),
+  names_and_places_with_the_same_costs_for_all_letters: suggestions(words, { costs: sameForAllLetters }),
+  names_and_places_without_word_frequency: suggestions(words, { frequencyWeight: 0 }),
   common_words_made_up: suggestions(events.common_words),
-  common_words_made_up_if_all_mistakes_cost_the_same: suggestions(events.common_words, { costs: alike })
+  common_words_made_up_without_word_frequency: suggestions(events.common_words, { frequencyWeight: 0 }),
+  common_words_made_up_with_the_same_costs_for_all_letters: suggestions(events.common_words, { costs: sameForAllLetters })
 };
 
 const output = path.join(ROOT, "reports/word-building/validation.json");

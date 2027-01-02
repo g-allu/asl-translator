@@ -281,3 +281,24 @@ test("Keyboard navigation and frontend assets are present", () => {
     /name=["']viewport["']/
   );
 });
+
+// The pairs of text and background that the page uses.
+test("Text colors have at least WCAG AA contrast", () => {
+  const color = name => css.match(new RegExp(`--${name}: #([0-9a-f]{6})`))[1].match(/../g)
+    .map(part => parseInt(part, 16) / 255)
+    .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  const light = name => color(name).reduce((sum, value, at) => sum + value * [0.2126, 0.7152, 0.0722][at], 0);
+  const contrast = (...pair) => {
+    const [low, high] = pair.map(light).sort((a, b) => a - b);
+    return (high + 0.05) / (low + 0.05);
+  };
+
+  for (const [text, background, least] of [
+    ["on-backdrop", "backdrop", 4.5], ["on-backdrop-soft", "backdrop", 4.5], ["hand", "backdrop", 4.5],
+    ["on-backdrop-soft", "backdrop-deep", 4.5], ["on-backdrop-soft", "ink", 4.5], ["ink", "hand", 4.5],
+    ["ink", "paper", 4.5], ["ink-soft", "paper", 4.5], ["ink", "mist", 4.5],
+    ["line", "paper", 3], ["line", "mist", 3]
+  ]) {
+    assert.ok(contrast(text, background) >= least, `${text} on ${background}: ${contrast(text, background)}`);
+  }
+});
