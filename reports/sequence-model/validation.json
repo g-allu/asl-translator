@@ -1,0 +1,2502 @@
+{
+  "model_sha256": "7238878af01bf980942e6379859ddd47d6f220d95c31464d10468bf5fb8c9245",
+  "split": "validation",
+  "clips": 4500,
+  "signers": 15,
+  "phrases_also_in_test": 332,
+  "clips_with_those_phrases": 439,
+  "fluent_clips": {
+    "sequence_model": {
+      "all_characters": {
+        "clips": 4061,
+        "characters": 76222,
+        "character_error_rate": 0.1,
+        "correct": 70399,
+        "wrong": 2804,
+        "missed": 3019,
+        "extra": 1801
+      },
+      "letters_a_to_z_only": {
+        "clips": 4061,
+        "characters": 58234,
+        "character_error_rate": 0.0913,
+        "correct": 54395,
+        "wrong": 1635,
+        "missed": 2204,
+        "extra": 1477
+      },
+      "24_shared_letters_only": {
+        "clips": 4061,
+        "characters": 57623,
+        "character_error_rate": 0.0905,
+        "correct": 53835,
+        "wrong": 1565,
+        "missed": 2223,
+        "extra": 1427
+      },
+      "24_shared_letters_in_phrases_of_letters": {
+        "clips": 815,
+        "characters": 10261,
+        "character_error_rate": 0.0979,
+        "correct": 9458,
+        "wrong": 341,
+        "missed": 462,
+        "extra": 202
+      },
+      "24_shared_letters_in_phrases_of_letters_doubles_merged": {
+        "clips": 815,
+        "characters": 9839,
+        "character_error_rate": 0.0853,
+        "correct": 9169,
+        "wrong": 305,
+        "missed": 365,
+        "extra": 169
+      }
+    },
+    "sequence_model_letters_only": {
+      "all_characters": {
+        "clips": 4061,
+        "characters": 76222,
+        "character_error_rate": 0.2924,
+        "correct": 54574,
+        "wrong": 6121,
+        "missed": 15527,
+        "extra": 641
+      },
+      "letters_a_to_z_only": {
+        "clips": 4061,
+        "characters": 58234,
+        "character_error_rate": 0.146,
+        "correct": 54600,
+        "wrong": 1865,
+        "missed": 1769,
+        "extra": 4871
+      },
+      "24_shared_letters_only": {
+        "clips": 4061,
+        "characters": 57623,
+        "character_error_rate": 0.1375,
+        "correct": 54041,
+        "wrong": 1759,
+        "missed": 1823,
+        "extra": 4344
+      },
+      "24_shared_letters_in_phrases_of_letters": {
+        "clips": 815,
+        "characters": 10261,
+        "character_error_rate": 0.0944,
+        "correct": 9495,
+        "wrong": 347,
+        "missed": 419,
+        "extra": 203
+      },
+      "24_shared_letters_in_phrases_of_letters_doubles_merged": {
+        "clips": 815,
+        "characters": 9839,
+        "character_error_rate": 0.0819,
+        "correct": 9204,
+        "wrong": 309,
+        "missed": 326,
+        "extra": 171
+      }
+    },
+    "classifier_page_rule": {
+      "all_characters": {
+        "clips": 4061,
+        "characters": 76222,
+        "character_error_rate": 0.9468,
+        "correct": 4058,
+        "wrong": 1979,
+        "missed": 70185,
+        "extra": 0
+      },
+      "letters_a_to_z_only": {
+        "clips": 4061,
+        "characters": 58234,
+        "character_error_rate": 0.9327,
+        "correct": 3943,
+        "wrong": 2070,
+        "missed": 52221,
+        "extra": 24
+      },
+      "24_shared_letters_only": {
+        "clips": 4061,
+        "characters": 57623,
+        "character_error_rate": 0.932,
+        "correct": 3941,
+        "wrong": 2071,
+        "missed": 51611,
+        "extra": 25
+      },
+      "24_shared_letters_in_phrases_of_letters": {
+        "clips": 815,
+        "characters": 10261,
+        "character_error_rate": 0.9375,
+        "correct": 641,
+        "wrong": 103,
+        "missed": 9517,
+        "extra": 0
+      },
+      "24_shared_letters_in_phrases_of_letters_doubles_merged": {
+        "clips": 815,
+        "characters": 9839,
+        "character_error_rate": 0.9361,
+        "correct": 629,
+        "wrong": 101,
+        "missed": 9109,
+        "extra": 0
+      }
+    },
+    "classifier_tuned_rule": {
+      "all_characters": {
+        "clips": 4061,
+        "characters": 76222,
+        "character_error_rate": 0.6067,
+        "correct": 30661,
+        "wrong": 16056,
+        "missed": 29505,
+        "extra": 686
+      },
+      "letters_a_to_z_only": {
+        "clips": 4061,
+        "characters": 58234,
+        "character_error_rate": 0.5851,
+        "correct": 29005,
+        "wrong": 13554,
+        "missed": 15675,
+        "extra": 4844
+      },
+      "24_shared_letters_only": {
+        "clips": 4061,
+        "characters": 57623,
+        "character_error_rate": 0.5853,
+        "correct": 28961,
+        "wrong": 13376,
+        "missed": 15286,
+        "extra": 5066
+      },
+      "24_shared_letters_in_phrases_of_letters": {
+        "clips": 815,
+        "characters": 10261,
+        "character_error_rate": 0.4827,
+        "correct": 5520,
+        "wrong": 1308,
+        "missed": 3433,
+        "extra": 212
+      },
+      "24_shared_letters_in_phrases_of_letters_doubles_merged": {
+        "clips": 815,
+        "characters": 9839,
+        "character_error_rate": 0.4652,
+        "correct": 5497,
+        "wrong": 1287,
+        "missed": 3055,
+        "extra": 235
+      }
+    }
+  },
+  "signer_intervals_95": {
+    "sequence_model_all_characters": [
+      0.0819,
+      0.1174
+    ],
+    "difference_to_page_rule_24_letters": [
+      -0.8551,
+      -0.8271
+    ],
+    "difference_to_tuned_rule_24_letters": [
+      -0.5321,
+      -0.4611
+    ]
+  },
+  "by_signer": {
+    "sequence_model": {
+      "001e": 0.0752,
+      "1c15": 0.0431,
+      "28d4": 0.0352,
+      "2b19": 0.1243,
+      "4e6b": 0.0723,
+      "5ce0": 0.1012,
+      "661f": 0.0419,
+      "a459": 0.0662,
+      "aeed": 0.1075,
+      "c28d": 0.1503,
+      "c6e5": 0.0891,
+      "d516": 0.1357,
+      "d5fd": 0.1185,
+      "ebdb": 0.1313,
+      "f896": 0.0753
+    },
+    "classifier_tuned_rule": {
+      "001e": 0.5393,
+      "1c15": 0.5,
+      "28d4": 0.4213,
+      "2b19": 0.5558,
+      "4e6b": 0.5976,
+      "5ce0": 0.7143,
+      "661f": 0.5087,
+      "a459": 0.5082,
+      "aeed": 0.7396,
+      "c28d": 0.6329,
+      "c6e5": 0.6715,
+      "d516": 0.6067,
+      "d5fd": 0.6157,
+      "ebdb": 0.6293,
+      "f896": 0.5123
+    }
+  },
+  "left_handed_clips": {
+    "clips": 312,
+    "characters": 5630,
+    "character_error_rate": 0.0872,
+    "correct": 5262,
+    "wrong": 110,
+    "missed": 258,
+    "extra": 123
+  },
+  "per_character": {
+    "sequence_model": {
+      " ": {
+        "count": 4651,
+        "recall": 0.8033,
+        "precision": 0.8539,
+        "mistakes": {
+          "missed": 753,
+          "o": 17,
+          "a": 16
+        }
+      },
+      "!": {
+        "count": 1,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "1": 1
+        }
+      },
+      "#": {
+        "count": 2,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "-": 1,
+          "o": 1
+        }
+      },
+      "%": {
+        "count": 16,
+        "recall": 0.875,
+        "precision": 0.7778,
+        "mistakes": {
+          "c": 1,
+          "o": 1
+        }
+      },
+      "&": {
+        "count": 7,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "a": 2,
+          "z": 2,
+          ".": 2
+        }
+      },
+      "(": {
+        "count": 3,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 2,
+          "q": 1
+        }
+      },
+      ")": {
+        "count": 3,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "-": 1,
+          "/": 1,
+          "z": 1
+        }
+      },
+      "+": {
+        "count": 21,
+        "recall": 0.0952,
+        "precision": 1.0,
+        "mistakes": {
+          "missed": 5,
+          " ": 3,
+          "t": 3
+        }
+      },
+      ",": {
+        "count": 7,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "x": 2,
+          "1": 2,
+          "?": 1
+        }
+      },
+      "-": {
+        "count": 878,
+        "recall": 0.9282,
+        "precision": 0.8936,
+        "mistakes": {
+          "missed": 20,
+          ".": 13,
+          "z": 9
+        }
+      },
+      ".": {
+        "count": 1909,
+        "recall": 0.9529,
+        "precision": 0.9629,
+        "mistakes": {
+          "missed": 32,
+          "_": 18,
+          "t": 10
+        }
+      },
+      "/": {
+        "count": 1422,
+        "recall": 0.9543,
+        "precision": 0.9735,
+        "mistakes": {
+          "missed": 53,
+          "r": 1,
+          "y": 1
+        }
+      },
+      "0": {
+        "count": 754,
+        "recall": 0.8846,
+        "precision": 0.9251,
+        "mistakes": {
+          "o": 44,
+          "missed": 27,
+          "f": 3
+        }
+      },
+      "1": {
+        "count": 1075,
+        "recall": 0.9163,
+        "precision": 0.9471,
+        "mistakes": {
+          "missed": 38,
+          "d": 30,
+          "t": 3
+        }
+      },
+      "2": {
+        "count": 998,
+        "recall": 0.8938,
+        "precision": 0.9093,
+        "mistakes": {
+          "v": 45,
+          "missed": 35,
+          "u": 5
+        }
+      },
+      "3": {
+        "count": 909,
+        "recall": 0.9582,
+        "precision": 0.9646,
+        "mistakes": {
+          "missed": 26,
+          "o": 3,
+          "5": 2
+        }
+      },
+      "4": {
+        "count": 871,
+        "recall": 0.9621,
+        "precision": 0.9778,
+        "mistakes": {
+          "missed": 19,
+          "6": 4,
+          "w": 3
+        }
+      },
+      "5": {
+        "count": 885,
+        "recall": 0.9751,
+        "precision": 0.9432,
+        "mistakes": {
+          "missed": 16,
+          "9": 2,
+          "3": 1
+        }
+      },
+      "6": {
+        "count": 836,
+        "recall": 0.8325,
+        "precision": 0.8345,
+        "mistakes": {
+          "w": 102,
+          "missed": 25,
+          "2": 4
+        }
+      },
+      "7": {
+        "count": 796,
+        "recall": 0.9673,
+        "precision": 0.9735,
+        "mistakes": {
+          "missed": 10,
+          "8": 3,
+          "1": 3
+        }
+      },
+      "8": {
+        "count": 815,
+        "recall": 0.9583,
+        "precision": 0.9726,
+        "mistakes": {
+          "missed": 17,
+          "9": 5,
+          "d": 3
+        }
+      },
+      "9": {
+        "count": 783,
+        "recall": 0.9055,
+        "precision": 0.9172,
+        "mistakes": {
+          "f": 51,
+          "missed": 20,
+          " ": 1
+        }
+      },
+      ":": {
+        "count": 138,
+        "recall": 0.8913,
+        "precision": 0.984,
+        "mistakes": {
+          "missed": 8,
+          "k": 2,
+          "p": 2
+        }
+      },
+      "=": {
+        "count": 35,
+        "recall": 0.4857,
+        "precision": 0.85,
+        "mistakes": {
+          "h": 4,
+          "p": 3,
+          "e": 2
+        }
+      },
+      "?": {
+        "count": 33,
+        "recall": 0.5758,
+        "precision": 0.7917,
+        "mistakes": {
+          "z": 9,
+          "e": 1,
+          ".": 1
+        }
+      },
+      "_": {
+        "count": 139,
+        "recall": 0.5755,
+        "precision": 0.6667,
+        "mistakes": {
+          "-": 34,
+          "missed": 8,
+          " ": 5
+        }
+      },
+      "a": {
+        "count": 5694,
+        "recall": 0.97,
+        "precision": 0.9545,
+        "mistakes": {
+          "missed": 91,
+          "s": 17,
+          "y": 11
+        }
+      },
+      "b": {
+        "count": 1088,
+        "recall": 0.9642,
+        "precision": 0.9554,
+        "mistakes": {
+          "missed": 24,
+          " ": 4,
+          "c": 3
+        }
+      },
+      "c": {
+        "count": 2634,
+        "recall": 0.9609,
+        "precision": 0.9594,
+        "mistakes": {
+          "missed": 69,
+          " ": 6,
+          "b": 4
+        }
+      },
+      "d": {
+        "count": 1938,
+        "recall": 0.9438,
+        "precision": 0.9472,
+        "mistakes": {
+          "missed": 44,
+          "k": 18,
+          "1": 7
+        }
+      },
+      "e": {
+        "count": 5678,
+        "recall": 0.8947,
+        "precision": 0.9691,
+        "mistakes": {
+          "missed": 310,
+          "o": 158,
+          "a": 23
+        }
+      },
+      "f": {
+        "count": 724,
+        "recall": 0.9116,
+        "precision": 0.898,
+        "mistakes": {
+          "9": 35,
+          "missed": 18,
+          " ": 5
+        }
+      },
+      "g": {
+        "count": 1277,
+        "recall": 0.9287,
+        "precision": 0.9603,
+        "mistakes": {
+          "missed": 34,
+          "l": 17,
+          "p": 15
+        }
+      },
+      "h": {
+        "count": 1816,
+        "recall": 0.9714,
+        "precision": 0.9682,
+        "mistakes": {
+          "missed": 36,
+          "p": 5,
+          " ": 4
+        }
+      },
+      "i": {
+        "count": 3581,
+        "recall": 0.943,
+        "precision": 0.9657,
+        "mistakes": {
+          "missed": 76,
+          "y": 63,
+          "j": 17
+        }
+      },
+      "j": {
+        "count": 332,
+        "recall": 0.9488,
+        "precision": 0.8654,
+        "mistakes": {
+          "missed": 7,
+          "i": 5,
+          "a": 1
+        }
+      },
+      "k": {
+        "count": 978,
+        "recall": 0.9601,
+        "precision": 0.9206,
+        "mistakes": {
+          "missed": 20,
+          "u": 5,
+          "l": 2
+        }
+      },
+      "l": {
+        "count": 3220,
+        "recall": 0.9351,
+        "precision": 0.9516,
+        "mistakes": {
+          "missed": 158,
+          " ": 6,
+          "i": 5
+        }
+      },
+      "m": {
+        "count": 2115,
+        "recall": 0.9537,
+        "precision": 0.9596,
+        "mistakes": {
+          "missed": 59,
+          "n": 11,
+          "o": 9
+        }
+      },
+      "n": {
+        "count": 3695,
+        "recall": 0.9502,
+        "precision": 0.9691,
+        "mistakes": {
+          "missed": 93,
+          "t": 13,
+          "r": 10
+        }
+      },
+      "o": {
+        "count": 4484,
+        "recall": 0.9313,
+        "precision": 0.9168,
+        "mistakes": {
+          "missed": 175,
+          "0": 28,
+          "e": 23
+        }
+      },
+      "p": {
+        "count": 1414,
+        "recall": 0.9484,
+        "precision": 0.9384,
+        "mistakes": {
+          "missed": 41,
+          "k": 15,
+          "h": 3
+        }
+      },
+      "q": {
+        "count": 74,
+        "recall": 0.8649,
+        "precision": 0.7619,
+        "mistakes": {
+          "missed": 4,
+          "p": 3,
+          "g": 2
+        }
+      },
+      "r": {
+        "count": 4307,
+        "recall": 0.8911,
+        "precision": 0.9484,
+        "mistakes": {
+          "missed": 183,
+          "u": 182,
+          "v": 16
+        }
+      },
+      "s": {
+        "count": 3443,
+        "recall": 0.9286,
+        "precision": 0.9685,
+        "mistakes": {
+          "missed": 135,
+          "a": 61,
+          "e": 11
+        }
+      },
+      "t": {
+        "count": 3751,
+        "recall": 0.9445,
+        "precision": 0.9696,
+        "mistakes": {
+          "missed": 118,
+          "-": 11,
+          "n": 10
+        }
+      },
+      "u": {
+        "count": 1608,
+        "recall": 0.8626,
+        "precision": 0.834,
+        "mistakes": {
+          "missed": 98,
+          "r": 83,
+          "n": 5
+        }
+      },
+      "v": {
+        "count": 801,
+        "recall": 0.9101,
+        "precision": 0.8826,
+        "mistakes": {
+          "2": 38,
+          "missed": 15,
+          "r": 8
+        }
+      },
+      "w": {
+        "count": 2182,
+        "recall": 0.917,
+        "precision": 0.9067,
+        "mistakes": {
+          "6": 99,
+          "missed": 58,
+          " ": 5
+        }
+      },
+      "x": {
+        "count": 212,
+        "recall": 0.9717,
+        "precision": 0.9156,
+        "mistakes": {
+          "p": 2,
+          "missed": 2,
+          " ": 1
+        }
+      },
+      "y": {
+        "count": 909,
+        "recall": 0.9076,
+        "precision": 0.8749,
+        "mistakes": {
+          "i": 41,
+          "missed": 22,
+          "a": 6
+        }
+      },
+      "z": {
+        "count": 279,
+        "recall": 0.8817,
+        "precision": 0.7785,
+        "mistakes": {
+          "-": 13,
+          "missed": 10,
+          "d": 3
+        }
+      },
+      "~": {
+        "count": 1,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "%": 1
+        }
+      }
+    },
+    "classifier_page_rule": {
+      " ": {
+        "count": 4651,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 4477,
+          "w": 59,
+          "v": 33
+        }
+      },
+      "!": {
+        "count": 1,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 1
+        }
+      },
+      "#": {
+        "count": 2,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 2
+        }
+      },
+      "%": {
+        "count": 16,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 15,
+          "o": 1
+        }
+      },
+      "&": {
+        "count": 7,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 6,
+          "w": 1
+        }
+      },
+      "(": {
+        "count": 3,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 3
+        }
+      },
+      ")": {
+        "count": 3,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 1,
+          "x": 1,
+          "p": 1
+        }
+      },
+      "+": {
+        "count": 21,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 20,
+          "t": 1
+        }
+      },
+      ",": {
+        "count": 7,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 6,
+          "b": 1
+        }
+      },
+      "-": {
+        "count": 878,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 862,
+          "t": 12,
+          "d": 1
+        }
+      },
+      ".": {
+        "count": 1909,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 1889,
+          "t": 7,
+          "d": 3
+        }
+      },
+      "/": {
+        "count": 1422,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 1325,
+          "x": 18,
+          "h": 13
+        }
+      },
+      "0": {
+        "count": 754,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 726,
+          "f": 6,
+          "o": 5
+        }
+      },
+      "1": {
+        "count": 1075,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 1036,
+          "x": 11,
+          "f": 8
+        }
+      },
+      "2": {
+        "count": 998,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 958,
+          "v": 16,
+          "w": 7
+        }
+      },
+      "3": {
+        "count": 909,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 885,
+          "v": 11,
+          "w": 7
+        }
+      },
+      "4": {
+        "count": 871,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 838,
+          "w": 16,
+          "v": 5
+        }
+      },
+      "5": {
+        "count": 885,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 864,
+          "v": 5,
+          "w": 5
+        }
+      },
+      "6": {
+        "count": 836,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 815,
+          "w": 8,
+          "x": 5
+        }
+      },
+      "7": {
+        "count": 796,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 776,
+          "w": 6,
+          "f": 4
+        }
+      },
+      "8": {
+        "count": 815,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 796,
+          "w": 4,
+          "f": 4
+        }
+      },
+      "9": {
+        "count": 783,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 749,
+          "f": 13,
+          "v": 9
+        }
+      },
+      ":": {
+        "count": 138,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 137,
+          "v": 1
+        }
+      },
+      "=": {
+        "count": 35,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 27,
+          "h": 4,
+          "x": 2
+        }
+      },
+      "?": {
+        "count": 33,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 27,
+          "x": 5,
+          "p": 1
+        }
+      },
+      "_": {
+        "count": 139,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 135,
+          "x": 2,
+          "v": 2
+        }
+      },
+      "a": {
+        "count": 5694,
+        "recall": 0.0629,
+        "precision": 0.9446,
+        "mistakes": {
+          "missed": 5225,
+          "w": 22,
+          "v": 18
+        }
+      },
+      "b": {
+        "count": 1088,
+        "recall": 0.1048,
+        "precision": 0.8571,
+        "mistakes": {
+          "missed": 960,
+          "w": 8,
+          "f": 1
+        }
+      },
+      "c": {
+        "count": 2634,
+        "recall": 0.1093,
+        "precision": 0.9172,
+        "mistakes": {
+          "missed": 2305,
+          "w": 8,
+          "d": 6
+        }
+      },
+      "d": {
+        "count": 1938,
+        "recall": 0.1017,
+        "precision": 0.5952,
+        "mistakes": {
+          "missed": 1663,
+          "w": 17,
+          "f": 16
+        }
+      },
+      "e": {
+        "count": 5678,
+        "recall": 0.0208,
+        "precision": 1.0,
+        "mistakes": {
+          "missed": 5344,
+          "w": 67,
+          "f": 34
+        }
+      },
+      "f": {
+        "count": 724,
+        "recall": 0.1823,
+        "precision": 0.3308,
+        "mistakes": {
+          "missed": 583,
+          "x": 2,
+          "a": 1
+        }
+      },
+      "g": {
+        "count": 1277,
+        "recall": 0.1034,
+        "precision": 0.6226,
+        "mistakes": {
+          "missed": 1106,
+          "w": 7,
+          "v": 6
+        }
+      },
+      "h": {
+        "count": 1816,
+        "recall": 0.1608,
+        "precision": 0.7871,
+        "mistakes": {
+          "missed": 1492,
+          "f": 7,
+          "w": 6
+        }
+      },
+      "i": {
+        "count": 3581,
+        "recall": 0.0399,
+        "precision": 0.8512,
+        "mistakes": {
+          "missed": 3394,
+          "w": 10,
+          "x": 10
+        }
+      },
+      "j": {
+        "count": 332,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 325,
+          "w": 3,
+          "p": 1
+        }
+      },
+      "k": {
+        "count": 978,
+        "recall": 0.1217,
+        "precision": 0.838,
+        "mistakes": {
+          "missed": 834,
+          "w": 7,
+          "p": 4
+        }
+      },
+      "l": {
+        "count": 3220,
+        "recall": 0.0901,
+        "precision": 0.9034,
+        "mistakes": {
+          "missed": 2858,
+          "w": 21,
+          "f": 13
+        }
+      },
+      "m": {
+        "count": 2115,
+        "recall": 0.0208,
+        "precision": 0.8,
+        "mistakes": {
+          "missed": 2019,
+          "d": 11,
+          "w": 8
+        }
+      },
+      "n": {
+        "count": 3695,
+        "recall": 0.0566,
+        "precision": 0.9457,
+        "mistakes": {
+          "missed": 3395,
+          "w": 21,
+          "f": 14
+        }
+      },
+      "o": {
+        "count": 4484,
+        "recall": 0.0361,
+        "precision": 0.7902,
+        "mistakes": {
+          "missed": 4236,
+          "w": 18,
+          "x": 15
+        }
+      },
+      "p": {
+        "count": 1414,
+        "recall": 0.1768,
+        "precision": 0.731,
+        "mistakes": {
+          "missed": 1151,
+          "x": 3,
+          "v": 2
+        }
+      },
+      "q": {
+        "count": 74,
+        "recall": 0.0541,
+        "precision": 0.093,
+        "mistakes": {
+          "missed": 69,
+          "b": 1
+        }
+      },
+      "r": {
+        "count": 4307,
+        "recall": 0.0272,
+        "precision": 0.9435,
+        "mistakes": {
+          "missed": 4094,
+          "w": 25,
+          "v": 15
+        }
+      },
+      "s": {
+        "count": 3443,
+        "recall": 0.034,
+        "precision": 0.959,
+        "mistakes": {
+          "missed": 3258,
+          "x": 10,
+          "t": 10
+        }
+      },
+      "t": {
+        "count": 3751,
+        "recall": 0.0762,
+        "precision": 0.7259,
+        "mistakes": {
+          "missed": 3325,
+          "w": 40,
+          "v": 26
+        }
+      },
+      "u": {
+        "count": 1608,
+        "recall": 0.0149,
+        "precision": 0.6486,
+        "mistakes": {
+          "missed": 1551,
+          "w": 7,
+          "f": 5
+        }
+      },
+      "v": {
+        "count": 801,
+        "recall": 0.1386,
+        "precision": 0.2906,
+        "mistakes": {
+          "missed": 678,
+          "w": 3,
+          "f": 2
+        }
+      },
+      "w": {
+        "count": 2182,
+        "recall": 0.2269,
+        "precision": 0.5222,
+        "mistakes": {
+          "missed": 1660,
+          "g": 6,
+          "p": 4
+        }
+      },
+      "x": {
+        "count": 212,
+        "recall": 0.1745,
+        "precision": 0.1457,
+        "mistakes": {
+          "missed": 165,
+          "f": 3,
+          "h": 2
+        }
+      },
+      "y": {
+        "count": 909,
+        "recall": 0.0209,
+        "precision": 0.8636,
+        "mistakes": {
+          "missed": 855,
+          "f": 7,
+          "w": 7
+        }
+      },
+      "z": {
+        "count": 279,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 263,
+          "x": 4,
+          "h": 3
+        }
+      },
+      "~": {
+        "count": 1,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 1
+        }
+      }
+    },
+    "classifier_tuned_rule": {
+      " ": {
+        "count": 4651,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 2723,
+          "w": 424,
+          "v": 265
+        }
+      },
+      "!": {
+        "count": 1,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "x": 1
+        }
+      },
+      "#": {
+        "count": 2,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "p": 1,
+          "o": 1
+        }
+      },
+      "%": {
+        "count": 16,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "o": 5,
+          "v": 3,
+          "h": 2
+        }
+      },
+      "&": {
+        "count": 7,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "h": 2,
+          "r": 1,
+          "p": 1
+        }
+      },
+      "(": {
+        "count": 3,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "w": 1,
+          "x": 1,
+          "p": 1
+        }
+      },
+      ")": {
+        "count": 3,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "k": 1,
+          "missed": 1,
+          "x": 1
+        }
+      },
+      "+": {
+        "count": 21,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 7,
+          "t": 4,
+          "p": 4
+        }
+      },
+      ",": {
+        "count": 7,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "g": 2,
+          "w": 2,
+          "p": 2
+        }
+      },
+      "-": {
+        "count": 878,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 416,
+          "t": 214,
+          "x": 80
+        }
+      },
+      ".": {
+        "count": 1909,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 1024,
+          "t": 346,
+          "x": 107
+        }
+      },
+      "/": {
+        "count": 1422,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 606,
+          "h": 271,
+          "d": 129
+        }
+      },
+      "0": {
+        "count": 754,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 318,
+          "w": 87,
+          "o": 77
+        }
+      },
+      "1": {
+        "count": 1075,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 575,
+          "x": 114,
+          "w": 84
+        }
+      },
+      "2": {
+        "count": 998,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 537,
+          "v": 139,
+          "w": 97
+        }
+      },
+      "3": {
+        "count": 909,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 547,
+          "w": 108,
+          "v": 78
+        }
+      },
+      "4": {
+        "count": 871,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 518,
+          "w": 102,
+          "v": 48
+        }
+      },
+      "5": {
+        "count": 885,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 548,
+          "w": 74,
+          "f": 55
+        }
+      },
+      "6": {
+        "count": 836,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 491,
+          "w": 91,
+          "v": 48
+        }
+      },
+      "7": {
+        "count": 796,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 473,
+          "w": 80,
+          "v": 63
+        }
+      },
+      "8": {
+        "count": 815,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 495,
+          "w": 70,
+          "f": 49
+        }
+      },
+      "9": {
+        "count": 783,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 414,
+          "f": 89,
+          "w": 86
+        }
+      },
+      ":": {
+        "count": 138,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 111,
+          "k": 7,
+          "p": 4
+        }
+      },
+      "=": {
+        "count": 35,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 11,
+          "h": 7,
+          "p": 6
+        }
+      },
+      "?": {
+        "count": 33,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "x": 13,
+          "p": 9,
+          "missed": 4
+        }
+      },
+      "_": {
+        "count": 139,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 60,
+          "g": 16,
+          "x": 15
+        }
+      },
+      "a": {
+        "count": 5694,
+        "recall": 0.7123,
+        "precision": 0.9395,
+        "mistakes": {
+          "missed": 1235,
+          "t": 67,
+          "k": 31
+        }
+      },
+      "b": {
+        "count": 1088,
+        "recall": 0.8143,
+        "precision": 0.725,
+        "mistakes": {
+          "missed": 141,
+          "c": 10,
+          "w": 9
+        }
+      },
+      "c": {
+        "count": 2634,
+        "recall": 0.773,
+        "precision": 0.7466,
+        "mistakes": {
+          "missed": 427,
+          "l": 30,
+          "d": 22
+        }
+      },
+      "d": {
+        "count": 1938,
+        "recall": 0.4262,
+        "precision": 0.3235,
+        "mistakes": {
+          "missed": 798,
+          "v": 85,
+          "p": 36
+        }
+      },
+      "e": {
+        "count": 5678,
+        "recall": 0.2846,
+        "precision": 0.9712,
+        "mistakes": {
+          "missed": 3024,
+          "o": 183,
+          "m": 159
+        }
+      },
+      "f": {
+        "count": 724,
+        "recall": 0.8826,
+        "precision": 0.3906,
+        "mistakes": {
+          "missed": 58,
+          "r": 4,
+          "c": 4
+        }
+      },
+      "g": {
+        "count": 1277,
+        "recall": 0.6727,
+        "precision": 0.5999,
+        "mistakes": {
+          "missed": 292,
+          "l": 29,
+          "p": 16
+        }
+      },
+      "h": {
+        "count": 1816,
+        "recall": 0.8453,
+        "precision": 0.681,
+        "mistakes": {
+          "missed": 216,
+          "d": 9,
+          "p": 7
+        }
+      },
+      "i": {
+        "count": 3581,
+        "recall": 0.6844,
+        "precision": 0.823,
+        "mistakes": {
+          "missed": 882,
+          "f": 32,
+          "d": 30
+        }
+      },
+      "j": {
+        "count": 332,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 152,
+          "i": 87,
+          "g": 18
+        }
+      },
+      "k": {
+        "count": 978,
+        "recall": 0.8262,
+        "precision": 0.5179,
+        "mistakes": {
+          "missed": 117,
+          "p": 11,
+          "v": 9
+        }
+      },
+      "l": {
+        "count": 3220,
+        "recall": 0.5972,
+        "precision": 0.8243,
+        "mistakes": {
+          "missed": 1019,
+          "d": 48,
+          "x": 44
+        }
+      },
+      "m": {
+        "count": 2115,
+        "recall": 0.2416,
+        "precision": 0.4364,
+        "mistakes": {
+          "missed": 1001,
+          "o": 135,
+          "n": 110
+        }
+      },
+      "n": {
+        "count": 3695,
+        "recall": 0.6409,
+        "precision": 0.8793,
+        "mistakes": {
+          "missed": 965,
+          "k": 82,
+          "d": 37
+        }
+      },
+      "o": {
+        "count": 4484,
+        "recall": 0.3671,
+        "precision": 0.6302,
+        "mistakes": {
+          "missed": 2048,
+          "d": 238,
+          "m": 115
+        }
+      },
+      "p": {
+        "count": 1414,
+        "recall": 0.6549,
+        "precision": 0.467,
+        "mistakes": {
+          "missed": 319,
+          "k": 74,
+          "h": 12
+        }
+      },
+      "q": {
+        "count": 74,
+        "recall": 0.473,
+        "precision": 0.1528,
+        "mistakes": {
+          "missed": 25,
+          "g": 7,
+          "x": 2
+        }
+      },
+      "r": {
+        "count": 4307,
+        "recall": 0.3736,
+        "precision": 0.8025,
+        "mistakes": {
+          "missed": 1926,
+          "u": 181,
+          "d": 140
+        }
+      },
+      "s": {
+        "count": 3443,
+        "recall": 0.5019,
+        "precision": 0.9422,
+        "mistakes": {
+          "missed": 1155,
+          "t": 79,
+          "m": 79
+        }
+      },
+      "t": {
+        "count": 3751,
+        "recall": 0.437,
+        "precision": 0.5941,
+        "mistakes": {
+          "missed": 1522,
+          "p": 77,
+          "x": 76
+        }
+      },
+      "u": {
+        "count": 1608,
+        "recall": 0.296,
+        "precision": 0.558,
+        "mistakes": {
+          "missed": 749,
+          "r": 177,
+          "k": 27
+        }
+      },
+      "v": {
+        "count": 801,
+        "recall": 0.8002,
+        "precision": 0.3314,
+        "mistakes": {
+          "missed": 127,
+          "k": 3,
+          "m": 3
+        }
+      },
+      "w": {
+        "count": 2182,
+        "recall": 0.4766,
+        "precision": 0.3829,
+        "mistakes": {
+          "missed": 861,
+          "d": 62,
+          "c": 42
+        }
+      },
+      "x": {
+        "count": 212,
+        "recall": 0.7311,
+        "precision": 0.097,
+        "mistakes": {
+          "missed": 36,
+          "d": 5,
+          "k": 3
+        }
+      },
+      "y": {
+        "count": 909,
+        "recall": 0.2772,
+        "precision": 0.7412,
+        "mistakes": {
+          "missed": 409,
+          "i": 144,
+          "a": 17
+        }
+      },
+      "z": {
+        "count": 279,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "missed": 119,
+          "x": 82,
+          "p": 42
+        }
+      },
+      "~": {
+        "count": 1,
+        "recall": 0.0,
+        "precision": null,
+        "mistakes": {
+          "b": 1
+        }
+      }
+    }
+  },
+  "text_shown_after_signing": {
+    "0_ms_after_signing": 0.1066,
+    "200_ms_after_signing": 0.1001,
+    "400_ms_after_signing": 0.0993,
+    "600_ms_after_signing": 0.0992,
+    "1000_ms_after_signing": 0.0994,
+    "last_character_after_signing_ended": {
+      "median_ms": -432,
+      "p90_ms": 28
+    }
+  },
+  "characters_before_signing": {
+    "sequence_model": {
+      "minutes_before_signing": 18.32,
+      "characters": 50,
+      "per_minute": 2.73
+    },
+    "sequence_model_letters_only": {
+      "minutes_before_signing": 18.32,
+      "characters": 48,
+      "per_minute": 2.62
+    },
+    "classifier_page_rule": {
+      "minutes_before_signing": 18.32,
+      "characters": 86,
+      "per_minute": 4.69
+    },
+    "classifier_tuned_rule": {
+      "minutes_before_signing": 18.32,
+      "characters": 303,
+      "per_minute": 16.54
+    }
+  },
+  "clips_without_any_hand": {
+    "clips": 2,
+    "sequence_model": 0,
+    "sequence_model_letters_only": 0,
+    "classifier_page_rule": 0,
+    "classifier_tuned_rule": 0
+  },
+  "changed_speed_24_letters": {
+    "clips": 200,
+    "as_recorded": {
+      "sequence_model": 0.1022,
+      "sequence_model_letters_only": 0.1439,
+      "classifier_page_rule": 0.9303,
+      "classifier_tuned_rule": 0.6085
+    },
+    "10_frames_per_second_uneven": {
+      "sequence_model": 0.1265,
+      "sequence_model_letters_only": 0.1737,
+      "classifier_page_rule": 0.9279,
+      "classifier_tuned_rule": 0.6769
+    },
+    "7.5_frames_per_second_uneven": {
+      "sequence_model": 0.1696,
+      "sequence_model_letters_only": 0.213,
+      "classifier_page_rule": 0.9272,
+      "classifier_tuned_rule": 0.7525
+    },
+    "2_times_slower": {
+      "sequence_model": 0.1118,
+      "sequence_model_letters_only": 0.1556,
+      "classifier_page_rule": 0.7535,
+      "classifier_tuned_rule": 0.6981
+    },
+    "3_times_slower": {
+      "sequence_model": 0.1285,
+      "sequence_model_letters_only": 0.1774,
+      "classifier_page_rule": 0.6438,
+      "classifier_tuned_rule": 0.826
+    }
+  },
+  "long_streams_without_spaces": {
+    "streams": 15,
+    "clips_each": 20,
+    "minutes": 40.3,
+    "one_stream": 0.0987,
+    "same_clips_alone": 0.0955
+  },
+  "held_letters": {
+    "note": "Random letters from still photos of the same split, blended into motion, with added shake.",
+    "held_0.5_to_2_seconds": {
+      "errors": {
+        "sequence_model": {
+          "clips": 150,
+          "characters": 900,
+          "character_error_rate": 0.0411,
+          "correct": 863,
+          "wrong": 34,
+          "missed": 3,
+          "extra": 0
+        },
+        "sequence_model_letters_only": {
+          "clips": 150,
+          "characters": 900,
+          "character_error_rate": 0.0411,
+          "correct": 863,
+          "wrong": 33,
+          "missed": 4,
+          "extra": 0
+        },
+        "classifier_page_rule": {
+          "clips": 150,
+          "characters": 900,
+          "character_error_rate": 0.0822,
+          "correct": 826,
+          "wrong": 19,
+          "missed": 55,
+          "extra": 0
+        },
+        "classifier_tuned_rule": {
+          "clips": 150,
+          "characters": 900,
+          "character_error_rate": 0.1022,
+          "correct": 834,
+          "wrong": 20,
+          "missed": 46,
+          "extra": 26
+        }
+      },
+      "doubles_merged": {
+        "sequence_model": 0.0431,
+        "sequence_model_letters_only": 0.0431,
+        "classifier_page_rule": 0.0384,
+        "classifier_tuned_rule": 0.0594
+      },
+      "delay": {
+        "sequence_model": {
+          "letters": 863,
+          "median_ms": 197,
+          "p90_ms": 266
+        },
+        "sequence_model_letters_only": {
+          "letters": 863,
+          "median_ms": 197,
+          "p90_ms": 266
+        },
+        "classifier_page_rule": {
+          "letters": 826,
+          "median_ms": 357,
+          "p90_ms": 443
+        },
+        "classifier_tuned_rule": {
+          "letters": 834,
+          "median_ms": 3,
+          "p90_ms": 67
+        }
+      }
+    },
+    "per_letter": {
+      "sequence_model": {
+        "1": {
+          "count": 0,
+          "recall": null,
+          "precision": 0.0,
+          "mistakes": {}
+        },
+        "a": {
+          "count": 41,
+          "recall": 0.9512,
+          "precision": 0.975,
+          "mistakes": {
+            "m": 2
+          }
+        },
+        "b": {
+          "count": 21,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mistakes": {}
+        },
+        "c": {
+          "count": 47,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mistakes": {}
+        },
+        "d": {
+          "count": 43,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mistakes": {}
+        },
+        "e": {
+          "count": 32,
+          "recall": 0.9062,
+          "precision": 1.0,
+          "mistakes": {
+            "m": 2,
+            "s": 1
+          }
+        },
+        "f": {
+          "count": 41,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mistakes": {}
+        },
+        "g": {
+          "count": 49,
+          "recall": 0.9796,
+          "precision": 0.8889,
+          "mistakes": {
+            "h": 1
+          }
+        },
+        "h": {
+          "count": 31,
+          "recall": 0.9032,
+          "precision": 0.9333,
+          "mistakes": {
+            "1": 1,
+            "missed": 1,
+            "g": 1
+          }
+        },
+        "i": {
+          "count": 41,
+          "recall": 1.0,
+          "precision": 0.9535,
+          "mistakes": {}
+        },
+        "k": {
+          "count": 38,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mistakes": {}
+        },
+        "l": {
+          "count": 35,
+          "recall": 0.9143,
+          "precision": 1.0,
+          "mistakes": {
+            "a": 1,
+            "w": 1,
+            "m": 1
+          }
+        },
+        "m": {
+          "count": 42,
+          "recall": 0.9762,
+          "precision": 0.7885,
+          "mistakes": {
+            "missed": 1
+          }
+        },
+        "n": {
+          "count": 40,
+          "recall": 0.925,
+          "precision": 1.0,
+          "mistakes": {
+            "m": 3
+          }
+        },
+        "o": {
+          "count": 22,
+          "recall": 0.9545,
+          "precision": 1.0,
+          "mistakes": {
+            "m": 1
+          }
+        },
+        "p": {
+          "count": 45,
+          "recall": 0.9111,
+          "precision": 1.0,
+          "mistakes": {
+            "g": 2,
+            "r": 1,
+            "q": 1
+          }
+        },
+        "q": {
+          "count": 44,
+          "recall": 0.8864,
+          "precision": 0.975,
+          "mistakes": {
+            "g": 3,
+            "missed": 1,
+            "h": 1
+          }
+        },
+        "r": {
+          "count": 42,
+          "recall": 1.0,
+          "precision": 0.913,
+          "mistakes": {}
+        },
+        "s": {
+          "count": 37,
+          "recall": 0.9459,
+          "precision": 0.9722,
+          "mistakes": {
+            "m": 2
+          }
+        },
+        "t": {
+          "count": 28,
+          "recall": 1.0,
+          "precision": 1.0,
+          "mistakes": {}
+        },
+        "u": {
+          "count": 32,
+          "recall": 0.9375,
+          "precision": 0.9375,
+          "mistakes": {
+            "r": 2
+          }
+        },
+        "v": {
+          "count": 36,
+          "recall": 0.9167,
+          "precision": 1.0,
+          "mistakes": {
+            "u": 2,
+            "r": 1
+          }
+        },
+        "w": {
+          "count": 39,
+          "recall": 1.0,
+          "precision": 0.975,
+          "mistakes": {}
+        },
+        "x": {
+          "count": 28,
+          "recall": 0.9286,
+          "precision": 1.0,
+          "mistakes": {
+            "z": 2
+          }
+        },
+        "y": {
+          "count": 46,
+          "recall": 0.9565,
+          "precision": 1.0,
+          "mistakes": {
+            "i": 2
+          }
+        },
+        "z": {
+          "count": 0,
+          "recall": null,
+          "precision": 0.0,
+          "mistakes": {}
+        }
+      },
+      "classifier_page_rule": {
+        "a": {
+          "count": 41,
+          "recall": 0.9512,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 2
+          }
+        },
+        "b": {
+          "count": 21,
+          "recall": 0.9524,
+          "precision": 0.9524,
+          "mistakes": {
+            "missed": 1
+          }
+        },
+        "c": {
+          "count": 47,
+          "recall": 0.8936,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 4,
+            "b": 1
+          }
+        },
+        "d": {
+          "count": 43,
+          "recall": 0.8837,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 5
+          }
+        },
+        "e": {
+          "count": 32,
+          "recall": 0.9062,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 1,
+            "s": 1,
+            "m": 1
+          }
+        },
+        "f": {
+          "count": 41,
+          "recall": 0.9512,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 2
+          }
+        },
+        "g": {
+          "count": 49,
+          "recall": 0.9592,
+          "precision": 0.9592,
+          "mistakes": {
+            "missed": 2
+          }
+        },
+        "h": {
+          "count": 31,
+          "recall": 0.9032,
+          "precision": 0.9333,
+          "mistakes": {
+            "missed": 2,
+            "g": 1
+          }
+        },
+        "i": {
+          "count": 41,
+          "recall": 1.0,
+          "precision": 0.9318,
+          "mistakes": {}
+        },
+        "k": {
+          "count": 38,
+          "recall": 0.9211,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 3
+          }
+        },
+        "l": {
+          "count": 35,
+          "recall": 0.8571,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 3,
+            "x": 1,
+            "m": 1
+          }
+        },
+        "m": {
+          "count": 42,
+          "recall": 0.9286,
+          "precision": 0.9286,
+          "mistakes": {
+            "missed": 3
+          }
+        },
+        "n": {
+          "count": 40,
+          "recall": 0.925,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 2,
+            "m": 1
+          }
+        },
+        "o": {
+          "count": 22,
+          "recall": 0.9091,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 2
+          }
+        },
+        "p": {
+          "count": 45,
+          "recall": 0.9111,
+          "precision": 1.0,
+          "mistakes": {
+            "q": 3,
+            "missed": 1
+          }
+        },
+        "q": {
+          "count": 44,
+          "recall": 0.9091,
+          "precision": 0.9302,
+          "mistakes": {
+            "h": 2,
+            "g": 1,
+            "missed": 1
+          }
+        },
+        "r": {
+          "count": 42,
+          "recall": 0.9524,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 2
+          }
+        },
+        "s": {
+          "count": 37,
+          "recall": 0.9189,
+          "precision": 0.9714,
+          "mistakes": {
+            "missed": 3
+          }
+        },
+        "t": {
+          "count": 28,
+          "recall": 0.9643,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 1
+          }
+        },
+        "u": {
+          "count": 32,
+          "recall": 0.9375,
+          "precision": 0.9375,
+          "mistakes": {
+            "missed": 2
+          }
+        },
+        "v": {
+          "count": 36,
+          "recall": 0.8611,
+          "precision": 0.9688,
+          "mistakes": {
+            "missed": 3,
+            "u": 2
+          }
+        },
+        "w": {
+          "count": 39,
+          "recall": 0.8462,
+          "precision": 1.0,
+          "mistakes": {
+            "missed": 5,
+            "v": 1
+          }
+        },
+        "x": {
+          "count": 28,
+          "recall": 0.9286,
+          "precision": 0.963,
+          "mistakes": {
+            "missed": 2
+          }
+        },
+        "y": {
+          "count": 46,
+          "recall": 0.8696,
+          "precision": 1.0,
+          "mistakes": {
+            "i": 3,
+            "missed": 3
+          }
+        }
+      }
+    },
+    "held_2_to_5_seconds": {
+      "errors": {
+        "sequence_model": {
+          "clips": 60,
+          "characters": 360,
+          "character_error_rate": 0.0222,
+          "correct": 352,
+          "wrong": 8,
+          "missed": 0,
+          "extra": 0
+        },
+        "sequence_model_letters_only": {
+          "clips": 60,
+          "characters": 360,
+          "character_error_rate": 0.0222,
+          "correct": 352,
+          "wrong": 7,
+          "missed": 1,
+          "extra": 0
+        },
+        "classifier_page_rule": {
+          "clips": 60,
+          "characters": 360,
+          "character_error_rate": 0.0639,
+          "correct": 337,
+          "wrong": 6,
+          "missed": 17,
+          "extra": 0
+        },
+        "classifier_tuned_rule": {
+          "clips": 60,
+          "characters": 360,
+          "character_error_rate": 0.1389,
+          "correct": 339,
+          "wrong": 7,
+          "missed": 14,
+          "extra": 29
+        }
+      },
+      "doubles_merged": {
+        "sequence_model": 0.0229,
+        "sequence_model_letters_only": 0.0229,
+        "classifier_page_rule": 0.0344,
+        "classifier_tuned_rule": 0.1175
+      },
+      "delay": {
+        "sequence_model": {
+          "letters": 352,
+          "median_ms": 201,
+          "p90_ms": 272
+        },
+        "sequence_model_letters_only": {
+          "letters": 352,
+          "median_ms": 201,
+          "p90_ms": 272
+        },
+        "classifier_page_rule": {
+          "letters": 337,
+          "median_ms": 373,
+          "p90_ms": 452
+        },
+        "classifier_tuned_rule": {
+          "letters": 339,
+          "median_ms": 12,
+          "p90_ms": 73
+        }
+      }
+    }
+  },
+  "signn_j_and_z_not_trained_on": {
+    "note": "Signers are unknown, so these people may also be in the training clips.",
+    "j": {
+      "clips": 68,
+      "sequence_model_exactly_right": 66,
+      "sequence_model_letters_only_exactly_right": 66
+    },
+    "z": {
+      "clips": 76,
+      "sequence_model_exactly_right": 76,
+      "sequence_model_letters_only_exactly_right": 76
+    },
+    "read_as": {
+      "j": {
+        "j": 66,
+        "jj": 1,
+        "": 1
+      },
+      "z": {
+        "z": 76
+      }
+    }
+  },
+  "resting_hand_held_still": {
+    "hands": 150,
+    "minutes": 14.2,
+    "sequence_model": {
+      "characters": 43,
+      "hands_with_a_character": 37
+    },
+    "sequence_model_letters_only": {
+      "characters": 34,
+      "hands_with_a_character": 31
+    },
+    "classifier_page_rule": {
+      "characters": 87,
+      "hands_with_a_character": 86
+    },
+    "classifier_tuned_rule": {
+      "characters": 170,
+      "hands_with_a_character": 107
+    }
+  },
+  "two_minutes_without_a_hand": {
+    "sequence_model": 0,
+    "sequence_model_letters_only": 0,
+    "classifier_page_rule": 0,
+    "classifier_tuned_rule": 0
+  }
+}

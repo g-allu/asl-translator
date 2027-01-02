@@ -1,0 +1,46 @@
+{
+  "model_sha256": "7238878af01bf980942e6379859ddd47d6f220d95c31464d10468bf5fb8c9245",
+  "clips": 600,
+  "classifier_rule": {
+    "window": 200,
+    "hold": 600,
+    "share": 0.5,
+    "min_frames": 2,
+    "threshold": 0.55
+  },
+  "classifier_rule_error_24_letters": 0.5818,
+  "page_rule_error_24_letters": 0.9304,
+  "classifier_rules_tried": 432,
+  "next_best_rules": [
+    {
+      "rule": {
+        "window": 135,
+        "hold": 600,
+        "share": 0.5,
+        "min_frames": 2,
+        "threshold": 0.55
+      },
+      "error": 0.5824
+    },
+    {
+      "rule": {
+        "window": 135,
+        "hold": 600,
+        "share": 0.6,
+        "min_frames": 2,
+        "threshold": 0.55
+      },
+      "error": 0.5826
+    },
+    {
+      "rule": {
+        "window": 200,
+        "hold": 600,
+        "share": 0.6,
+        "min_frames": 2,
+        "threshold": 0.55
+      },
+      "error": 0.5837
+    }
+  ]
+}
