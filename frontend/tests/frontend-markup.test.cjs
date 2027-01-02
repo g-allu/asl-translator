@@ -56,13 +56,11 @@ test("HTML element IDs are unique", () => {
 
 test("All JavaScript control IDs exist in HTML", () => {
   const references = Array.from(
-    javascript.matchAll(
-      /getElementById\(["']([^"']+)["']\)/g
-    ),
+    javascript.matchAll(/\belement\("([^"]+)"\)/g),
     match => match[1]
   );
 
-  assert.ok(references.length > 0);
+  assert.ok(references.length > 20);
 
   for (const id of references) {
     assert.ok(
@@ -76,22 +74,11 @@ test("All JavaScript control IDs exist in HTML", () => {
 
 test("Camera and transcript buttons have correct markup", () => {
   const buttonIds = [
-    "startCamera",
-    "stopCamera",
-    "addLetter",
-    "addSpace",
-    "deleteLast",
-    "clearText",
-    "resetSession"
+    "startCamera", "stopCamera", "playSample", "undo", "addSpace", "clearText",
+    "copyTranscript", "downloadTranscript", "suggestion0", "suggestion1", "suggestion2"
   ];
-
-  const initiallyDisabled = [
-    "stopCamera",
-    "addLetter",
-    "addSpace",
-    "deleteLast",
-    "clearText"
-  ];
+  // Everything waits for text or for the model, except the camera button.
+  const initiallyDisabled = buttonIds.filter(id => id !== "startCamera" && !id.startsWith("suggestion"));
 
   for (const id of buttonIds) {
     const tag = findElement(id);
@@ -164,19 +151,12 @@ test("Recognition and transcript updates have accessible status markup", () => {
     );
   }
 
-  const transcript = findElement("transcript");
-  const detectedLetter = findElement("detectedLetter");
+  // Letters change several times a second, so only whole words are announced.
+  assert.doesNotMatch(findElement("readingNow"), /aria-live|role=/);
+  assert.match(html, /<label for="transcript"/);
+  assert.match(html, /<label for="sampleChoice"/);
+
   const error = findElement("errorMessage");
-
-  assert.match(
-    transcript,
-    /\baria-live=["']polite["']/
-  );
-
-  assert.match(
-    detectedLetter,
-    /\baria-live=["']polite["']/
-  );
 
   assert.match(
     error,
@@ -198,21 +178,63 @@ test("Recognition scripts load before the script that uses them", () => {
   );
 
   assert.deepEqual(scripts, [
-    "asl-classifier.js",
-    "hand-recognizer.js",
-    "hand-overlay.js",
-    "script.js",
-    "transcript-export.js"
+    "hand-features.js", "sequence-model.js", "hand-recognizer.js", "hand-overlay.js",
+    "word-builder.js", "word-suggestions.js", "transcript-export.js", "script.js"
   ]);
 });
 
-test("Scripts that must match share one version number", () => {
-  const versions = ["asl-classifier", "hand-recognizer", "script"].map(
-    name => html.match(new RegExp(`src="${name}\\.js\\?v=(\\d+)"`))?.[1]
+test("All scripts and the stylesheet share one version number", () => {
+  const versions = Array.from(
+    html.matchAll(/(?:src|href)="[\w-]+\.(?:js|css)(?:\?v=(\d+))?"/g), match => match[1]
   );
 
+  assert.equal(versions.length, 9);
   assert.ok(versions[0]);
   assert.equal(new Set(versions).size, 1);
+});
+
+// Every measured number on the page names the report it comes from.
+test("Numbers on the page match the committed reports", () => {
+  const reports = path.join(__dirname, "../../reports");
+  const numbers = Array.from(
+    html.matchAll(/<span data-report="([^"]+)" data-(path|text)="([^"]+)"(?: data-unit="([^"]+)")?>([^<]+)<\/span>/g)
+  );
+
+  assert.equal(numbers.length, html.match(/data-report=/g).length);
+  assert.ok(numbers.length >= 15);
+
+  for (const [, file, kind, where, unit = "", shown] of numbers) {
+    const report = fs.readFileSync(path.join(reports, file), "utf8");
+
+    if (kind === "text") {
+      assert.ok(report.includes(where), `${file} does not say "${where}"`);
+      continue;
+    }
+
+    // Some keys contain dots, so try longer keys too.
+    const find = (value, rest) => {
+      if (rest === "") return value;
+      for (const key of Object.keys(value ?? {})) {
+        if (rest === key || rest.startsWith(`${key}.`)) {
+          const found = find(value[key], rest.slice(key.length + 1));
+          if (found !== undefined) return found;
+        }
+      }
+      return undefined;
+    };
+    const value = find(JSON.parse(report), where);
+    const digits = shown.replace("&nbsp;", " ").match(/[\d.,]+/)[0].replace(",", "");
+    const scale = unit.startsWith("%") ? 100 : 1;
+    const step = 10 ** -(digits.split(".")[1]?.length ?? 0);
+
+    assert.equal(typeof value, "number", `${file}: ${where}`);
+    // The reports keep four decimals, which can move a rounded half by a little.
+    assert.ok(Math.abs(value * scale - Number(digits)) <= step / 2 + 0.006, `${where}: ${value} is shown as ${shown}`);
+  }
+
+  for (const [, width, row] of html.matchAll(/<rect width="([\d.]+)%"[\s\S]*?>([\d.]+)%<\/span>/g)) {
+    assert.equal(width, row, "A bar does not match its number");
+  }
 });
 
 // TEST 6: Keyboard navigation and frontend assets.
@@ -236,12 +258,12 @@ test("Keyboard navigation and frontend assets are present", () => {
 
   assert.match(
     css,
-    /button:focus-visible/
+    /:focus-visible\s*\{/
   );
 
   assert.match(
     html,
-    /<link\b[^>]*href=["']style\.css["'][^>]*>/i
+    /<link\b[^>]*href=["']style\.css\?v=\d+["'][^>]*>/i
   );
 
   assert.match(

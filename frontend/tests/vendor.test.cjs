@@ -49,10 +49,11 @@ test("The page blocks connections to other hosts", () => {
 
 test("Page code loads only relative files and never calls the prediction API", () => {
   for (const name of [
-    "index.html", "script.js", "asl-classifier.js",
-    "hand-recognizer.js", "hand-overlay.js", "sequence-model.js", "transcript-export.js"
+    "index.html", "style.css", "script.js", "hand-features.js", "hand-recognizer.js", "hand-overlay.js",
+    "sequence-model.js", "word-builder.js", "word-suggestions.js", "transcript-export.js"
   ]) {
-    const source = read(name);
+    // Links that a visitor follows may point elsewhere. Nothing else may.
+    const source = read(name).replace(/<a href="https:[^"]+">/g, "<a>");
 
     assert.doesNotMatch(source, /https?:\/\//, name);
     assert.doesNotMatch(source, /["'`]\/[a-z]/i, `${name} has a root-relative path`);

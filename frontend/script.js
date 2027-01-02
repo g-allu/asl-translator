@@ -1,280 +1,283 @@
+// The page: camera and samples in, letters and words out.
+//
+// The camera and the samples both end in readFrame(), which passes one frame of hand
+// points to the sequence model and the characters it reads to the word builder.
+const { createSequenceReader } = AslSequence;
+const { createWordBuilder } = AslWordBuilder;
+const { createSuggester } = AslWords;
+const { drawHands, drawSolidHand, handArea } = AslHandDrawing;
 
-const camera = document.getElementById("camera");
-const startButton = document.getElementById("startCamera");
-const stopButton = document.getElementById("stopCamera");
-const cameraStatus = document.getElementById("cameraStatus");
-const cameraPlaceholder = document.getElementById("cameraPlaceholder");
-const errorMessage = document.getElementById("errorMessage");
-const modelStatus = document.getElementById("modelStatus");
-const detectedLetter = document.getElementById("detectedLetter");
-const recognitionStatus = document.getElementById("recognitionStatus");
-const confidenceText = document.getElementById("confidenceText");
-const transcriptDisplay = document.getElementById("transcript");
-const transcriptStatus = document.getElementById("transcriptStatus");
+const element = id => document.getElementById(id);
 
-const addLetterButton = document.getElementById("addLetter");
-const addSpaceButton = document.getElementById("addSpace");
-const deleteLastButton = document.getElementById("deleteLast");
-const clearTextButton = document.getElementById("clearText");
-const resetSessionButton = document.getElementById("resetSession");
-
-const handOverlay = document.getElementById("handOverlay");
+const stage = element("stage");
+const camera = element("camera");
+const handOverlay = element("handOverlay");
+const startButton = element("startCamera");
+const stopButton = element("stopCamera");
+const sampleButton = element("playSample");
+const sampleChoice = element("sampleChoice");
+const cameraStatus = element("cameraStatus");
+const errorMessage = element("errorMessage");
+const modelStatus = element("modelStatus");
+const readingNow = element("readingNow");
+const recognitionStatus = element("recognitionStatus");
+const suggestionBox = element("suggestions");
+const suggestionButtons = [0, 1, 2].map(index => element(`suggestion${index}`));
+const noSuggestions = element("noSuggestions");
+const transcript = element("transcript");
+const transcriptStatus = element("transcriptStatus");
+const undoButton = element("undo");
+const addSpaceButton = element("addSpace");
+const clearTextButton = element("clearText");
+const characterChoices = [element("lettersOnly"), element("allCharacters")];
 
 const canvas = document.createElement("canvas");
 const context = canvas.getContext("2d");
 
-const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-
-// J and Z are signed with motion, so the single-frame model leaves them out.
-// The loaded model replaces this list when it supports more letters.
-const DEFAULT_LETTERS = ALPHABET.filter(
-  letter => letter !== "J" && letter !== "Z"
-);
-
-let supportedLetters = new Set(DEFAULT_LETTERS);
-
-const VOTE_WINDOW_MS = 800;
-const HOLD_MS = 600;
-const MIN_SHARE = 0.6;
-const MIN_FRAMES = 3;
+const LETTERS_AND_SPACE = "abcdefghijklmnopqrstuvwxyz ";
 
 // Recognition runs on the main thread, so leave time between frames for the page.
 const FRAME_INTERVAL_MS = 66;
 const MIN_PAUSE_MS = 15;
 const RETRY_DELAY_MS = 2000;
 
-// The first visit downloads about 21 MB, so allow for slow connections.
+// The first visit downloads about 24 MB, so allow for slow connections.
 const LOAD_TIMEOUT_MS = 180000;
 
+// Below this confidence, about one letter in four was wrong on validation clips,
+// against one in twenty above it. See reports/word-building.
+const UNSURE = 0.6;
+
+// Empty frames after a sample, so that a late last letter still appears.
+const SAMPLE_TAIL_FRAMES = 15;
+
+// The hand on the empty stage: a B from the first sample.
+const POSTER = { sample: 0, frame: 61 };
+
+// Suggestions do not change under a pointer that moved this recently.
+const HOLD_SUGGESTIONS_MS = 2500;
+
 const UNSUPPORTED_MESSAGE =
-  "This browser cannot run recognition because WebGL is off. " +
-  "Turn on graphics acceleration or use another browser.";
+  "The camera cannot be read here because WebGL is off. Turn on graphics " +
+  "acceleration or use another browser. The samples still work.";
 
-let recentVotes = [];
-let lastSeenAt = 0;
+const HINTS = {
+  no_hand: "Show one hand to the camera",
+  multiple_hands: "Show only one hand",
+  invalid_landmarks: "Hand unclear. Move it a little",
+  hand: "Reading"
+};
 
-function lettersSummary(letters) {
-  const sorted = [...letters].sort();
-  const missing = ALPHABET.filter(letter => !letters.has(letter));
+const scriptAddress = document.currentScript.src;
+// The version number also keeps models and word lists in step with the scripts.
+const asset = name => {
+  const address = new URL(name, scriptAddress);
+  address.search = new URL(scriptAddress).search;
+  return address.href;
+};
 
-  if (missing.length === 0) {
-    return "all 26 letters";
-  }
+const builder = createWordBuilder();
+const updateExport = AslExport.initializeExport(window);
 
-  if (sorted.length <= 8) {
-    return sorted.join(", ");
-  }
-
-  return `${sorted.length} letters (all except ${missing.join(" and ")})`;
-}
-
-function modelReadyText() {
-  return `Model ready: ${lettersSummary(supportedLetters)}`;
-}
-
-function validLetters(list) {
-  if (!Array.isArray(list)) {
-    return null;
-  }
-
-  const letters = new Set(
-    list.filter(
-      letter => typeof letter === "string" && /^[A-Z]$/.test(letter)
-    )
-  );
-
-  return letters.size > 0 ? letters : null;
-}
-
-let cameraStream = null;
+let source = null; // null, "camera", or "sample"
+let generation = 0; // Goes up whenever the source changes, so late results are ignored.
 let isStarting = false;
-let transcript = "";
-let currentLetter = "";
-let generation = 0;
-let recognitionTimer = null;
+let cameraStream = null;
+let frameTimer = null;
+
+let letterModel = null; // The model file, kept to make a reader for other characters.
+let reader = null;
 let recognizer = null;
-let modelLoading = null;
 let browserUnsupported = false;
+let samples = null;
+let suggester = null;
 
-// Update visible text only when its value changes.
-function setText(element, value) {
-  if (element.textContent !== value) {
-    element.textContent = value;
+let spelled = []; // The letters read since the last space, with their confidence.
+let offered = null; // The word that the shown suggestions belong to.
+let holdSuggestionsUntil = 0;
+
+// --- Showing things ---
+
+// Change text only when it is different, so screen readers do not repeat it.
+function setText(target, value) {
+  if (target.textContent !== value) {
+    target.textContent = value;
   }
 }
 
-function setDisabled(element, disabled) {
-  if (element.disabled !== disabled) {
-    element.disabled = disabled;
+function setDisabled(target, disabled) {
+  if (target.disabled !== disabled) {
+    target.disabled = disabled;
   }
 }
 
-function updateTranscript() {
-  setText(
-    transcriptDisplay,
-    transcript || "No translation yet"
-  );
-
-  setDisabled(addLetterButton, !currentLetter);
-
-  setDisabled(
-    addSpaceButton,
-    !transcript || transcript.endsWith(" ")
-  );
-
-  setDisabled(deleteLastButton, !transcript);
-  setDisabled(clearTextButton, !transcript);
+function showControls() {
+  setDisabled(startButton, isStarting || source === "camera");
+  setDisabled(stopButton, !isStarting && source === null);
+  setDisabled(sampleButton, !reader || !samples || source === "sample");
+  setDisabled(sampleChoice, !reader || !samples || source === "sample");
+  stage.dataset.source = source ?? "none";
 }
 
-function updateCameraButtons() {
-  setDisabled(
-    startButton,
-    isStarting || cameraStream !== null
-  );
+function showReading() {
+  const last = builder.lastWord();
 
-  setDisabled(
-    stopButton,
-    !isStarting && cameraStream === null
-  );
-}
+  readingNow.classList.toggle("empty", !last);
 
-function resetRecognition(message = "Waiting for camera") {
-  currentLetter = "";
-  recentVotes = [];
-  lastSeenAt = 0;
-
-  setText(detectedLetter, "—");
-  setText(confidenceText, "Recognition confidence: —");
-  setText(recognitionStatus, message);
-
-  updateTranscript();
-}
-
-// Pick the letter to show from the last VOTE_WINDOW_MS of results instead
-// of reacting to every frame. One blurry or uncertain frame no longer blanks or
-// flips the letter. The window is measured in time, so it works at any frame
-// rate; the standalone webcam uses the same rule (StablePrediction in
-// ml/asl_model.py).
-function updateVotes(letter, confidence, now) {
-  recentVotes.push({ time: now, letter, confidence });
-
-  while (recentVotes[0].time <= now - VOTE_WINDOW_MS) {
-    recentVotes.shift();
-  }
-
-  const weights = new Map();
-  const counts = new Map();
-
-  for (const vote of recentVotes) {
-    if (vote.letter) {
-      weights.set(vote.letter, (weights.get(vote.letter) || 0) + vote.confidence);
-      counts.set(vote.letter, (counts.get(vote.letter) || 0) + 1);
-    }
-  }
-
-  let leader = "";
-  let total = 0;
-
-  for (const [candidate, weight] of weights) {
-    total += weight;
-
-    if (!leader || weight > weights.get(leader)) {
-      leader = candidate;
-    }
-  }
-
-  // A letter locks in once the window is half full and the letter leads the
-  // confidence-weighted vote and appears in at least half of the frames.
-  const locked =
-    leader !== "" &&
-    now - recentVotes[0].time >= VOTE_WINDOW_MS / 2 &&
-    weights.get(leader) / Math.max(total, 1e-9) >= MIN_SHARE &&
-    counts.get(leader) >= Math.max(MIN_FRAMES, recentVotes.length / 2);
-
-  if (locked && leader !== currentLetter) {
-    currentLetter = leader;
-    lastSeenAt = now;
-  } else if (currentLetter && letter === currentLetter) {
-    // The grace period counts from the last frame that showed the letter.
-    lastSeenAt = now;
-  }
-
-  if (currentLetter && now - lastSeenAt > HOLD_MS) {
-    currentLetter = "";
-  }
-}
-
-function displayRecognitionResult(result, now = performance.now()) {
-  const messages = {
-    no_hand: "Show one hand to the camera",
-    multiple_hands: "Please show only one hand",
-    invalid_landmarks: "Hand unclear. Adjust your position",
-    uncertain: "Sign uncertain. Hold the sign clearly and steady"
-  };
-
-  const validConfidence =
-    typeof result?.confidence === "number" &&
-    Number.isFinite(result.confidence) &&
-    result.confidence >= 0 &&
-    result.confidence <= 1;
-
-  const isVote =
-    result?.status === "recognized" &&
-    supportedLetters.has(result?.letter) &&
-    validConfidence;
-
-  // Known non-letter outcomes and unsupported letters count as empty votes,
-  // so a letter already shown survives them for up to HOLD_MS.
-  const isEmptyVote =
-    !isVote &&
-    (Object.hasOwn(messages, result?.status ?? "") ||
-      (result?.status === "recognized" &&
-        typeof result?.letter === "string" &&
-        validConfidence));
-
-  if (!isVote && !isEmptyVote) {
-    resetRecognition("No valid letter detected");
+  if (!last) {
+    setText(readingNow, "Letters appear here as you sign");
     return;
   }
 
-  updateVotes(
-    isVote ? result.letter : "",
-    isVote ? result.confidence : 0,
-    now
-  );
+  // Marks unsure letters only while the word is still exactly what was read.
+  const asRead = spelled.map(({ character }) => character).join("") === last.word;
 
-  setText(detectedLetter, currentLetter || "—");
-
-  setText(
-    confidenceText,
-    isVote
-      ? `Recognition confidence: ${Math.round(result.confidence * 100)}%`
-      : "Recognition confidence: —"
-  );
-
-  let status = "Hold the sign steady";
-
-  if (!isVote) {
-    status = messages[result.status] || "No valid letter detected";
-  } else if (currentLetter) {
-    status = "Letter ready. Click Add Letter";
-  }
-
-  setText(recognitionStatus, status);
-
-  updateTranscript();
+  readingNow.style.setProperty("--letters", Math.max(4, last.word.length));
+  readingNow.replaceChildren(...[...last.word].map((character, index) => {
+    const letter = document.createElement("span");
+    letter.textContent = character;
+    if (asRead && spelled[index].confidence < UNSURE) {
+      letter.className = "unsure";
+      letter.title = "The model was unsure about this letter";
+    }
+    return letter;
+  }));
 }
 
-async function loadWithTimeout() {
+function showSuggestions() {
+  const held = suggestionBox.contains(document.activeElement) ||
+    performance.now() < holdSuggestionsUntil;
+
+  if (held && offered) {
+    return;
+  }
+
+  const last = builder.lastWord();
+  const words = last && suggester
+    ? suggester.suggest(last.word, { unfinished: !last.finished })
+    : [];
+
+  offered = words.length ? last : null;
+  suggestionButtons.forEach((button, index) => {
+    button.hidden = index >= words.length;
+    setText(button, (words[index] ?? "").toUpperCase());
+  });
+  noSuggestions.hidden = words.length > 0;
+}
+
+function showText() {
+  const { text } = builder;
+
+  if (transcript.value !== text) {
+    const { selectionStart, selectionEnd } = transcript;
+    const editing = document.activeElement === transcript &&
+      selectionStart < transcript.value.length;
+
+    transcript.value = text;
+    if (editing) {
+      transcript.setSelectionRange(selectionStart, selectionEnd);
+    } else {
+      transcript.scrollTop = transcript.scrollHeight;
+    }
+  }
+
+  setDisabled(undoButton, !builder.canUndo);
+  setDisabled(addSpaceButton, !text || /\s$/.test(text));
+  setDisabled(clearTextButton, !text);
+  updateExport();
+  showReading();
+  showSuggestions();
+}
+
+// The drawing is optional, so a problem with it must not stop recognition.
+function draw(drawing) {
+  try {
+    drawing();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// alone fits the picture to this one hand instead of the whole recording.
+function showSampleHand(sample, frame, { alone = false } = {}) {
+  const sharpness = Math.min(2, window.devicePixelRatio || 1);
+  const width = Math.round(stage.clientWidth * sharpness);
+  const height = Math.round(stage.clientHeight * sharpness);
+
+  const area = alone
+    ? handArea([frame.image], sample.aspect, width / height)
+    : sample.area ??= handArea(
+      sample.frames.map(({ image }) => image).filter(Boolean), sample.aspect, width / height
+    );
+
+  drawSolidHand(handOverlay, frame.image, {
+    aspect: sample.aspect, area, width, height, depth: frame.world
+  });
+}
+
+// A still hand on the empty stage.
+function showPoster() {
+  draw(() => {
+    if (samples) {
+      showSampleHand(samples[POSTER.sample], samples[POSTER.sample].frames[POSTER.frame], { alone: true });
+    } else {
+      drawHands(handOverlay, [], 4, 3);
+    }
+  });
+}
+
+// --- Reading ---
+
+// frame: time in milliseconds, world and image points or null, and aspect.
+function readFrame(frame) {
+  const { added, confidence } = reader.push(frame);
+  const before = builder.text;
+  const changed = builder.push({ time: frame.time, seen: Boolean(frame.world), added });
+
+  if (!changed) {
+    return;
+  }
+
+  // A pause can add a space in the same frame as a new letter.
+  if (/\s$/.test(before) || /\s/.test(builder.text.slice(before.length))) {
+    spelled = [];
+  }
+  if (added && added !== " ") {
+    spelled.push({ character: added.toUpperCase(), confidence });
+  }
+  // Screen readers hear whole words, not every letter.
+  setText(transcriptStatus, /\s$/.test(builder.text) ? `Read ${builder.lastWord().word}` : "");
+  showText();
+}
+
+function createReader() {
+  reader = createSequenceReader(letterModel, {
+    allowed: characterChoices[0].checked ? LETTERS_AND_SPACE : null
+  });
+  spelled = [];
+}
+
+// Forget the last recording. What follows is a new word.
+function startReading() {
+  reader.reset();
+  builder.restart();
+  builder.space();
+  spelled = [];
+  showText();
+}
+
+// --- Loading ---
+
+async function withTimeout(load, release) {
   const controller = new AbortController();
-  const loading = loadHandRecognizer(controller.signal);
+  const loading = load(controller.signal);
   let timeout = null;
 
-  // A recognizer that arrives after the timeout is not used, so release it.
+  // Something that arrives after the timeout is not used, so release it.
   loading.then(
     loaded => {
       if (controller.signal.aborted) {
-        loaded.close();
+        release?.(loaded);
       }
     },
     () => {}
@@ -286,7 +289,7 @@ async function loadWithTimeout() {
       new Promise((resolve, reject) => {
         timeout = setTimeout(() => {
           controller.abort();
-          reject(new Error("Loading the recognition model timed out."));
+          reject(new Error("Loading timed out."));
         }, LOAD_TIMEOUT_MS);
       })
     ]);
@@ -295,82 +298,134 @@ async function loadWithTimeout() {
   }
 }
 
-// Load the model once and share it. A failed load can be tried again.
-// Resolves to true when the recognizer is ready.
-function loadModel() {
-  if (!modelLoading) {
-    setText(modelStatus, "Loading recognition model…");
+// Run a download once and share it. A failed one can be tried again.
+// The returned function resolves to true when it worked.
+function once(load) {
+  let loading = null;
 
-    modelLoading = loadWithTimeout().then(
-      loaded => {
-        recognizer = loaded;
-        browserUnsupported = false;
-        supportedLetters = validLetters(loaded.letters) || supportedLetters;
-        setText(modelStatus, modelReadyText());
-        return true;
-      },
-      error => {
-        console.error(error);
-        modelLoading = null;
-        browserUnsupported = error?.name === "NotSupportedError";
-        setText(
-          modelStatus,
-          browserUnsupported
-            ? UNSUPPORTED_MESSAGE
-            : "Model could not be loaded. Start the camera to retry."
-        );
-        return false;
-      }
-    );
-  }
-
-  return modelLoading;
+  return () => loading ??= load().then(
+    () => true,
+    error => {
+      console.error(error);
+      loading = null;
+      return false;
+    }
+  );
 }
 
-// Drop a recognizer that failed so the next frame loads a fresh one.
-function discardModel() {
+async function download(name, signal) {
+  const response = await fetch(asset(name), { signal });
+
+  if (!response.ok) {
+    throw new Error(`Could not load ${name} (HTTP ${response.status})`);
+  }
+  return response;
+}
+
+const loadLetters = once(async () => {
+  letterModel = await withTimeout(
+    async signal => (await download("models/asl-sequence.bin", signal)).arrayBuffer()
+  );
+  createReader();
+  showControls();
+});
+
+const loadSamples = once(async () => {
+  const points = (values, size, scale) => Array.from(
+    { length: values.length / size },
+    (_, index) => {
+      const [x, y, z] = values.slice(index * size, (index + 1) * size);
+      return size === 3 ? { x: x / scale, y: y / scale, z: z / scale } : { x: x / scale, y: y / scale };
+    }
+  );
+  const stored = await (await download("samples/samples.json")).json();
+
+  samples = stored.map(({ signed, aspect, frames }) => ({
+    signed,
+    aspect,
+    frames: frames.map(([time, world, image]) => ({
+      time,
+      aspect,
+      world: world ? points(world, 3, 1e5) : null,
+      image: image ? points(image, 2, 1e4) : null
+    }))
+  }));
+  showControls();
+  if (source === null) {
+    showPoster();
+  }
+});
+
+const loadWords = once(async () => {
+  const [words, confusions] = await Promise.all([
+    download("words/english.txt").then(response => response.text()),
+    download("words/confusions.json").then(response => response.json())
+  ]);
+
+  suggester = createSuggester(words.trim().split(/\s+/), confusions);
+  showSuggestions();
+});
+
+let loadingHands = null;
+
+// The library and model that find hands, about 19 MB. Resolves to true when ready.
+function loadHands() {
+  loadingHands ??= withTimeout(loadHandRecognizer, loaded => loaded.close()).then(
+    loaded => {
+      recognizer = loaded;
+      browserUnsupported = false;
+      return true;
+    },
+    error => {
+      console.error(error);
+      loadingHands = null;
+      browserUnsupported = error?.name === "NotSupportedError";
+      return false;
+    }
+  );
+  return loadingHands;
+}
+
+// Everything the camera needs. The small letter model comes first, because the
+// samples only need that.
+async function loadModel() {
+  if (!reader) {
+    setText(modelStatus, "Loading the letter model…");
+  }
+  const lettersReady = await loadLetters();
+
+  if (lettersReady && !recognizer) {
+    setText(modelStatus, "Samples are ready. Loading the hand finder for the camera…");
+  }
+  const ready = lettersReady && await loadHands();
+
+  setText(modelStatus, ready
+    ? "Ready. Everything is loaded."
+    : browserUnsupported
+      ? UNSUPPORTED_MESSAGE
+      : "Loading failed. Start the camera to try again.");
+  return ready;
+}
+
+// Drop a hand finder that failed, so the next frame loads a new one.
+function discardHands() {
   try {
     recognizer?.close();
   } catch (error) {
     console.error(error);
   }
-
   recognizer = null;
-  modelLoading = null;
+  loadingHands = null;
 }
 
-function showHands(hands) {
-  // The skeleton is optional, so a drawing problem must not stop recognition.
-  try {
-    drawHands(handOverlay, hands, canvas.width, canvas.height);
-  } catch (error) {
-    console.error(error);
-  }
-}
+// --- Camera ---
 
 function captureFrame() {
-  const scale = Math.min(
-    1,
-    640 / Math.max(camera.videoWidth, camera.videoHeight)
-  );
+  const scale = Math.min(1, 640 / Math.max(camera.videoWidth, camera.videoHeight));
 
-  canvas.width = Math.max(
-    1,
-    Math.round(camera.videoWidth * scale)
-  );
-
-  canvas.height = Math.max(
-    1,
-    Math.round(camera.videoHeight * scale)
-  );
-
-  context.drawImage(
-    camera,
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
+  canvas.width = Math.max(1, Math.round(camera.videoWidth * scale));
+  canvas.height = Math.max(1, Math.round(camera.videoHeight * scale));
+  context.drawImage(camera, 0, 0, canvas.width, canvas.height);
 }
 
 async function recognizeFrame(session) {
@@ -381,32 +436,27 @@ async function recognizeFrame(session) {
   }
 
   const started = performance.now();
-
   let delay = 0;
 
   try {
-    if (!recognizer) {
-      setText(recognitionStatus, "Loading recognition model…");
+    if (!recognizer || !reader) {
+      setText(recognitionStatus, "Loading the model…");
 
       const ready = await loadModel();
 
       if (!isCurrent()) {
         return;
       }
-
       if (!ready) {
-        throw new Error("The recognition model is not loaded.");
+        throw new Error("The model is not loaded.");
       }
-
       setText(errorMessage, "");
-      resetRecognition("Looking for a sign…");
+      startReading();
     }
 
-    if (
-      camera.videoWidth &&
-      camera.videoHeight &&
-      camera.readyState >= 2
-    ) {
+    if (camera.videoWidth && camera.videoHeight && camera.readyState >= 2) {
+      const time = performance.now();
+
       captureFrame();
 
       const result = await recognizer.recognize(canvas, { videoSession: session });
@@ -416,9 +466,14 @@ async function recognizeFrame(session) {
         return;
       }
 
+      // Frames without a hand count too: letters and spaces can still follow them.
+      readFrame({
+        time, world: result.world, image: result.world && result.hands[0],
+        aspect: canvas.width / canvas.height
+      });
       setText(errorMessage, "");
-      showHands(result.hands);
-      displayRecognitionResult(result);
+      setText(recognitionStatus, HINTS[result.status] ?? HINTS.no_hand);
+      draw(() => drawHands(handOverlay, result.hands, canvas.width, canvas.height));
     }
   } catch (error) {
     if (!isCurrent()) {
@@ -429,7 +484,7 @@ async function recognizeFrame(session) {
 
     if (browserUnsupported) {
       // Trying again cannot help, so release the camera.
-      stopCamera();
+      stop();
       setText(modelStatus, UNSUPPORTED_MESSAGE);
       setText(errorMessage, UNSUPPORTED_MESSAGE);
       return;
@@ -437,83 +492,64 @@ async function recognizeFrame(session) {
 
     const wasReady = recognizer !== null;
 
-    discardModel();
-    showHands([]);
-    resetRecognition("Recognition unavailable. Retrying…");
-
-    setText(
-      modelStatus,
-      wasReady
-        ? "Recognition stopped working. Reloading the model…"
-        : "Model could not be loaded. Retrying…"
-    );
-
-    setText(
-      errorMessage,
-      wasReady
-        ? "Recognition failed. Retrying…"
-        : "Cannot load the recognition model. Check your connection. Retrying…"
-    );
-
+    discardHands();
+    draw(() => drawHands(handOverlay, [], canvas.width, canvas.height));
+    setText(recognitionStatus, "Trying again…");
+    setText(errorMessage, wasReady
+      ? "Reading stopped working. Loading the model again."
+      : "The model could not be loaded. Check your connection. Trying again.");
     delay = RETRY_DELAY_MS;
   }
 
-  recognitionTimer = setTimeout(
+  frameTimer = setTimeout(
     () => recognizeFrame(session),
-    delay || Math.max(
-      MIN_PAUSE_MS,
-      FRAME_INTERVAL_MS - (performance.now() - started)
-    )
+    delay || Math.max(MIN_PAUSE_MS, FRAME_INTERVAL_MS - (performance.now() - started))
   );
 }
 
-function stopCamera() {
+// Ends the camera or sample. The text stays.
+function stop() {
   generation++;
+  source = null;
 
-  clearTimeout(recognitionTimer);
-  recognitionTimer = null;
+  clearTimeout(frameTimer);
+  frameTimer = null;
 
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track => {
-      track.onended = null;
-      track.stop();
-    });
-
-    cameraStream = null;
-  }
-
+  cameraStream?.getTracks().forEach(track => {
+    track.onended = null;
+    track.stop();
+  });
+  cameraStream = null;
   camera.srcObject = null;
-  showHands([]);
-  cameraPlaceholder.style.display = "block";
 
-  setText(cameraStatus, "Camera Off");
-
-  // Stopping also cancels any scheduled retry.
-  if (!recognizer && !modelLoading && !browserUnsupported) {
-    setText(modelStatus, "Model not loaded. Start the camera to retry.");
-  }
-
-  resetRecognition();
-
-  setDisabled(startButton, isStarting);
-  setDisabled(stopButton, true);
+  setText(cameraStatus, "Camera off");
+  setText(recognitionStatus, "Start the camera, or play a sample");
+  showPoster();
+  showControls();
 }
 
-startButton.addEventListener("click", async () => {
-  if (cameraStream || isStarting) {
+const CAMERA_ERRORS = {
+  NotAllowedError: "Camera access was denied. Allow it in the browser's site settings, then start again.",
+  NotFoundError: "No camera was found. Connect one, or play a sample.",
+  NotReadableError: "Another app is using the camera. Close it, then start again.",
+  OverconstrainedError: "The camera does not support the size this page asks for.",
+  SecurityError: "The browser's security settings block the camera."
+};
+
+async function startCamera() {
+  if (source === "camera" || isStarting) {
     return;
   }
 
+  stop();
   isStarting = true;
 
-  const session = ++generation;
+  const session = generation;
 
-  updateCameraButtons();
-
+  showControls();
   setText(errorMessage, "");
-  setText(cameraStatus, "Starting Camera…");
-
-  resetRecognition("Waiting for camera access");
+  setText(cameraStatus, "Starting camera");
+  setText(recognitionStatus, "Waiting for camera access");
 
   try {
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -521,11 +557,7 @@ startButton.addEventListener("click", async () => {
     }
 
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: "user",
-        width: { ideal: 640 },
-        height: { ideal: 480 }
-      },
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
       audio: false
     });
 
@@ -536,19 +568,12 @@ startButton.addEventListener("click", async () => {
 
     cameraStream = stream;
     camera.srcObject = stream;
-
     stream.getVideoTracks().forEach(track => {
       track.onended = () => {
-        if (session !== generation) {
-          return;
+        if (session === generation) {
+          stop();
+          setText(errorMessage, "The camera was disconnected. Start it again.");
         }
-
-        stopCamera();
-
-        setText(
-          errorMessage,
-          "Camera connection ended. Start the camera again."
-        );
       };
     });
 
@@ -558,135 +583,174 @@ startButton.addEventListener("click", async () => {
       return;
     }
 
-    cameraPlaceholder.style.display = "none";
-
-    setText(cameraStatus, "Camera Active");
-
-    resetRecognition("Looking for a sign…");
-
+    source = "camera";
+    setText(cameraStatus, "Camera on");
+    draw(() => drawHands(handOverlay, [], 4, 3));
+    if (reader) {
+      startReading();
+    }
     recognizeFrame(session);
   } catch (error) {
     if (session !== generation) {
       return;
     }
 
-    stopCamera();
-
-    setText(cameraStatus, "Camera Error");
-
-    const messages = {
-      NotAllowedError:
-        "Camera access denied. Allow access in browser settings.",
-
-      NotFoundError:
-        "No webcam was detected.",
-
-      NotReadableError:
-        "Your webcam is unavailable or being used by another app.",
-
-      OverconstrainedError:
-        "The camera does not support the requested settings.",
-
-      SecurityError:
-        "Camera access is blocked by browser security settings."
-    };
-
-    setText(
-      errorMessage,
-      messages[error.name] ||
-        "Unable to start the camera. Use localhost or HTTPS and check permissions."
-    );
-
-    setText(recognitionStatus, "Camera unavailable");
+    stop();
+    setText(cameraStatus, "Camera error");
+    setText(errorMessage, CAMERA_ERRORS[error.name] ||
+      "The camera could not be started. Use https or localhost, and check its permission.");
   } finally {
     isStarting = false;
-    updateCameraButtons();
+    showControls();
   }
-});
+}
+
+// --- Samples ---
+
+// Plays recorded hand points at their original speed through the same model.
+function playSample() {
+  if (!reader || !samples) {
+    return;
+  }
+
+  stop();
+
+  const session = generation;
+  const sample = samples[Number(sampleChoice.value)] ?? samples[0];
+  const last = sample.frames.at(-1).time;
+  const frames = [
+    ...sample.frames,
+    ...Array.from({ length: SAMPLE_TAIL_FRAMES }, (_, index) => ({
+      time: last + FRAME_INTERVAL_MS * (index + 1), world: null, image: null, aspect: sample.aspect
+    }))
+  ];
+  const started = performance.now() - frames[0].time;
+
+  source = "sample";
+  setText(errorMessage, "");
+  setText(cameraStatus, "Playing sample");
+  setText(recognitionStatus, HINTS.hand);
+  startReading();
+  showControls();
+  stopButton.focus({ preventScroll: true });
+
+  function next(at) {
+    if (session !== generation) {
+      return;
+    }
+    if (at === frames.length) {
+      const hadFocus = document.activeElement === stopButton;
+
+      stop();
+      if (hadFocus) {
+        sampleButton.focus({ preventScroll: true });
+      }
+      setText(recognitionStatus, `Sample finished. The person signed ${sample.signed.toUpperCase()}`);
+      return;
+    }
+
+    readFrame(frames[at]);
+    draw(() => showSampleHand(sample, frames[at]));
+    frameTimer = setTimeout(
+      () => next(at + 1),
+      at + 1 < frames.length ? Math.max(0, started + frames[at + 1].time - performance.now()) : 0
+    );
+  }
+
+  next(0);
+}
+
+// --- Controls ---
+
+startButton.addEventListener("click", startCamera);
+sampleButton.addEventListener("click", playSample);
 
 stopButton.addEventListener("click", () => {
-  stopCamera();
-
+  stop();
   setText(errorMessage, "");
-
-  setText(
-    transcriptStatus,
-    transcript
-      ? "Camera stopped. Your transcript is preserved."
-      : "Camera stopped. Start again to translate."
-  );
 });
 
-addLetterButton.addEventListener("click", () => {
-  if (!currentLetter) {
-    return;
+// A change by hand, as opposed to one that was read.
+function edited(changed, message) {
+  if (changed) {
+    spelled = [];
+    offered = null;
+    holdSuggestionsUntil = 0;
+    setText(transcriptStatus, message);
+    showText();
   }
+}
 
-  transcript += currentLetter;
+// A button that turned itself off loses the keyboard focus, so pass it on.
+function keepFocus(button, other) {
+  if (button.disabled && (document.activeElement === button || document.activeElement === document.body)) {
+    (other.disabled ? transcript : other).focus({ preventScroll: true });
+  }
+}
 
-  setText(
-    transcriptStatus,
-    `Added ${currentLetter} to transcript`
-  );
-
-  updateTranscript();
+undoButton.addEventListener("click", () => {
+  edited(builder.undo(), "Last change undone");
+  keepFocus(undoButton, startButton);
 });
-
 addSpaceButton.addEventListener("click", () => {
-  if (!transcript || transcript.endsWith(" ")) {
-    return;
-  }
-
-  transcript += " ";
-
-  setText(transcriptStatus, "Space added");
-
-  updateTranscript();
+  edited(builder.space(), "Space added");
+  keepFocus(addSpaceButton, undoButton);
 });
-
-deleteLastButton.addEventListener("click", () => {
-  if (!transcript) {
-    return;
-  }
-
-  transcript = transcript.slice(0, -1);
-
-  setText(
-    transcriptStatus,
-    "Last character deleted"
-  );
-
-  updateTranscript();
-});
-
 clearTextButton.addEventListener("click", () => {
-  transcript = "";
+  edited(builder.clear(), "Text cleared. Undo brings it back.");
+  keepFocus(clearTextButton, undoButton);
+});
+transcript.addEventListener("input", () => edited(builder.edit(transcript.value), ""));
 
-  setText(transcriptStatus, "Transcript cleared");
+suggestionButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    const word = button.textContent;
 
-  updateTranscript();
+    if (!offered) {
+      return;
+    }
+    // Move on first: these buttons are about to change or disappear.
+    setDisabled(undoButton, false);
+    undoButton.focus({ preventScroll: true });
+    edited(builder.choose(word, offered), `Changed ${offered.word} to ${word}`);
+  });
+});
+for (const event of ["pointerenter", "pointermove"]) {
+  suggestionBox.addEventListener(event, () => {
+    holdSuggestionsUntil = performance.now() + HOLD_SUGGESTIONS_MS;
+  });
+}
+suggestionBox.addEventListener("pointerleave", () => {
+  holdSuggestionsUntil = 0;
+  showSuggestions();
 });
 
-resetSessionButton.addEventListener("click", () => {
-  stopCamera();
+characterChoices.forEach(choice => choice.addEventListener("change", () => {
+  if (letterModel) {
+    createReader();
+  }
+}));
 
-  transcript = "";
-
-  setText(
-    transcriptStatus,
-    "Session reset. Start the camera to translate again."
-  );
-
-  setText(errorMessage, "");
-
-  updateTranscript();
+window.addEventListener("pagehide", stop);
+window.addEventListener("resize", () => {
+  samples?.forEach(sample => { delete sample.area; });
+  if (source === null) {
+    showPoster();
+  }
 });
 
-window.addEventListener("pagehide", stopCamera);
+showControls();
+showText();
 
-resetRecognition();
+// The samples and the letter model come first. The large hand finder waits for them,
+// and for the camera button when the visitor asked to save data.
+(async () => {
+  const words = Promise.all([loadSamples(), loadLetters()]).then(loadWords);
 
-setText(cameraStatus, "Camera Off");
-
-updateCameraButtons();
-loadModel();
+  if (navigator.connection?.saveData) {
+    await words;
+    setText(modelStatus, "Samples are ready. Starting the camera downloads 19 MB more.");
+  } else {
+    loadModel();
+  }
+})();
